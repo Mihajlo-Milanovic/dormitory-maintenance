@@ -4,20 +4,20 @@ import { Report, CreateReportRequest } from '@models/report.model';
 export const StudentReportActions = createActionGroup({
   source: 'Student Report',
   events: {
-    'Load Reports': emptyProps(),
-    'Load Reports Success': props<{ reports: Report[] }>(),
-    'Load Reports Failure': props<{ error: string }>(),
+    LoadReports: emptyProps(),
+    LoadReportsSuccess: props<{ reports: Report[] }>(),
+    LoadReportsFailure: props<{ error: string }>(),
 
-    'Load Report Detail': props<{ id: string }>(),
-    'Load Report Detail Success': props<{ report: Report }>(),
-    'Load Report Detail Failure': props<{ error: string }>(),
+    LoadReportDetail: props<{ id: string }>(),
+    LoadReportDetailSuccess: props<{ report: Report }>(),
+    LoadReportDetailFailure: props<{ error: string }>(),
 
-    'Create Report': props<{ payload: CreateReportRequest }>(),
-    'Create Report Success': props<{ report: Report }>(),
-    'Create Report Failure': props<{ error: string }>(),
+    CreateReport: props<{ payload: CreateReportRequest }>(),
+    CreateReportSuccess: props<{ report: Report }>(),
+    CreateReportFailure: props<{ error: string }>(),
 
-    'Cancel Report': props<{ id: string }>(),
-    'Cancel Report Success': props<{ report: Report }>(),
-    'Cancel Report Failure': props<{ error: string }>(),
+    CancelReport: props<{ id: string }>(),
+    CancelReportSuccess: props<{ report: Report }>(),
+    CancelReportFailure: props<{ error: string }>(),
   },
 });

@@ -8,12 +8,15 @@ export const AuthActions = createActionGroup({
     Login: props<LoginRequest>(),
     LoginSuccess: props<User>(),
     LoginFailure: props<{ error: string }>(),
+
     Logout: emptyProps(),
     LogoutSuccess: emptyProps(),
     LogoutFailure: emptyProps(),
+
     LoadCurrentUser: emptyProps(),
     LoadCurrentUserSuccess: props<User>(),
     LoadCurrentUserFailure: props<{ error: string }>(),
+
     SessionRestoreFinished: emptyProps(),
   },
 });
