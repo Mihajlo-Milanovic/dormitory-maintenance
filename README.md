@@ -80,7 +80,7 @@ npm run watch
 ```  
 from `dormitory-maintenance-frontend`. Use port `4200` for development; port `80` serves the production build.
 
-The seeded administrator login is `admin@dorm.com` / `admin123!` (an existing administrator's password is preserved).
+The seeded Administrator login is `admin@dorm.com` / `admin123!` (an existing Administrator's password is preserved).
 
 The backend and database start alongside the frontend. API and WebSocket requests are proxied to the backend container. Container volumes keep frontend dependencies and Angular's cache separate from the host.
 

@@ -103,7 +103,7 @@
               </td>
               <td class="px-6 py-4 whitespace-nowrap">
                 <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold uppercase {{ user.role === 'admin' ? 'bg-purple-100 text-purple-800' : user.role === 'janitor' ? 'bg-blue-100 text-blue-800' : 'bg-gray-100 text-gray-800' }}">
-                  {{ user.role }}
+                  {{ roleLabel(user.role) }}
                 </span>
               </td>
               <td class="px-6 py-4 whitespace-nowrap text-xs text-gray-500 capitalize">

@@ -62,7 +62,7 @@ export class ReportsService {
       fullReport,
     );
     void this.notifications.broadcastToRole(
-      'administrator',
+      'admin',
       'report.created',
       fullReport,
     );
@@ -163,7 +163,7 @@ export class ReportsService {
         include: { attachments: true },
       });
       void this.notifications.broadcastToRole(
-        'administrator',
+        'admin',
         'report.updated',
         updated,
       );
@@ -183,7 +183,7 @@ export class ReportsService {
             eventType: EventType.severity_change,
             fromSeverity: report.severity,
             toSeverity: dto.severity,
-            comment: dto.comment || 'Severity adjusted by administrator',
+            comment: dto.comment || 'Severity adjusted by Administrator',
           };
         }
 
@@ -195,7 +195,7 @@ export class ReportsService {
             eventType: EventType.status_change,
             fromStatus: report.status,
             toStatus: dto.status,
-            comment: dto.comment || 'Status adjusted by administrator',
+            comment: dto.comment || 'Status adjusted by Administrator',
           };
         }
 
@@ -218,7 +218,7 @@ export class ReportsService {
         updated,
       );
       void this.notifications.broadcastToRole(
-        'administrator',
+        'admin',
         'report.updated',
         updated,
       );
@@ -257,11 +257,7 @@ export class ReportsService {
       return up;
     });
 
-    void this.notifications.broadcastToRole(
-      'administrator',
-      'report.updated',
-      updated,
-    );
+    void this.notifications.broadcastToRole('admin', 'report.updated', updated);
     return updated;
   }
 
@@ -282,7 +278,7 @@ export class ReportsService {
       });
 
       let newStatus: ReportStatus = ReportStatus.Waiting;
-      let comment = dto.comment || 'Report reassigned by administrator';
+      let comment = dto.comment || 'Report reassigned by Administrator';
 
       if (dto.newJanitorId) {
         const janitor = await tx.user.findUnique({
@@ -341,11 +337,7 @@ export class ReportsService {
       'report.updated',
       updated,
     );
-    void this.notifications.broadcastToRole(
-      'administrator',
-      'job.reassigned',
-      updated,
-    );
+    void this.notifications.broadcastToRole('admin', 'job.reassigned', updated);
     if (dto.newJanitorId) {
       void this.notifications.createAndSend(
         dto.newJanitorId,
@@ -406,11 +398,7 @@ export class ReportsService {
       return j;
     });
 
-    void this.notifications.broadcastToRole(
-      'administrator',
-      'report.updated',
-      job,
-    );
+    void this.notifications.broadcastToRole('admin', 'report.updated', job);
     return job;
   }
 }

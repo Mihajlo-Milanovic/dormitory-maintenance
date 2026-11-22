@@ -72,11 +72,7 @@ export class SuppliesService {
       'supply.updated',
       updated,
     );
-    void this.notifications.broadcastToRole(
-      'administrator',
-      'supply.updated',
-      updated,
-    );
+    void this.notifications.broadcastToRole('admin', 'supply.updated', updated);
 
     return updated;
   }

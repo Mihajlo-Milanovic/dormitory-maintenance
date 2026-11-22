@@ -52,7 +52,7 @@ src/
 │   ├── jobs.controller.ts
 │   ├── jobs.module.ts
 │   └── jobs.service.ts
-├── supplies/                  # Supply requests & administrator queue
+├── supplies/                  # Supply requests & Administrator queue
 │   ├── dto/
 │   ├── supplies.controller.ts
 │   ├── supplies.module.ts
@@ -70,7 +70,7 @@ src/
 ## 4. Feature Modules & Detailed Requirements
 
 ### 4.1 Prisma Schema & Database Models
-- **User:** id, name, email, passwordHash, role (`student`, `janitor`, `administrator`), active (`boolean`), roomNumber (student only, nullable), activatedAt, timestamps.
+- **User:** id, name, email, passwordHash, role (`student`, `janitor`, `admin`), active (`boolean`), roomNumber (student only, nullable), activatedAt, timestamps.
 - **JanitorSpecialization:** id, janitorId (FK), category (`plumbing`, `electrical`, `furniture`, `heating`, `other`).
 - **AuditLog:** id, actorId (FK), action, targetUserId (FK), oldValue, newValue, at.
 - **ActivationToken / RefreshToken:** Token hashes, expiration, family/reuse detection.
@@ -99,7 +99,7 @@ src/
 - `POST /api/v1/reports`: Student creates a report with initial severity and category.
 - `GET /api/v1/reports`: Role-scoped report listing (students see their own reports; janitors/admins see global or filtered reports).
 - `GET /api/v1/reports/:id`: Returns report details including full `ReportEvent` timeline and attachments.
-- `PATCH /api/v1/reports/:id`: Student edits/cancels while `Waiting`; administrator updates severity (recording event history).
+- `PATCH /api/v1/reports/:id`: Student edits/cancels while `Waiting`; Administrator updates severity (recording event history).
 - `POST /api/v1/reports/:id/accept`: Race-safe janitor job acceptance (verifying inside a Prisma transaction that the janitor has no other active job).
 
 ### 4.5 Jobs Module (`jobs/`)
@@ -108,7 +108,7 @@ src/
 - `POST /api/v1/jobs/:id/reassign`: Administrator reassigns a janitor to a higher-severity report when no janitors are free, returning the affected job to `Waiting` and notifying affected users.
 
 ### 4.6 Supply Requests Module (`supplies/`)
-- `GET /api/v1/supplies`: Janitors view their own requests; administrators view all requests.
+- `GET /api/v1/supplies`: Janitors view their own requests; Administrators view all requests.
 - `PATCH /api/v1/supplies/:id`: Administrator updates status (`Ordered`, `Delivered`) and sets expected arrival time (`arrivalAt`).
 
 ### 4.7 Notifications & Real-Time Gateway (`notifications/`)
@@ -134,8 +134,8 @@ src/
   - Implement job time estimation, status transitions (`Repair in progress`, `Finished`), and supply request creation.
 
 - [x] **Phase 4: Supply Management & Administrator Reassignment**
-  - Implement administrator supply queue management (`Ordered`, `Delivered`, expected arrival time `arrivalAt`).
-  - Implement administrator emergency reassignment endpoint (`POST :id/reassign`) and severity override with audit logging.
+  - Implement Administrator supply queue management (`Ordered`, `Delivered`, expected arrival time `arrivalAt`).
+  - Implement Administrator emergency reassignment endpoint (`POST :id/reassign`) and severity override with audit logging.
 
 - [ ] **Phase 5: WebSocket Real-Time Gateway & Testing**
   - Implement WebSocket gateway with JWT authentication and specialization-based room routing (`report.created`, `report.updated`, `supply.updated`, `job.reassigned`).

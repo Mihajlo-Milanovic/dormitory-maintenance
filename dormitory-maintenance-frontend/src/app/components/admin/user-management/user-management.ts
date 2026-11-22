@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AdminService } from '@services/admin.service';
 import { User } from '@models/user.model';
-import { UserRole } from '@models/user-role.model';
+import { roleLabel, UserRole } from '@models/user-role.model';
 import { JanitorSpecialization } from '@models/janitor-specialication.model';
 
 @Component({
@@ -16,6 +16,7 @@ import { JanitorSpecialization } from '@models/janitor-specialication.model';
 export class UserManagement implements OnInit {
   private readonly adminService = inject(AdminService);
 
+  protected readonly roleLabel = roleLabel;
   protected users: User[] = [];
   protected loading = false;
   protected error: string | null = null;

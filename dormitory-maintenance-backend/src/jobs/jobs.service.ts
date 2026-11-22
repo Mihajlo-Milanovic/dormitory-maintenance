@@ -70,14 +70,25 @@ export class JobsService {
       const up = await tx.job.update({
         where: { id: jobId },
         data: updateData,
-        include: { report: { include: { attachments: true } }, supplyRequests: true },
+        include: {
+          report: { include: { attachments: true } },
+          supplyRequests: true,
+        },
       });
 
       return up;
     });
 
-    void this.notifications.broadcastToRole('administrator', 'report.updated', updatedJob);
-    void this.notifications.createAndSend(job.report.studentId, 'report.updated', updatedJob);
+    void this.notifications.broadcastToRole(
+      'admin',
+      'report.updated',
+      updatedJob,
+    );
+    void this.notifications.createAndSend(
+      job.report.studentId,
+      'report.updated',
+      updatedJob,
+    );
 
     return updatedJob;
   }
@@ -130,8 +141,16 @@ export class JobsService {
       return sr;
     });
 
-    void this.notifications.broadcastToRole('administrator', 'supply.updated', supplyRequest);
-    void this.notifications.createAndSend(janitorId, 'supply.updated', supplyRequest);
+    void this.notifications.broadcastToRole(
+      'admin',
+      'supply.updated',
+      supplyRequest,
+    );
+    void this.notifications.createAndSend(
+      janitorId,
+      'supply.updated',
+      supplyRequest,
+    );
 
     return supplyRequest;
   }

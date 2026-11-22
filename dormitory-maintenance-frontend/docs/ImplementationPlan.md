@@ -95,12 +95,12 @@ src/app/
   - [X] Implement job acceptance (with active job validation), time estimation, status transitions, and supply request modals.
 
 - [X] **Phase 4: Supply Request Management & Administrator Queue**
-  - [X] Implement administrator supply queue (`Ordered`, `Delivered`, expected arrival times).
-  - [X] Expected arrival is written in a text field by the administrator as the supply and suppliers management is not in scope for the current version.  
+  - [X] Implement Administrator supply queue (`Ordered`, `Delivered`, expected arrival times).
+  - [X] Expected arrival is written in a text field by the Administrator as the supply and suppliers management is not in scope for the current version.  
   - [X] Build supply notification states and "ready to resume" flags.
 
 - [X] **Phase 5: Reassignment, Severity & User Administration**
-  - [X] Implement the administrator reassignment view with smart candidate suggestions.
+  - [X] Implement the Administrator reassignment view with smart candidate suggestions.
   - [X] Build severity adjustment and comprehensive user management (single/CSV import, roles, specializations).
 
 - [X] **Phase 6: Real-Time WebSocket, Polish & Testing**

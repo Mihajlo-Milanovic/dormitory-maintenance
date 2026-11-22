@@ -53,8 +53,8 @@ A web application that lets dormitory residents report damage or defects, lets j
 | D5  | Notifications are in-app and real time (WebSocket). In v1, email is used only for activation and password-reset links (D9); email notifications are planned for later.                                |
 | D6  | Stack: Angular SPA with NgRx, NestJS backend, Passport.js with JWT for authentication.                                                                                                                |
 | D7  | Janitors have one or more specializations. They decide which new-report alerts a janitor receives (see section [[#8. Notifications]]).                                                                |
-| D8  | The student sets the initial severity of a report. Afterwards only the administrator can change it.                                                                                                   |
-| D9  | Student email addresses are collected by the administrator with the move-in paperwork and entered into the system (single or CSV import). Activation and reset links are sent to these addresses.     |
+| D8  | The student sets the initial severity of a report. Afterwards only the Administrator can change it.                                                                                                   |
+| D9  | Student email addresses are collected by the Administrator with the move-in paperwork and entered into the system (single or CSV import). Activation and reset links are sent to these addresses.     |
 | D10 | There are no working hours or shifts; alerts are not limited by time of day.                                                                                                                          |
 | D11 | `Finished` is the final state in v1. Students cannot confirm, rate or reopen a finished repair; this may be added later.                                                                              |
 
@@ -71,18 +71,18 @@ Role-based access control (RBAC) is enforced on every endpoint and every UI rout
 ### 3.1 User Provisioning and Role Assignment
 
 **Account creation**
-- No public self-registration. Accounts are created by an administrator, singly or by bulk CSV import (e.g., a student roster built from move-in paperwork).
-- Administrator accounts are created only by an existing administrator or by a one-time bootstrap command. A second factor is optional for administrators.
+- No public self-registration. Accounts are created by an Administrator, singly or by bulk CSV import (e.g., a student roster built from move-in paperwork).
+- Administrator accounts are created only by an existing Administrator or by a one-time bootstrap command. A second factor is optional for Administrators.
 
 **Onboarding and credentials**
-- Onboarding uses a single-use, time-limited activation link sent by email to the address the administrator recorded. The user sets their own password; administrators never see or set passwords.
+- Onboarding uses a single-use, time-limited activation link sent by email to the address the Administrator recorded. The user sets their own password; Administrators never see or set passwords.
 - Password reset follows the same single-use, expiring email link flow.
 - Passwords are hashed with Argon2id (bcrypt as a fallback) and checked against a minimum-length and breached-password policy.
 - Login is rate-limited with temporary lockout after repeated failures.
 
 **Roles and access**
-- Exactly one role per user, assigned by an administrator. Least privilege: default deny, guards on every route.
-- An administrator assigns janitor specializations, at creation or later.
+- Exactly one role per user, assigned by an Administrator. Least privilege: default deny, guards on every route.
+- An Administrator assigns janitor specializations, at creation or later.
 
 **Audit and retention**
 - Role changes, specialization changes, and deactivations are audit-logged (who, when, previous and new value).
@@ -98,8 +98,8 @@ Role-based access control (RBAC) is enforced on every endpoint and every UI rout
 | S-2 | View own reports with current status.                                                                                                                                 |
 | S-3 | View report details including the status history (timeline).                                                                                                          |
 | S-4 | See the assigned janitor's name and the estimated completion time once set.                                                                                           |
-| S-5 | Cancel or edit a report (including its initial severity) while it is still in `Waiting`. Afterwards, severity can only be changed by the administrator.               |
-| S-6 | Receive a notification on each status change and when the administrator changes the severity.                                                                         |
+| S-5 | Cancel or edit a report (including its initial severity) while it is still in `Waiting`. Afterwards, severity can only be changed by the Administrator.               |
+| S-6 | Receive a notification on each status change and when the Administrator changes the severity.                                                                         |
 
 ### 4.2 Janitor
 
@@ -177,7 +177,7 @@ stateDiagram-v2
 ### Rules
 
 - A janitor holds at most one active job (`Accepted` or `Repair in progress`). A job in `Waiting for supplies` is not active, so the janitor may accept another job meanwhile.
-- Janitors cannot release a job voluntarily. A job leaves its janitor only when the administrator reassigns the janitor to a higher-severity job (the job returns to `Waiting`) or the job is in `Waiting for supplies` state.
+- Janitors cannot release a job voluntarily. A job leaves its janitor only when the Administrator reassigns the janitor to a higher-severity job (the job returns to `Waiting`) or the job is in `Waiting for supplies` state.
 - If supplies arrive while the janitor is busy with another active job, the original job stays in `Waiting for supplies` and unassigned so some other janitor can continue the work, or until the janitor finishes the active job and resumes it.
 - Every transition is recorded with an actor, timestamp, and optional comment. Severity changes are recorded as well (see `ReportEvent` in section 9).
 
@@ -185,13 +185,13 @@ stateDiagram-v2
 
 `Requested` → `Ordered` (with expected arrival time) → `Delivered`
 
-The administrator moves a request to `Ordered` and sets the expected arrival time (A-2, A-3), then marks it `Delivered`. Each step notifies the requesting janitor (see section 8).
+The Administrator moves a request to `Ordered` and sets the expected arrival time (A-2, A-3), then marks it `Delivered`. Each step notifies the requesting janitor (see section 8).
 
 ## 7. Priority and Reassignment Rules
 
 - Severity levels: `Low`, `Medium`, `High`, `Critical` (e.g., flooding, no heating in winter, electrical hazard).
-- The student sets the initial severity; only the administrator can change it afterwards.
-- Reassignment is offered to the administrator only when a report with higher severity than a janitor's current active job is open and no janitor is free.
+- The student sets the initial severity; only the Administrator can change it afterwards.
+- Reassignment is offered to the Administrator only when a report with higher severity than a janitor's current active job is open and no janitor is free.
 - The system suggests the best candidate: lowest-severity current job, the least progress, preferring janitors whose specializations match the category of the higher-severity report.
 
 ## 8. Notifications
@@ -201,7 +201,7 @@ The administrator moves a request to `Ordered` and sets the expected arrival tim
 | New report submitted                | Janitors whose specializations include the report category (all janitors for `other`); no time-of-day restriction  |
 | Report accepted                     | Student                                                                                                            |
 | Status changed                      | Student                                                                                                            |
-| Severity changed (administrator)    | Student, assigned janitor (if any)                                                                                 |
+| Severity changed (Administrator)    | Student, assigned janitor (if any)                                                                                 |
 | Estimate set or revised             | Student                                                                                                            |
 | Supply request created              | Administrator                                                                                                      |
 | Supplies ordered                    | Requesting janitor (and student if the job is delayed)                                                             |
@@ -220,7 +220,7 @@ No `Dormitory` entity in v1 (single dormitory per deployment); a `dormitoryId` c
 | name         |                                 |
 | email        |                                 |
 | passwordHash |                                 |
-| role         | student, janitor, administrator |
+| role         | student, janitor, admin |
 | active       | deactivated, never deleted      |
 | roomNumber   | students only, nullable         |
 | activatedAt  |                                 |
@@ -276,7 +276,7 @@ No `Dormitory` entity in v1 (single dormitory per deployment); a `dormitoryId` c
 | title       |                                                                           |
 | description |                                                                           |
 | location    | free-form description                                                     |
-| severity    | initial value set by the student, later changed only by the administrator |
+| severity    | initial value set by the student, later changed only by the Administrator |
 | status      |                                                                           |
 | createdAt   |                                                                           |
 | updatedAt   |                                                                           |
@@ -366,9 +366,9 @@ No `Dormitory` entity in v1 (single dormitory per deployment); a `dormitoryId` c
 | Endpoint          | Access           | Notes                                                            |
 |-------------------|------------------|------------------------------------------------------------------|
 | `POST`            | student          | create a report                                                  |
-| `GET`             | all, role-scoped | students see own reports; janitors and administrators see more   |
+| `GET`             | all, role-scoped | students see own reports; janitors and Administrators see more   |
 | `GET :id`         | all, role-scoped | includes the timeline                                            |
-| `PATCH :id`       | student, admin   | student: edit or cancel while `Waiting`; administrator: severity |
+| `PATCH :id`       | student, admin   | student: edit or cancel while `Waiting`; Administrator: severity |
 | `POST :id/accept` | janitor          | race-safe; rejected if the janitor has an active job             |
 
 #### jobs/
@@ -383,7 +383,7 @@ No `Dormitory` entity in v1 (single dormitory per deployment); a `dormitoryId` c
 
 | Endpoint      | Access            | Notes                                                       |
 | ------------- | ----------------- | ----------------------------------------------------------- |
-| `GET`         | janitor, admin    | janitors see own requests, administrators see all           |
+| `GET`         | janitor, admin    | janitors see own requests, Administrators see all           |
 | `PATCH :id`   | admin             | status (`Ordered`, `Delivered`) and expected arrival time   |
 
 #### notifications/
@@ -400,8 +400,8 @@ Authenticated with the access token; role-scoped rooms, and janitors are additio
 | Event            | Delivered to                                              |
 | ---------------- | --------------------------------------------------------- |
 | `report.created` | janitors with a matching specialization (all for `other`) |
-| `report.updated` | student, assigned janitor, administrators                 |
-| `supply.updated` | requesting janitor, administrators                        |
+| `report.updated` | student, assigned janitor, Administrators                 |
+| `supply.updated` | requesting janitor, Administrators                        |
 | `job.reassigned` | affected janitor and student                              |
 
 ## 11. Non-Functional Requirements
@@ -435,7 +435,7 @@ Authenticated with the access token; role-scoped rooms, and janitors are additio
 
 | # | Question                                                                                               | Current assumption                                                                                  |
 |---|--------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------|
-| 1 | How are student accounts created: manual, CSV roster import, or sync with a university system?         | The administrator enters the data collected at move-in, singly or by CSV; no university sync in v1. |
+| 1 | How are student accounts created: manual, CSV roster import, or sync with a university system?         | The Administrator enters the data collected at move-in, singly or by CSV; no university sync in v1. |
 | 2 | Can a janitor have several specializations?                                                            | Yes.                                                                                                |
 | 3 | Should acceptance be restricted to reports matching the janitor's specializations?                     | No; specializations only steer alerts and highlighting.                                             |
 
@@ -444,6 +444,6 @@ Authenticated with the access token; role-scoped rooms, and janitors are additio
 1. Auth (Passport.js/JWT, refresh rotation), provisioning and activation flow (email links), roles, janitor specializations, user management
 2. Report creation (with initial severity) and student views
 3. Janitor feed, acceptance (one-active-job rule), estimates, statuses
-4. Supply requests, ordering, and delivery tracking by the administrator
-5. Reassignment and priority logic (administrator severity changes)
+4. Supply requests, ordering, and delivery tracking by the Administrator
+5. Reassignment and priority logic (Administrator severity changes)
 6. Real-time notifications (specialization-based routing), polish, testing

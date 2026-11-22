@@ -1,16 +1,16 @@
 # Admin Account Creation Guide
 
-This document outlines the step-by-step process for creating administrator accounts in the **Student Dormitory Maintenance System**. 
+This document outlines the step-by-step process for creating Administrator accounts in the **Student Dormitory Maintenance System**. 
 
 Due to strict security requirements and role-based access control (RBAC), **public self-registration is disabled**. Administrator accounts can be provisioned via two main methods:
-1. **Initial System Bootstrap** (for setting up the very first administrator when deploying a fresh database).
-2. **Administrative Provisioning** (created by an existing administrator via the User Management API or Admin Dashboard).
+1. **Initial System Bootstrap** (for setting up the very first Administrator when deploying a fresh database).
+2. **Administrative Provisioning** (created by an existing Administrator via the User Management API or Admin Dashboard).
 
 ---
 
 ## Method 1: Initial System Bootstrap (First Administrator)
 
-When deploying the application for the first time, no administrator accounts exist in the database. To establish root administrative access, you must create the initial administrator record directly in the database or via a startup seeder/migration script.
+When deploying the application for the first time, no Administrator accounts exist in the database. To establish root administrative access, you must create the initial Administrator record directly in the database or via a startup seeder/migration script.
 
 ### Step 1: Generate an Argon2 Password Hash
 Because passwords are stored securely using **Argon2**, you must generate a hashed version of your desired initial admin password before inserting the user record.
@@ -34,7 +34,7 @@ VALUES (
   'System Administrator', 
   'admin@dorm.com', 
   '$argon2id$v=19$m=65536,t=3,p=4$...', -- Replace with your generated Argon2 hash
-  'administrator', 
+  'admin', 
   true, 
   NOW(), 
   NOW()
@@ -47,7 +47,7 @@ Once inserted, you can log into the frontend application or API using `admin@dor
 
 ## Method 2: Subsequent Administrator Accounts (Provisioned by an Admin)
 
-Once at least one administrator account exists, all subsequent administrator (or janitor/student) accounts are created through the secure administrative workflow.
+Once at least one Administrator account exists, all subsequent Administrator (or janitor/student) accounts are created through the secure administrative workflow.
 
 ### Step 1: Authenticate as an Existing Administrator
 Log in to obtain a valid JWT access token:
@@ -65,7 +65,7 @@ Log in to obtain a valid JWT access token:
 ---
 
 ### Step 2: Create the Administrator User Record
-Send a request to the user creation endpoint with `role` set to `administrator`.
+Send a request to the user creation endpoint with `role` set to `admin`.
 
 - **Endpoint:** `POST /api/v1/users`
 - **Headers:** 
@@ -76,11 +76,11 @@ Send a request to the user creation endpoint with `role` set to `administrator`.
   {
     "name": "Jane Doe",
     "email": "jane.doe@dorm.com",
-    "role": "administrator"
+    "role": "admin"
   }
   ```
 - **Behavior:**
-  - The backend verifies that the requesting user is an `administrator`.
+  - The backend verifies that the requesting user is an `admin`.
   - The new user record is created with `active: false` (inactive until activated).
   - An entry is recorded in the `AuditLog` table (`CREATE_USER`).
 
@@ -100,7 +100,7 @@ To initiate the onboarding process, generate a secure, time-limited activation t
 ---
 
 ### Step 4: Activate the Account and Set Password
-The new administrator uses the activation token to set their own password and activate their account. **Administrators never see or set user passwords.**
+The new Administrator uses the activation token to set their own password and activate their account. **Administrators never see or set user passwords.**
 
 - **Endpoint:** `POST /api/v1/auth/activate`
 - **Request Body:**

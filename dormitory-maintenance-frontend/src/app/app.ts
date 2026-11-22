@@ -13,6 +13,7 @@ import { NotificationService } from '@services/notification.service';
 import { WebSocketService } from '@services/websocket.service';
 import { mergeNotifications } from '@models/notification.mapper';
 import { AppNotification } from '@models/notification.model';
+import { roleLabel } from '@models/user-role.model';
 import { combineLatest, distinctUntilChanged, map, Subscription, take } from 'rxjs';
 import { MatRegistries, MatModules } from './core/ui/material-modules';
 
@@ -35,6 +36,7 @@ export class App implements OnInit, OnDestroy {
   private sessionSub = new Subscription();
   private refreshSub?: Subscription;
 
+  protected readonly roleLabel = roleLabel;
   protected readonly isAuthenticated$ = this.store.select(selectIsAuthenticated);
   protected readonly currentUser$ = this.store.select(selectCurrentUser);
   //protected readonly userRole$ = this.store.select(selectUserRole);

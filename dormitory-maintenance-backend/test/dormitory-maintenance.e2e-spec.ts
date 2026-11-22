@@ -1,8 +1,4 @@
 import { ReportStatus } from '@prisma/client';
-
-process.env.DOCKER_HOST = process.env.DOCKER_HOST || 'unix:///run/user/1000/podman/podman.sock';
-process.env.TESTCONTAINERS_RYUK_DISABLED = 'true';
-
 import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
@@ -11,8 +7,15 @@ import { AppModule } from '../src/app.module.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
 import { io as ioClient, Socket } from 'socket.io-client';
 import * as argon2 from 'argon2';
-import { PostgreSqlContainer, StartedPostgreSqlContainer } from '@testcontainers/postgresql';
+import {
+  PostgreSqlContainer,
+  StartedPostgreSqlContainer,
+} from '@testcontainers/postgresql';
 import { execSync } from 'child_process';
+
+process.env.DOCKER_HOST =
+  process.env.DOCKER_HOST || 'unix:///run/user/1000/podman/podman.sock';
+process.env.TESTCONTAINERS_RYUK_DISABLED = 'true';
 
 describe('Dormitory Maintenance System (e2e)', () => {
   let app: INestApplication<App>;
@@ -79,7 +82,7 @@ describe('Dormitory Maintenance System (e2e)', () => {
         name: 'Admin User',
         email: 'admin@dorm.com',
         passwordHash,
-        role: 'administrator',
+        role: 'admin',
       },
     });
     _adminId = admin.id;
@@ -213,7 +216,7 @@ describe('Dormitory Maintenance System (e2e)', () => {
     supplyRequestId = supplyRes.body.id;
   });
 
-  it('4. Should allow administrator to update supply request and reassign job', async () => {
+  it('4. Should allow Administrator to update supply request and reassign job', async () => {
     const supplyUpdateRes = await request(httpServer)
       .patch(`/api/v1/supplies/${supplyRequestId}`)
       .set('Authorization', `Bearer ${adminToken}`)
