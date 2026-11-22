@@ -1,9 +1,9 @@
 import { createReducer, on } from '@ngrx/store';
-import { initialAuthState } from '@store/state/auth.state';
 import { AuthActions } from '@store/actions/auth.actions';
+import { initialState } from '@store/state/app.state';
 
 export const authReducer = createReducer(
-  initialAuthState,
+  initialState.auth,
   on(AuthActions.login, (state) => ({
     ...state,
     loading: true,
@@ -24,7 +24,7 @@ export const authReducer = createReducer(
     error,
   })),
   on(AuthActions.logoutSuccess, () => ({
-    ...initialAuthState,
+    ...initialState.auth,
     initialized: true,
   })),
   on(AuthActions.loadCurrentUser, (state) => ({
@@ -41,7 +41,7 @@ export const authReducer = createReducer(
     error: null,
   })),
   on(AuthActions.loadCurrentUserFailure, (state, { error }) => ({
-    ...initialAuthState,
+    ...initialState.auth,
     initialized: true,
     error,
   })),

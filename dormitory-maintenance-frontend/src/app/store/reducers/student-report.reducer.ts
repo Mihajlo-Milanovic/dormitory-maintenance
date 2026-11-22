@@ -1,14 +1,19 @@
 import { createReducer, on } from '@ngrx/store';
-import { initialStudentReportState } from '@store/state/student-report.state';
 import { StudentReportActions } from '@store/actions/student-report.actions';
+import { initialState } from '@store/state/app.state';
 
 export const studentReportReducer = createReducer(
-  initialStudentReportState,
-  on(StudentReportActions.loadReports, StudentReportActions.createReport, StudentReportActions.cancelReport, (state) => ({
-    ...state,
-    loading: true,
-    error: null,
-  })),
+  initialState.studentReport,
+  on(
+    StudentReportActions.loadReports,
+    StudentReportActions.createReport,
+    StudentReportActions.cancelReport,
+    (state) => ({
+      ...state,
+      loading: true,
+      error: null,
+    }),
+  ),
   on(StudentReportActions.loadReportsSuccess, (state, { reports }) => ({
     ...state,
     reports,
@@ -39,6 +44,6 @@ export const studentReportReducer = createReducer(
       ...state,
       loading: false,
       error,
-    })
-  )
+    }),
+  ),
 );
