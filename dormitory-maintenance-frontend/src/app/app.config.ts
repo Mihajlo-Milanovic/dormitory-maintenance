@@ -22,6 +22,12 @@ import { janitorReducer } from '@store/janitor/janitor.reducer';
 import { JanitorEffects } from '@store/janitor/janitor.effects';
 import { notificationsReducer } from '@store/notifications/notifications.reducer';
 import { NotificationsEffects } from '@store/notifications/notifications.effects';
+import { adminUsersReducer } from '@store/admin-users/admin-users.reducer';
+import { AdminUsersEffects } from '@store/admin-users/admin-users.effects';
+import { adminSuppliesReducer } from '@store/admin-supplies/admin-supplies.reducer';
+import { AdminSuppliesEffects } from '@store/admin-supplies/admin-supplies.effects';
+import { adminReportsReducer } from '@store/admin-reports/admin-reports.reducer';
+import { AdminReportsEffects } from '@store/admin-reports/admin-reports.effects';
 import { AuthActions } from '@store/auth/auth.actions';
 import { selectAuthInitialized } from '@store/auth/auth.selectors';
 
@@ -40,7 +46,18 @@ export const appConfig: ApplicationConfig = {
       studentReports: studentReportReducer,
       janitor: janitorReducer,
       notifications: notificationsReducer,
+      adminUsers: adminUsersReducer,
+      adminSupplies: adminSuppliesReducer,
+      adminReports: adminReportsReducer,
     }),
-    provideEffects([AuthEffects, StudentReportEffects, JanitorEffects, NotificationsEffects]),
+    provideEffects([
+      AuthEffects,
+      StudentReportEffects,
+      JanitorEffects,
+      NotificationsEffects,
+      AdminUsersEffects,
+      AdminSuppliesEffects,
+      AdminReportsEffects,
+    ]),
   ],
 };
