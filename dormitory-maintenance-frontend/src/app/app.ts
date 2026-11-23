@@ -6,8 +6,8 @@ import {
   selectIsAuthenticated,
   selectCurrentUser,
   // selectUserRole,
-} from '@store/selectors/auth.selectors';
-import { AuthActions } from '@store/actions/auth.actions';
+} from '@store/auth/auth.selectors';
+import { AuthActions } from '@store/auth/auth.actions';
 import { AuthService } from '@services/auth.service';
 import { NotificationService } from '@services/notification.service';
 import { WebSocketService } from '@services/websocket.service';

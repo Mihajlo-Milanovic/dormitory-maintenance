@@ -3,8 +3,8 @@ import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { Store } from '@ngrx/store';
-import { JanitorActions } from '@store/actions/janitor.actions';
-import { selectSelectedJob, selectJanitorLoading } from '@store/selectors/janitor.selectors';
+import { JanitorActions } from '@store/janitor/janitor.actions';
+import { selectSelectedJob, selectJanitorLoading } from '@store/janitor/janitor.selectors';
 import { ReportStatus } from '@models/report.model';
 
 @Component({

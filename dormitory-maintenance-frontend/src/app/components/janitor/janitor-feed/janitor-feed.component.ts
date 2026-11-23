@@ -3,13 +3,13 @@ import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { Store } from '@ngrx/store';
-import { JanitorActions } from '@store/actions/janitor.actions';
+import { JanitorActions } from '@store/janitor/janitor.actions';
 import {
   selectOpenReports,
   selectActiveJob,
   selectJanitorLoading,
-} from '@store/selectors/janitor.selectors';
-import { selectCurrentUser } from '@store/selectors/auth.selectors';
+} from '@store/janitor/janitor.selectors';
+import { selectCurrentUser } from '@store/auth/auth.selectors';
 import { ReportCategory } from '@models/report.model';
 
 @Component({

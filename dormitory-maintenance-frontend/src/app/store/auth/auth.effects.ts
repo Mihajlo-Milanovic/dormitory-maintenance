@@ -3,7 +3,7 @@ import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { of } from 'rxjs';
 import { catchError, exhaustMap, map, tap } from 'rxjs/operators';
 import { AuthService } from '@services/auth.service';
-import { AuthActions } from '@store/actions/auth.actions';
+import { AuthActions } from './auth.actions';
 import { Router } from '@angular/router';
 import { getHttpErrorMessage } from '@app/shared/util/http-error-message';
 

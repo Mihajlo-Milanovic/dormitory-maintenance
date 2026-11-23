@@ -2,7 +2,7 @@ import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
 import { Store } from '@ngrx/store';
 import { filter, map, switchMap, take } from 'rxjs';
-import { selectAuthInitialized, selectIsAuthenticated } from '@store/selectors/auth.selectors';
+import { selectAuthInitialized, selectIsAuthenticated } from '@store/auth/auth.selectors';
 
 export const authGuard: CanActivateFn = (_route, state) => {
   const store = inject(Store);

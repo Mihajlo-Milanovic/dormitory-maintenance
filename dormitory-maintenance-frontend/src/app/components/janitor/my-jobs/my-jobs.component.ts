@@ -2,8 +2,8 @@ import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { Store } from '@ngrx/store';
-import { JanitorActions } from '@store/actions/janitor.actions';
-import { selectMyJobs, selectJanitorLoading } from '@store/selectors/janitor.selectors';
+import { JanitorActions } from '@store/janitor/janitor.actions';
+import { selectMyJobs, selectJanitorLoading } from '@store/janitor/janitor.selectors';
 
 @Component({
   selector: 'app-my-jobs',

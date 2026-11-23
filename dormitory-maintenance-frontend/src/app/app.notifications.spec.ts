@@ -3,7 +3,7 @@ import { Store } from '@ngrx/store';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from '@app/app';
-import { selectCurrentUser, selectIsAuthenticated } from '@store/selectors/auth.selectors';
+import { selectCurrentUser, selectIsAuthenticated } from '@store/auth/auth.selectors';
 import { NotificationService } from '@services/notification.service';
 import { WebSocketService } from '@services/websocket.service';
 import { AppNotification } from '@models/notification.model';

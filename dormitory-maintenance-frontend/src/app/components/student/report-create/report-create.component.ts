@@ -3,8 +3,8 @@ import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Store } from '@ngrx/store';
-import { StudentReportActions } from '@store/actions/student-report.actions';
-import { selectStudentReportLoading } from '@store/selectors/student-report.selectors';
+import { StudentReportActions } from '@store/student-reports/student-report.actions';
+import { selectStudentReportLoading } from '@store/student-reports/student-report.selectors';
 import { ReportCategory, ReportSeverity } from '@models/report.model';
 
 @Component({

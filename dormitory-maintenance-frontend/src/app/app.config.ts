@@ -15,14 +15,14 @@ import { routes } from './app.routes';
 import { authInterceptor } from './core/interceptors/auth.interceptor';
 import { errorInterceptor } from './core/interceptors/error.interceptor';
 // import { mockInterceptor } from './core/interceptors/mock.interceptor';
-import { authReducer } from '@store/reducers/auth.reducer';
-import { AuthEffects } from '@store/effects/auth.effects';
-import { studentReportReducer } from '@store/reducers/student-report.reducer';
-import { StudentReportEffects } from '@store/effects/student-report.effects';
-import { janitorReducer } from '@store/reducers/janitor.reducer';
-import { JanitorEffects } from '@store/effects/janitor.effects';
+import { authReducer } from '@store/auth/auth.reducer';
+import { AuthEffects } from '@store/auth/auth.effects';
+import { studentReportReducer } from '@store/student-reports/student-report.reducer';
+import { StudentReportEffects } from '@store/student-reports/student-report.effects';
+import { janitorReducer } from '@store/janitor/janitor.reducer';
+import { JanitorEffects } from '@store/janitor/janitor.effects';
 import { AuthService } from '@services/auth.service';
-import { AuthActions } from '@store/actions/auth.actions';
+import { AuthActions } from '@store/auth/auth.actions';
 
 export const appConfig: ApplicationConfig = {
   providers: [

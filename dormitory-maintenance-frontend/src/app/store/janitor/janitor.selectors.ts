@@ -1,5 +1,5 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
-import { JanitorState } from '@store/state/janitor.state';
+import { JanitorState } from './janitor.state';
 
 export const selectJanitorState = createFeatureSelector<JanitorState>('janitor');
 

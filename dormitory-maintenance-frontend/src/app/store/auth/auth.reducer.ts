@@ -1,6 +1,6 @@
 import { createReducer, on } from '@ngrx/store';
-import { AuthActions } from '@store/actions/auth.actions';
-import { initialAuthState } from '@store/state/auth.state';
+import { AuthActions } from './auth.actions';
+import { initialAuthState } from './auth.state';
 
 export const authReducer = createReducer(
   initialAuthState,

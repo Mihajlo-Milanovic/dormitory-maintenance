@@ -2,8 +2,11 @@ import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Store } from '@ngrx/store';
-import { StudentReportActions } from '@store/actions/student-report.actions';
-import { selectSelectedReport, selectStudentReportLoading } from '@store/selectors/student-report.selectors';
+import { StudentReportActions } from '@store/student-reports/student-report.actions';
+import {
+  selectSelectedReport,
+  selectStudentReportLoading,
+} from '@store/student-reports/student-report.selectors';
 
 @Component({
   selector: 'app-report-detail',

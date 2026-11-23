@@ -2,8 +2,8 @@ import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Store } from '@ngrx/store';
-import { AuthActions } from '@store/actions/auth.actions';
-import { selectAuthLoading, selectAuthError } from '@store/selectors/auth.selectors';
+import { AuthActions } from '@store/auth/auth.actions';
+import { selectAuthLoading, selectAuthError } from '@store/auth/auth.selectors';
 import { MatModules } from '@app/core/ui/material-modules';
 
 @Component({

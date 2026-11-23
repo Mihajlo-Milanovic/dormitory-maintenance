@@ -1,5 +1,5 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
-import { StudentReportState } from '@store/state/student-report.state';
+import { StudentReportState } from './student-report.state';
 
 export const selectStudentReportState = createFeatureSelector<StudentReportState>('studentReports');
 

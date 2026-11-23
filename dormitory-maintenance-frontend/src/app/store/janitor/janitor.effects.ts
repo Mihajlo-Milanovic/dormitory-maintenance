@@ -3,7 +3,7 @@ import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { of } from 'rxjs';
 import { catchError, concatMap, exhaustMap, map, switchMap } from 'rxjs/operators';
 import { JanitorService } from '@services/janitor.service';
-import { JanitorActions } from '@store/actions/janitor.actions';
+import { JanitorActions } from './janitor.actions';
 import { getHttpErrorMessage } from '@app/shared/util/http-error-message';
 
 @Injectable()

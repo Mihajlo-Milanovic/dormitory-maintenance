@@ -3,7 +3,7 @@ import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { of } from 'rxjs';
 import { catchError, concatMap, exhaustMap, map, switchMap, tap } from 'rxjs/operators';
 import { StudentReportService } from '@services/student-report.service';
-import { StudentReportActions } from '@store/actions/student-report.actions';
+import { StudentReportActions } from './student-report.actions';
 import { Router } from '@angular/router';
 import { getHttpErrorMessage } from '@app/shared/util/http-error-message';
 

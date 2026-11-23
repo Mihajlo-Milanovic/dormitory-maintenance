@@ -1,6 +1,6 @@
 import { createReducer, on } from '@ngrx/store';
-import { StudentReportActions } from '@store/actions/student-report.actions';
-import { initialStudentReportState } from '@store/state/student-report.state';
+import { StudentReportActions } from './student-report.actions';
+import { initialStudentReportState } from './student-report.state';
 
 export const studentReportReducer = createReducer(
   initialStudentReportState,
