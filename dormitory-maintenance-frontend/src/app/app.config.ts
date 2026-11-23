@@ -8,8 +8,7 @@ import { provideRouter } from '@angular/router';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { provideStore, Store } from '@ngrx/store';
 import { provideEffects } from '@ngrx/effects';
-import { catchError, firstValueFrom, of, tap } from 'rxjs';
-import { getHttpErrorMessage } from '@app/shared/util/http-error-message';
+import { filter, firstValueFrom, take } from 'rxjs';
 
 import { routes } from './app.routes';
 import { authInterceptor } from './core/interceptors/auth.interceptor';
@@ -21,46 +20,18 @@ import { studentReportReducer } from '@store/student-reports/student-report.redu
 import { StudentReportEffects } from '@store/student-reports/student-report.effects';
 import { janitorReducer } from '@store/janitor/janitor.reducer';
 import { JanitorEffects } from '@store/janitor/janitor.effects';
-import { AuthService } from '@services/auth.service';
+import { notificationsReducer } from '@store/notifications/notifications.reducer';
+import { NotificationsEffects } from '@store/notifications/notifications.effects';
 import { AuthActions } from '@store/auth/auth.actions';
+import { selectAuthInitialized } from '@store/auth/auth.selectors';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideAppInitializer(() => {
-      const authService = inject(AuthService);
       const store = inject(Store);
-
-      const token = authService.getAccessToken();
-      if (token) {
-        return firstValueFrom(
-          authService.getCurrentUser().pipe(
-            tap((user) => store.dispatch(AuthActions.loadCurrentUserSuccess({ user }))),
-            catchError((error) => {
-              authService.setAccessToken(null);
-              store.dispatch(
-                AuthActions.loadCurrentUserFailure({
-                  error: getHttpErrorMessage(error, 'Failed to restore session'),
-                }),
-              );
-              return of(null);
-            }),
-          ),
-        );
-      }
-
-      return firstValueFrom(
-        authService.refreshToken().pipe(
-          tap((response) =>
-            store.dispatch(AuthActions.loadCurrentUserSuccess({ user: response.user })),
-          ),
-          catchError(() => {
-            authService.setAccessToken(null);
-            store.dispatch(AuthActions.sessionRestoreFinished());
-            return of(null);
-          }),
-        ),
-      );
+      store.dispatch(AuthActions.sessionRestoreRequested());
+      return firstValueFrom(store.select(selectAuthInitialized).pipe(filter(Boolean), take(1)));
     }),
     provideRouter(routes),
     provideHttpClient(withInterceptors([authInterceptor, errorInterceptor /*, mockInterceptor*/])),
@@ -68,7 +39,8 @@ export const appConfig: ApplicationConfig = {
       auth: authReducer,
       studentReports: studentReportReducer,
       janitor: janitorReducer,
+      notifications: notificationsReducer,
     }),
-    provideEffects([AuthEffects, StudentReportEffects, JanitorEffects]),
+    provideEffects([AuthEffects, StudentReportEffects, JanitorEffects, NotificationsEffects]),
   ],
 };

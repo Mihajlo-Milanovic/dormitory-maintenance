@@ -15,7 +15,7 @@
                 aria-label="Notifications"
                 class="notification-bell"
         >
-          @if (unreadCount) {
+          @if (unreadCount$ | async; as unreadCount) {
             <mat-icon matBadge="{{unreadCount}}">NOTIFICATIONS</mat-icon>
           } @else {
             <mat-icon>NOTIFICATIONS</mat-icon>
