@@ -1,4 +1,6 @@
-export type UserRole = 'student' | 'janitor' | 'admin';
+export const UserRoles = ['student', 'janitor', 'admin'] as const;
+
+export type UserRole = (typeof UserRoles)[number];
 
 /**
  * Code and API values are always `student`, `janitor`, `admin`.
@@ -11,5 +13,5 @@ export const USER_ROLE_LABELS: Record<UserRole, string> = {
 };
 
 export function roleLabel(role: UserRole | null | undefined): string {
-  return role ? USER_ROLE_LABELS[role] : '';
+  return role ? USER_ROLE_LABELS[role] : '???';
 }
