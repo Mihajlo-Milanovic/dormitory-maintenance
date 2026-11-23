@@ -1,17 +1,83 @@
 import { Injectable, inject } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
+import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
-import { catchError, exhaustMap, map, tap } from 'rxjs/operators';
+import { catchError, exhaustMap, filter, map, tap, withLatestFrom } from 'rxjs/operators';
 import { AuthService } from '@services/auth.service';
 import { AuthActions } from './auth.actions';
 import { Router } from '@angular/router';
 import { getHttpErrorMessage } from '@app/shared/util/http-error-message';
+import { selectIsAuthenticated } from './auth.selectors';
 
 @Injectable()
 export class AuthEffects {
   private readonly actions$ = inject(Actions);
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly store = inject(Store);
+
+  sessionRestoreRequested$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AuthActions.sessionRestoreRequested),
+      exhaustMap(() => {
+        const token = this.authService.getAccessToken();
+        if (token) {
+          return this.authService.getCurrentUser().pipe(
+            map((user) => AuthActions.sessionRestoreSucceeded({ user })),
+            catchError((error) => {
+              this.authService.setAccessToken(null);
+              return of(
+                AuthActions.sessionRestoreFailed({
+                  error: getHttpErrorMessage(error, 'Failed to restore session'),
+                }),
+              );
+            }),
+          );
+        }
+
+        return this.authService.refreshToken().pipe(
+          map((response) => AuthActions.sessionRestoreSucceeded({ user: response.user })),
+          catchError(() => {
+            this.authService.setAccessToken(null);
+            return of(AuthActions.sessionRestoreNoSession());
+          }),
+        );
+      }),
+    ),
+  );
+
+  crossTabSessionEvents$ = createEffect(() =>
+    this.authService.sessionEvents$.pipe(
+      map((event) => AuthActions.crossTabSessionEventReceived({ event })),
+    ),
+  );
+
+  handleCrossTabLogout$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AuthActions.crossTabSessionEventReceived),
+      filter(({ event }) => event === 'logout'),
+      tap(() => this.authService.setAccessToken(null)),
+      map(() => AuthActions.logoutSuccess()),
+    ),
+  );
+
+  handleCrossTabLogin$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AuthActions.crossTabSessionEventReceived),
+      filter(({ event }) => event === 'login'),
+      withLatestFrom(this.store.select(selectIsAuthenticated)),
+      filter(([, isAuthenticated]) => !isAuthenticated && !this.authService.getAccessToken()),
+      exhaustMap(() =>
+        this.authService.refreshToken().pipe(
+          map((response) => AuthActions.sessionRestoreSucceeded({ user: response.user })),
+          catchError(() => {
+            this.authService.setAccessToken(null);
+            return of(AuthActions.sessionRestoreNoSession());
+          }),
+        ),
+      ),
+    ),
+  );
 
   login$ = createEffect(() =>
     this.actions$.pipe(
@@ -35,17 +101,20 @@ export class AuthEffects {
     () =>
       this.actions$.pipe(
         ofType(AuthActions.loginSuccess),
-        tap((response) => {
-          switch (response.user.role) {
-            case 'admin':
-              this.router.navigate(['/admin']);
-              break;
-            case 'janitor':
-              this.router.navigate(['/janitor']);
-              break;
-            case 'student':
-              this.router.navigate(['/student']);
-              break;
+        tap(({ user }) => {
+          this.navigateToRole(user.role);
+        }),
+      ),
+    { dispatch: false },
+  );
+
+  crossTabLoginSuccess$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(AuthActions.sessionRestoreSucceeded),
+        tap(({ user }) => {
+          if (this.router.url.startsWith('/auth/login')) {
+            this.navigateToRole(user.role);
           }
         }),
       ),
@@ -93,4 +162,8 @@ export class AuthEffects {
       ),
     ),
   );
+
+  private navigateToRole(role: 'admin' | 'janitor' | 'student'): void {
+    this.router.navigate([`/${role}`]);
+  }
 }

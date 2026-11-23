@@ -4,17 +4,36 @@ import { initialAuthState } from './auth.state';
 
 export const authReducer = createReducer(
   initialAuthState,
-  on(AuthActions.login, (state) => ({
+  on(AuthActions.sessionRestoreRequested, (state) => ({
     ...state,
     loading: true,
     error: null,
   })),
-  on(AuthActions.loginSuccess, (state, { user }) => ({
-    ...state,
-    user,
-    isAuthenticated: true,
-    loading: false,
+  on(
+    AuthActions.sessionRestoreSucceeded,
+    AuthActions.loginSuccess,
+    AuthActions.loadCurrentUserSuccess,
+    (state, { user }) => ({
+      ...state,
+      user,
+      isAuthenticated: true,
+      loading: false,
+      initialized: true,
+      error: null,
+    }),
+  ),
+  on(AuthActions.sessionRestoreNoSession, () => ({
+    ...initialAuthState,
     initialized: true,
+  })),
+  on(AuthActions.sessionRestoreFailed, (state, { error }) => ({
+    ...initialAuthState,
+    initialized: true,
+    error,
+  })),
+  on(AuthActions.login, (state) => ({
+    ...state,
+    loading: true,
     error: null,
   })),
   on(AuthActions.loginFailure, (state, { error }) => ({
@@ -30,14 +49,6 @@ export const authReducer = createReducer(
   on(AuthActions.loadCurrentUser, (state) => ({
     ...state,
     loading: true,
-    error: null,
-  })),
-  on(AuthActions.loadCurrentUserSuccess, (state, { user }) => ({
-    ...state,
-    user,
-    isAuthenticated: true,
-    loading: false,
-    initialized: true,
     error: null,
   })),
   on(AuthActions.loadCurrentUserFailure, (state, { error }) => ({

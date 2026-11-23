@@ -2,9 +2,18 @@ import { createActionGroup, emptyProps, props } from '@ngrx/store';
 import { LoginRequest } from '@models/auth.model';
 import { User } from '@models/user.model';
 
+export type AuthSessionEvent = 'login' | 'logout';
+
 export const AuthActions = createActionGroup({
   source: 'Auth',
   events: {
+    'Session Restore Requested': emptyProps(),
+    'Session Restore Succeeded': props<{ user: User }>(),
+    'Session Restore No Session': emptyProps(),
+    'Session Restore Failed': props<{ error: string }>(),
+
+    'Cross Tab Session Event Received': props<{ event: AuthSessionEvent }>(),
+
     Login: props<{ credentials: LoginRequest }>(),
     LoginSuccess: props<{ user: User }>(),
     LoginFailure: props<{ error: string }>(),
