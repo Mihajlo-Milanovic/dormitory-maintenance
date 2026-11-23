@@ -60,7 +60,7 @@ export class App implements OnInit, OnDestroy {
           .pipe(take(1))
           .subscribe({
             next: (response) => {
-              this.store.dispatch(AuthActions.loadCurrentUserSuccess(response.user));
+              this.store.dispatch(AuthActions.loadCurrentUserSuccess({ user: response.user }));
               if (this.router.url.startsWith('/auth/login')) {
                 this.router.navigate([`/${response.user.role}`]);
               }

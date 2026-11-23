@@ -5,8 +5,8 @@ import { User } from '@models/user.model';
 export const AuthActions = createActionGroup({
   source: 'Auth',
   events: {
-    Login: props<LoginRequest>(),
-    LoginSuccess: props<User>(),
+    Login: props<{ credentials: LoginRequest }>(),
+    LoginSuccess: props<{ user: User }>(),
     LoginFailure: props<{ error: string }>(),
 
     Logout: emptyProps(),
@@ -14,7 +14,7 @@ export const AuthActions = createActionGroup({
     LogoutFailure: emptyProps(),
 
     LoadCurrentUser: emptyProps(),
-    LoadCurrentUserSuccess: props<User>(),
+    LoadCurrentUserSuccess: props<{ user: User }>(),
     LoadCurrentUserFailure: props<{ error: string }>(),
 
     SessionRestoreFinished: emptyProps(),

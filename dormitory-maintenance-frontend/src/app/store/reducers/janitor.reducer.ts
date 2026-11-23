@@ -1,9 +1,9 @@
 import { createReducer, on } from '@ngrx/store';
-import { initialState } from '@store/state/app.state';
 import { JanitorActions } from '@store/actions/janitor.actions';
+import { initialJanitorState } from '@store/state/janitor.state';
 
 export const janitorReducer = createReducer(
-  initialState.janitor,
+  initialJanitorState,
   on(
     JanitorActions.loadOpenReports,
     JanitorActions.loadMyJobs,

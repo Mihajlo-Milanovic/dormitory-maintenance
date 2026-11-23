@@ -9,6 +9,7 @@ import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { provideStore, Store } from '@ngrx/store';
 import { provideEffects } from '@ngrx/effects';
 import { catchError, firstValueFrom, of, tap } from 'rxjs';
+import { getHttpErrorMessage } from '@app/shared/util/http-error-message';
 
 import { routes } from './app.routes';
 import { authInterceptor } from './core/interceptors/auth.interceptor';
@@ -34,12 +35,12 @@ export const appConfig: ApplicationConfig = {
       if (token) {
         return firstValueFrom(
           authService.getCurrentUser().pipe(
-            tap((user) => store.dispatch(AuthActions.loadCurrentUserSuccess(user))),
+            tap((user) => store.dispatch(AuthActions.loadCurrentUserSuccess({ user }))),
             catchError((error) => {
               authService.setAccessToken(null);
               store.dispatch(
                 AuthActions.loadCurrentUserFailure({
-                  error: error?.message || 'Failed to restore session',
+                  error: getHttpErrorMessage(error, 'Failed to restore session'),
                 }),
               );
               return of(null);
@@ -51,7 +52,7 @@ export const appConfig: ApplicationConfig = {
       return firstValueFrom(
         authService.refreshToken().pipe(
           tap((response) =>
-            store.dispatch(AuthActions.loadCurrentUserSuccess(response.user)),
+            store.dispatch(AuthActions.loadCurrentUserSuccess({ user: response.user })),
           ),
           catchError(() => {
             authService.setAccessToken(null);

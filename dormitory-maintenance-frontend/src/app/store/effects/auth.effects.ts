@@ -1,10 +1,11 @@
 import { Injectable, inject } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { of } from 'rxjs';
-import { catchError, map, exhaustMap, tap } from 'rxjs/operators';
+import { catchError, exhaustMap, map, tap } from 'rxjs/operators';
 import { AuthService } from '@services/auth.service';
 import { AuthActions } from '@store/actions/auth.actions';
 import { Router } from '@angular/router';
+import { getHttpErrorMessage } from '@app/shared/util/http-error-message';
 
 @Injectable()
 export class AuthEffects {
@@ -15,11 +16,15 @@ export class AuthEffects {
   login$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AuthActions.login),
-      exhaustMap((credentials) =>
+      exhaustMap(({ credentials }) =>
         this.authService.login(credentials).pipe(
-          map((response) => AuthActions.loginSuccess(response.user)),
+          map((response) => AuthActions.loginSuccess({ user: response.user })),
           catchError((error) =>
-            of(AuthActions.loginFailure({ error: error.message || 'Login failed' })),
+            of(
+              AuthActions.loginFailure({
+                error: getHttpErrorMessage(error, 'Login failed'),
+              }),
+            ),
           ),
         ),
       ),
@@ -30,8 +35,8 @@ export class AuthEffects {
     () =>
       this.actions$.pipe(
         ofType(AuthActions.loginSuccess),
-        tap((user) => {
-          switch (user.role) {
+        tap((response) => {
+          switch (response.user.role) {
             case 'admin':
               this.router.navigate(['/admin']);
               break;
@@ -75,12 +80,12 @@ export class AuthEffects {
       ofType(AuthActions.loadCurrentUser),
       exhaustMap(() =>
         this.authService.getCurrentUser().pipe(
-          map((user) => AuthActions.loadCurrentUserSuccess(user)),
+          map((user) => AuthActions.loadCurrentUserSuccess({ user })),
           catchError((error) => {
             this.authService.setAccessToken(null);
             return of(
               AuthActions.loadCurrentUserFailure({
-                error: error.message || 'Failed to load current user',
+                error: getHttpErrorMessage(error, 'Failed to load current user'),
               }),
             );
           }),

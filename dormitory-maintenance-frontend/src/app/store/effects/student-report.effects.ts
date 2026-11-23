@@ -1,10 +1,11 @@
 import { Injectable, inject } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { of } from 'rxjs';
-import { catchError, map, exhaustMap, tap } from 'rxjs/operators';
+import { catchError, concatMap, exhaustMap, map, switchMap, tap } from 'rxjs/operators';
 import { StudentReportService } from '@services/student-report.service';
 import { StudentReportActions } from '@store/actions/student-report.actions';
 import { Router } from '@angular/router';
+import { getHttpErrorMessage } from '@app/shared/util/http-error-message';
 
 @Injectable()
 export class StudentReportEffects {
@@ -19,7 +20,11 @@ export class StudentReportEffects {
         this.studentReportService.getMyReports().pipe(
           map((reports) => StudentReportActions.loadReportsSuccess({ reports })),
           catchError((error) =>
-            of(StudentReportActions.loadReportsFailure({ error: error.message })),
+            of(
+              StudentReportActions.loadReportsFailure({
+                error: getHttpErrorMessage(error, 'Failed to load reports'),
+              }),
+            ),
           ),
         ),
       ),
@@ -29,11 +34,15 @@ export class StudentReportEffects {
   loadReportDetail$ = createEffect(() =>
     this.actions$.pipe(
       ofType(StudentReportActions.loadReportDetail),
-      exhaustMap(({ id }) =>
+      switchMap(({ id }) =>
         this.studentReportService.getReportById(id).pipe(
           map((report) => StudentReportActions.loadReportDetailSuccess({ report })),
           catchError((error) =>
-            of(StudentReportActions.loadReportDetailFailure({ error: error.message })),
+            of(
+              StudentReportActions.loadReportDetailFailure({
+                error: getHttpErrorMessage(error, 'Failed to load report details'),
+              }),
+            ),
           ),
         ),
       ),
@@ -43,11 +52,15 @@ export class StudentReportEffects {
   createReport$ = createEffect(() =>
     this.actions$.pipe(
       ofType(StudentReportActions.createReport),
-      exhaustMap(({ payload }) =>
+      concatMap(({ payload }) =>
         this.studentReportService.createReport(payload).pipe(
           map((report) => StudentReportActions.createReportSuccess({ report })),
           catchError((error) =>
-            of(StudentReportActions.createReportFailure({ error: error.message })),
+            of(
+              StudentReportActions.createReportFailure({
+                error: getHttpErrorMessage(error, 'Failed to create report'),
+              }),
+            ),
           ),
         ),
       ),
@@ -68,11 +81,15 @@ export class StudentReportEffects {
   cancelReport$ = createEffect(() =>
     this.actions$.pipe(
       ofType(StudentReportActions.cancelReport),
-      exhaustMap(({ id }) =>
+      concatMap(({ id }) =>
         this.studentReportService.cancelReport(id).pipe(
           map((report) => StudentReportActions.cancelReportSuccess({ report })),
           catchError((error) =>
-            of(StudentReportActions.cancelReportFailure({ error: error.message })),
+            of(
+              StudentReportActions.cancelReportFailure({
+                error: getHttpErrorMessage(error, 'Failed to cancel report'),
+              }),
+            ),
           ),
         ),
       ),

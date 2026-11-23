@@ -1,15 +1,15 @@
 import { createReducer, on } from '@ngrx/store';
 import { AuthActions } from '@store/actions/auth.actions';
-import { initialState } from '@store/state/app.state';
+import { initialAuthState } from '@store/state/auth.state';
 
 export const authReducer = createReducer(
-  initialState.auth,
+  initialAuthState,
   on(AuthActions.login, (state) => ({
     ...state,
     loading: true,
     error: null,
   })),
-  on(AuthActions.loginSuccess, (state, { ...user }) => ({
+  on(AuthActions.loginSuccess, (state, { user }) => ({
     ...state,
     user,
     isAuthenticated: true,
@@ -24,7 +24,7 @@ export const authReducer = createReducer(
     error,
   })),
   on(AuthActions.logoutSuccess, () => ({
-    ...initialState.auth,
+    ...initialAuthState,
     initialized: true,
   })),
   on(AuthActions.loadCurrentUser, (state) => ({
@@ -32,7 +32,7 @@ export const authReducer = createReducer(
     loading: true,
     error: null,
   })),
-  on(AuthActions.loadCurrentUserSuccess, (state, { ...user }) => ({
+  on(AuthActions.loadCurrentUserSuccess, (state, { user }) => ({
     ...state,
     user,
     isAuthenticated: true,
@@ -41,7 +41,7 @@ export const authReducer = createReducer(
     error: null,
   })),
   on(AuthActions.loadCurrentUserFailure, (state, { error }) => ({
-    ...initialState.auth,
+    ...initialAuthState,
     initialized: true,
     error,
   })),

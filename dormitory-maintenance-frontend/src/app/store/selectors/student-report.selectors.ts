@@ -5,20 +5,20 @@ export const selectStudentReportState = createFeatureSelector<StudentReportState
 
 export const selectAllStudentReports = createSelector(
   selectStudentReportState,
-  (state) => state.reports
+  (state) => state.reports,
 );
 
 export const selectSelectedReport = createSelector(
   selectStudentReportState,
-  (state) => state.selectedReport
+  (state) => state.selectedReport,
 );
 
 export const selectStudentReportLoading = createSelector(
   selectStudentReportState,
-  (state) => state.loading
+  (state) => state.loading,
 );
 
 export const selectStudentReportError = createSelector(
   selectStudentReportState,
-  (state) => state.error
+  (state) => state.error,
 );
