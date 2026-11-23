@@ -6,7 +6,7 @@ export type UserRole = (typeof UserRoles)[number];
  * Code and API values are always `student`, `janitor`, `admin`.
  * The UI shows the human-friendly label "Administrator" for `admin`.
  */
-export const USER_ROLE_LABELS: Record<UserRole, string> = {
+const USER_ROLE_LABELS: Record<UserRole, string> = {
   student: 'Student',
   janitor: 'Janitor',
   admin: 'Administrator',
