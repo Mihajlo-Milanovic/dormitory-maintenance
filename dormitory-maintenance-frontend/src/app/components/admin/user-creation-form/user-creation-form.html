@@ -1,0 +1,76 @@
+<mat-card class="single-user-creation-card">
+  <mat-card-header>
+    <p class="label">Create New User</p>
+  </mat-card-header>
+
+  <mat-card-content class="single-user-creation-card-content">
+
+    <div class="role-picker-container">
+
+      <mat-form-field>
+        <mat-label class="label">Role</mat-label>
+        <mat-select [(ngModel)]="newRole"
+                    class=""
+        >
+          @for (role of UserRoles; track role) {
+            <mat-option value="{{ role }}">{{ roleLabel(role) }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      @if (newRole === 'janitor') {
+        <mat-form-field>
+          <mat-label class="label">Specialization</mat-label>
+          <mat-select [(ngModel)]="newSpecialization"
+                      class=""
+          >
+            @for (spec of JanitorSpecializations; track spec) {
+              <mat-option value="{{ spec }}">{{ specializationLabel(spec) }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      }
+    </div>
+
+    <mat-form-field>
+      <mat-label class="label">Full Name</mat-label>
+      <input matInput
+             required
+             type="text"
+             [(ngModel)]="newName"
+
+      />
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label class="label">E-mail</mat-label>
+      <input matInput="email"
+             required
+             type="email"
+             [(ngModel)]="newEmail"
+      />
+    </mat-form-field>
+
+    @if (formError(); as errorMsg) {
+      <div class="error-message-container">
+        <p class="error-message">{{ errorMsg }}</p>
+      </div>
+    }
+
+  </mat-card-content>
+
+  <mat-card-actions class="single-user-creation-card-actions-container">
+    <button matButton
+            class="single-user-creation-card-action"
+            (click)="showForm.emit(false)"
+    >
+      Cancel
+    </button>
+    <button matButton="filled"
+            class="single-user-creation-card-action"
+            (click)="createUser()"
+    >
+      Save User
+    </button>
+  </mat-card-actions>
+</mat-card>

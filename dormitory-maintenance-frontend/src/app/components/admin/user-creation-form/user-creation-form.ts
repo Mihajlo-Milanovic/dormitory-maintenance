@@ -1,0 +1,69 @@
+import { Component, DestroyRef, inject, input, OnInit, output, signal } from '@angular/core';
+import { MatModules } from '@app/core/ui/material-modules';
+import {
+  JanitorSpecialization,
+  JanitorSpecializations,
+  specializationLabel,
+} from '@models/janitor-specialication.model';
+import { roleLabel, UserRole, UserRoles } from '@models/user-role.model';
+import { Actions, ofType } from '@ngrx/effects';
+import { AdminUsersActions } from '@store/admin-users/admin-users.actions';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FormsModule } from '@angular/forms';
+import { User } from '@models/user.model';
+import { Store } from '@ngrx/store';
+
+@Component({
+  imports: [...MatModules, FormsModule],
+  selector: 'app-user-creation-form',
+  styleUrl: './user-creation-form.scss',
+  templateUrl: './user-creation-form.html',
+})
+export class UserCreationForm implements OnInit {
+  private readonly store = inject(Store);
+  private readonly actions$ = inject(Actions);
+  private readonly destroyRef = inject(DestroyRef);
+
+  protected readonly UserRoles = UserRoles;
+  protected readonly roleLabel = roleLabel;
+  protected readonly JanitorSpecializations = JanitorSpecializations;
+  protected readonly specializationLabel = specializationLabel;
+
+  showForm = output<boolean>();
+
+  protected newRole: UserRole = 'janitor';
+  protected newSpecialization: JanitorSpecialization = 'plumbing';
+  protected newName = '';
+  protected newEmail = '';
+  protected formError = signal<string>('');
+
+  ngOnInit() {
+    this.actions$
+      .pipe(ofType(AdminUsersActions.createUserSuccess), takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        this.newName = '';
+        this.newEmail = '';
+        this.formError.set('');
+        this.showForm.emit(false);
+        alert('User created successfully.');
+      });
+
+    this.actions$
+      .pipe(ofType(AdminUsersActions.createUserFailure), takeUntilDestroyed(this.destroyRef))
+      .subscribe(({ error }) => this.formError.set(error));
+  }
+
+  createUser(): void {
+    if (!this.newName || !this.newEmail) {
+      this.formError.set('Please fill in name and email.');
+      return;
+    }
+    const payload: Partial<User> = {
+      name: this.newName,
+      email: this.newEmail,
+      role: this.newRole,
+      specialization: this.newRole === 'janitor' ? this.newSpecialization : undefined,
+    };
+    this.store.dispatch(AdminUsersActions.createUser({ payload }));
+  }
+}
