@@ -1,0 +1,11 @@
+.error-message-container {
+  padding: 1rem 1rem;
+  box-shadow: var(--mat-sys-level5);
+  border-radius: var(--mat-sys-corner-medium);
+  background-color: var(--mat-sys-error);
+  color: var(--mat-sys-on-error);
+}
+
+.error-message {
+  font: var(--mat-sys-body-large);
+}
