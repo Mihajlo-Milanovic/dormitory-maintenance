@@ -50,6 +50,11 @@
             <mat-icon>{{ hidePassword() ? 'visibility' : 'visibility_off' }}</mat-icon>
           </button>
         </mat-form-field>
+
+        @if (error(); as errorMsg) {
+          <app-error-container [message]="errorMsg"/>
+        }
+
       </mat-card-content>
       <mat-card-actions class="submit-button-container">
         <button matButton="filled"
@@ -67,12 +72,6 @@
         </button>
       </mat-card-actions>
     </form>
-
-    @if (error(); as errorMsg) {
-      <mat-card-footer class="login-error-message-container">
-          <p class="login-error-message">{{ errorMsg }}</p>
-      </mat-card-footer>
-    }
   </mat-card>
 
 </div>

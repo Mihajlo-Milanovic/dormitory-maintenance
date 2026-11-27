@@ -52,9 +52,7 @@
     </mat-form-field>
 
     @if (formError(); as errorMsg) {
-      <div class="error-message-container">
-        <p class="error-message">{{ errorMsg }}</p>
-      </div>
+      <app-error-container [message]="errorMsg"/>
     }
 
   </mat-card-content>

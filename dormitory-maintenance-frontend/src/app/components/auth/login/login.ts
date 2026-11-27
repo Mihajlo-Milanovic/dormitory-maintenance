@@ -5,11 +5,12 @@ import { Store } from '@ngrx/store';
 import { AuthActions } from '@store/auth/auth.actions';
 import { selectAuthLoading, selectAuthError } from '@store/auth/auth.selectors';
 import { MatModules } from '@app/core/ui/material-modules';
+import { ErrorContainer } from '@components/common/error/error-container.component';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, ...MatModules],
+  imports: [CommonModule, ReactiveFormsModule, ...MatModules, ErrorContainer],
   styleUrl: 'login.scss',
   templateUrl: 'login.html',
 })

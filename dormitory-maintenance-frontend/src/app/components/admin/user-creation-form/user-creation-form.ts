@@ -12,12 +12,13 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { User } from '@models/user.model';
 import { Store } from '@ngrx/store';
+import { ErrorContainer } from '@components/common/error/error-container.component';
 
 @Component({
-  imports: [...MatModules, FormsModule],
+  imports: [...MatModules, FormsModule, ErrorContainer],
   selector: 'app-user-creation-form',
-  styleUrl: './user-creation-form.scss',
-  templateUrl: './user-creation-form.html',
+  styleUrl: 'user-creation-form.scss',
+  templateUrl: 'user-creation-form.html',
 })
 export class UserCreationForm implements OnInit {
   private readonly store = inject(Store);

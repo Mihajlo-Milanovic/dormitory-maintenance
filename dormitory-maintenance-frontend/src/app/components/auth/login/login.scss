@@ -44,7 +44,7 @@
 }
 
 .login-card-content {
-  width: 66%;
+  padding: 2rem;
 }
 
 .input-field {
@@ -66,17 +66,4 @@
   border-radius: var(--mat-sys-corner-small);
   //background-color: var(--mat-sys-primary);
   //color: var(--mat-sys-on-primary);
-}
-
-.login-error-message-container {
-  padding: 3rem 2rem;
-  max-width: 32rem;
-  box-shadow: var(--mat-sys-level5);
-  border-radius: var(--mat-sys-corner-medium);
-  background-color: var(--mat-sys-error);
-  color: var(--mat-sys-on-error);
-}
-
-.login-error-message {
-  font: var(--mat-sys-body-large);
 }
