@@ -33,7 +33,7 @@ export class UserCreationForm implements OnInit {
   showForm = output<boolean>();
 
   protected newRole: UserRole = 'janitor';
-  protected newSpecialization: JanitorSpecialization = 'plumbing';
+  protected newSpecializations: JanitorSpecialization[] = ['plumbing'];
   protected newName = '';
   protected newEmail = '';
   protected formError = signal<string>('');
@@ -44,6 +44,7 @@ export class UserCreationForm implements OnInit {
       .subscribe(() => {
         this.newName = '';
         this.newEmail = '';
+        this.newSpecializations = ['plumbing'];
         this.formError.set('');
         this.showForm.emit(false);
         alert('User created successfully.');
@@ -59,11 +60,15 @@ export class UserCreationForm implements OnInit {
       this.formError.set('Please fill in name and email.');
       return;
     }
+    if (this.newRole === 'janitor' && this.newSpecializations.length === 0) {
+      this.formError.set('Please select at least one specialization.');
+      return;
+    }
     const payload: Partial<User> = {
       name: this.newName,
       email: this.newEmail,
       role: this.newRole,
-      specialization: this.newRole === 'janitor' ? this.newSpecialization : undefined,
+      specializations: this.newRole === 'janitor' ? this.newSpecializations : undefined,
     };
     this.store.dispatch(AdminUsersActions.createUser({ payload }));
   }

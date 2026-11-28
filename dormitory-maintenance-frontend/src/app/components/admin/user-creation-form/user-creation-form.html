@@ -20,8 +20,9 @@
 
       @if (newRole === 'janitor') {
         <mat-form-field>
-          <mat-label class="csv-import-label">Specialization</mat-label>
-          <mat-select [(ngModel)]="newSpecialization"
+          <mat-label class="csv-import-label">Specializations</mat-label>
+          <mat-select [(ngModel)]="newSpecializations"
+                      multiple
                       class=""
           >
             @for (spec of JanitorSpecializations; track spec) {
