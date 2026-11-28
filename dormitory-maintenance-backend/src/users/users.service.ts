@@ -6,9 +6,14 @@ import {
 import { PrismaService } from '../prisma/prisma.service.js';
 import { CreateUserDto } from './dto/create-user.dto.js';
 import { UpdateUserDto } from './dto/update-user.dto.js';
-import { Role, Category } from '@prisma/client';
+import { Prisma, Role, Category } from '@prisma/client';
+import { isEmail } from 'class-validator';
 import * as argon2 from 'argon2';
 import * as crypto from 'crypto';
+import {
+  CsvImportResult,
+  CsvImportRowError,
+} from './dto/import-users.dto.js';
 
 @Injectable()
 export class UsersService {
@@ -34,7 +39,19 @@ export class UsersService {
   }
 
   async create(actorId: string, dto: CreateUserDto) {
-    const existing = await this.prisma.user.findUnique({
+    const user = await this.prisma.$transaction((tx) =>
+      this.createInTx(tx, actorId, dto),
+    );
+
+    return this.findOne(user.id);
+  }
+
+  private async createInTx(
+    tx: Prisma.TransactionClient,
+    actorId: string,
+    dto: CreateUserDto,
+  ) {
+    const existing = await tx.user.findUnique({
       where: { email: dto.email },
     });
     if (existing) {
@@ -44,40 +61,36 @@ export class UsersService {
     const tempPassword = crypto.randomBytes(16).toString('hex');
     const passwordHash = await argon2.hash(tempPassword);
 
-    const user = await this.prisma.$transaction(async (tx) => {
-      const newUser = await tx.user.create({
-        data: {
-          name: dto.name,
-          email: dto.email,
-          passwordHash,
-          role: dto.role,
-          roomNumber: dto.roomNumber,
-          active: false, // inactive until activated
-        },
-      });
-
-      if (dto.role === Role.janitor && dto.specializations?.length) {
-        await tx.janitorSpecialization.createMany({
-          data: dto.specializations.map((category) => ({
-            janitorId: newUser.id,
-            category,
-          })),
-        });
-      }
-
-      await tx.auditLog.create({
-        data: {
-          actorId,
-          action: 'CREATE_USER',
-          targetUserId: newUser.id,
-          newValue: JSON.stringify({ email: newUser.email, role: newUser.role }),
-        },
-      });
-
-      return newUser;
+    const newUser = await tx.user.create({
+      data: {
+        name: dto.name,
+        email: dto.email,
+        passwordHash,
+        role: dto.role,
+        roomNumber: dto.roomNumber,
+        active: false, // inactive until activated
+      },
     });
 
-    return this.findOne(user.id);
+    if (dto.role === Role.janitor && dto.specializations?.length) {
+      await tx.janitorSpecialization.createMany({
+        data: dto.specializations.map((category) => ({
+          janitorId: newUser.id,
+          category,
+        })),
+      });
+    }
+
+    await tx.auditLog.create({
+      data: {
+        actorId,
+        action: 'CREATE_USER',
+        targetUserId: newUser.id,
+        newValue: JSON.stringify({ email: newUser.email, role: newUser.role }),
+      },
+    });
+
+    return newUser;
   }
 
   async update(actorId: string, id: string, dto: UpdateUserDto) {
@@ -157,61 +170,182 @@ export class UsersService {
     };
   }
 
-  async importCsv(actorId: string, csvData: string) {
-    const lines = csvData
-      .split('\n')
-      .map((l) => l.trim())
-      .filter((l) => l.length > 0);
-
-    if (lines.length < 2) {
-      throw new BadRequestException('CSV data must contain a header and at least one row');
+  async importCsv(actorId: string, csvData: string): Promise<CsvImportResult> {
+    if (typeof csvData !== 'string' || !csvData.trim()) {
+      throw new BadRequestException('CSV data is required');
     }
 
-    const header = lines[0].toLowerCase().split(',').map((h) => h.trim());
+    const parseCsvLine = (line: string): string[] => {
+      const cells: string[] = [];
+      let cell = '';
+      let quoted = false;
+
+      for (let i = 0; i < line.length; i++) {
+        const char = line[i];
+        if (quoted) {
+          if (char === '"') {
+            if (line[i + 1] === '"') {
+              cell += '"';
+              i++;
+            } else {
+              quoted = false;
+            }
+          } else {
+            cell += char;
+          }
+        } else if (char === '"') {
+          quoted = true;
+        } else if (char === ',') {
+          cells.push(cell.trim());
+          cell = '';
+        } else {
+          cell += char;
+        }
+      }
+      cells.push(cell.trim());
+      return cells;
+    };
+
+    const lines = csvData.replace(/^\uFEFF/, '').split(/\r?\n/);
+    if (lines.length < 2) {
+      throw new BadRequestException(
+        'CSV data must contain a header and at least one row',
+      );
+    }
+
+    const header = parseCsvLine(lines[0]).map((h) => h.toLowerCase());
     const nameIdx = header.indexOf('name');
     const emailIdx = header.indexOf('email');
     const roleIdx = header.indexOf('role');
     const roomIdx = header.indexOf('roomnumber');
-    const specsIdx = header.indexOf('specializations');
+    const specsIdx =
+      header.indexOf('specializations') !== -1
+        ? header.indexOf('specializations')
+        : header.indexOf('specialization');
 
     if (nameIdx === -1 || emailIdx === -1 || roleIdx === -1) {
       throw new BadRequestException('CSV header must include name, email, and role');
     }
 
-    const results = { imported: 0, errors: [] as string[] };
+    const errors: CsvImportRowError[] = [];
+    const rows: { row: number; dto: CreateUserDto }[] = [];
+    const emailsInFile = new Set<string>();
 
     for (let i = 1; i < lines.length; i++) {
-      const cols = lines[i].split(',').map((c) => c.trim());
-      const name = cols[nameIdx];
-      const email = cols[emailIdx];
-      const roleStr = cols[roleIdx]?.toLowerCase();
-      const roomNumber = roomIdx !== -1 ? cols[roomIdx] : undefined;
-      const specsStr = specsIdx !== -1 ? cols[specsIdx] : undefined;
+      // Keep the original file line number so errors point at the right row.
+      if (lines[i].trim() === '') continue;
 
-      if (!email || !name || !roleStr || !(roleStr in Role)) {
-        results.errors.push(`Row ${i + 1}: Invalid data or role`);
-        continue;
-      }
-
-      const role = roleStr as Role;
-      const specializations: Category[] = specsStr
-        ? (specsStr.split(';').map((s) => s.trim()) as Category[])
+      const row = i + 1;
+      const cols = parseCsvLine(lines[i]);
+      const name = cols[nameIdx] || undefined;
+      const email = cols[emailIdx] || undefined;
+      const roleStr = cols[roleIdx]?.toLowerCase() || undefined;
+      const roomNumber = roomIdx !== -1 ? cols[roomIdx] || undefined : undefined;
+      const specsStr = specsIdx !== -1 ? cols[specsIdx] || undefined : undefined;
+      const specializations = specsStr
+        ? specsStr
+            .split(';')
+            .map((s) => s.trim())
+            .filter((s) => s.length > 0)
         : [];
 
-      try {
-        await this.create(actorId, {
+      let rowValid = true;
+      if (!name) {
+        errors.push({ row, field: 'name', message: 'Name is required' });
+        rowValid = false;
+      }
+      if (!email || !isEmail(email)) {
+        errors.push({ row, field: 'email', message: 'Invalid email' });
+        rowValid = false;
+      }
+      if (!roleStr || !Object.values(Role).includes(roleStr as Role)) {
+        errors.push({ row, field: 'role', message: 'Invalid role' });
+        rowValid = false;
+      }
+      const invalidSpecialization = specializations.find(
+        (s) => !Object.values(Category).includes(s as Category),
+      );
+      if (invalidSpecialization) {
+        errors.push({
+          row,
+          field: 'specializations',
+          message: `Invalid specialization: ${invalidSpecialization}`,
+        });
+        rowValid = false;
+      }
+      if (email && emailsInFile.has(email)) {
+        errors.push({ row, field: 'email', message: 'Duplicate email in CSV' });
+        rowValid = false;
+      } else if (email) {
+        emailsInFile.add(email);
+      }
+
+      if (!rowValid || !name || !email || !roleStr) continue;
+
+      rows.push({
+        row,
+        dto: {
           name,
           email,
-          role,
+          role: roleStr as Role,
           roomNumber,
-          specializations,
-        });
-        results.imported++;
-      } catch (err: any) {
-        results.errors.push(`Row ${i + 1} (${email}): ${err.message}`);
+          specializations: specializations as Category[],
+        },
+      });
+    }
+
+    if (rows.length === 0 && errors.length === 0) {
+      throw new BadRequestException(
+        'CSV data must contain a header and at least one row',
+      );
+    }
+
+    const emails = rows.map(({ dto }) => dto.email);
+    if (emails.length > 0) {
+      const existingUsers = await this.prisma.user.findMany({
+        where: { email: { in: emails } },
+        select: { email: true },
+      });
+      const existingEmails = new Set(existingUsers.map((u) => u.email));
+      for (const { row, dto } of rows) {
+        if (existingEmails.has(dto.email)) {
+          errors.push({
+            row,
+            field: 'email',
+            message: 'User with this email already exists',
+          });
+        }
       }
     }
 
-    return results;
+    // Validate the whole file before any write: a failure imports nothing.
+    if (errors.length > 0) {
+      return { imported: 0, errors };
+    }
+
+    const writeErrors: CsvImportRowError[] = [];
+    try {
+      await this.prisma.$transaction(async (tx) => {
+        for (const { row, dto } of rows) {
+          try {
+            await this.createInTx(tx, actorId, dto);
+          } catch (err) {
+            writeErrors.push({
+              row,
+              message: err instanceof Error ? err.message : String(err),
+            });
+          }
+        }
+        // Throwing rolls back every write made above.
+        if (writeErrors.length > 0) throw new Error('CSV_IMPORT_ROLLBACK');
+      });
+    } catch {
+      // Expected rollback; the per-row errors are returned below.
+    }
+
+    if (writeErrors.length > 0) {
+      return { imported: 0, errors: writeErrors };
+    }
+    return { imported: rows.length, errors: [] };
   }
 }

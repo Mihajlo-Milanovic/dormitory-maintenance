@@ -1,6 +1,6 @@
 import { ReportStatus } from '@prisma/client';
 import { Test, TestingModule } from '@nestjs/testing';
-import { INestApplication } from '@nestjs/common';
+import { INestApplication, ValidationPipe } from '@nestjs/common';
 import request from 'supertest';
 import { App } from 'supertest/types.js';
 import { AppModule } from '../src/app.module.js';
@@ -54,6 +54,7 @@ describe('Dormitory Maintenance System (e2e)', () => {
     }).compile();
 
     app = moduleFixture.createNestApplication();
+    app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
     prisma = app.get(PrismaService);
 
     await app.listen(0);
@@ -265,5 +266,52 @@ describe('Dormitory Maintenance System (e2e)', () => {
         reject(new Error('WebSocket event timeout'));
       }, 3000);
     });
+  });
+
+  it('rolls back everything and returns row errors when one row is invalid', async () => {
+    const res = await request(httpServer)
+      .post('/api/v1/users/import')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({
+        csvData:
+          'name,email,role,roomNumber,specializations\n' +
+          'Alice Smith,alice@dorm.edu,student,101,\n' +
+          'Bob Builder,bob@dorm.edu,janitor,102,plumbing;electrical\n' +
+          'Bad User,not-an-email,student,103,',
+      })
+      .expect(200);
+
+    expect(res.body).toEqual({
+      imported: 0,
+      errors: [{ row: 4, field: 'email', message: 'Invalid email' }],
+    });
+
+    const written = await prisma.user.findMany({
+      where: { email: { in: ['alice@dorm.edu', 'bob@dorm.edu'] } },
+    });
+    expect(written).toHaveLength(0);
+  });
+
+  it('rejects a CSV import payload with the wrong key', async () => {
+    await request(httpServer)
+      .post('/api/v1/users/import')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ csv: 'name,email,role\nWrong Key,wrong-key@dorm.edu,student' })
+      .expect(400);
+
+    const written = await prisma.user.findUnique({
+      where: { email: 'wrong-key@dorm.edu' },
+    });
+    expect(written).toBeNull();
+  });
+
+  it('imports all rows when the CSV is valid', async () => {
+    const res = await request(httpServer)
+      .post('/api/v1/users/import')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ csvData: 'name,email,role\nAlice Smith,alice@dorm.edu,student' })
+      .expect(200);
+
+    expect(res.body).toEqual({ imported: 1, errors: [] });
   });
 });

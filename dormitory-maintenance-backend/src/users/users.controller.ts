@@ -14,6 +14,7 @@ import { UsersService } from './users.service.js';
 import { CreateUserDto } from './dto/create-user.dto.js';
 import { UpdateUserDto } from './dto/update-user.dto.js';
 import { ImportUsersDto } from './dto/import-users.dto.js';
+import type { CsvImportResult } from './dto/import-users.dto.js';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
 import { RolesGuard } from '../auth/guards/roles.guard.js';
 import { Roles } from '../auth/decorators/roles.decorator.js';
@@ -44,7 +45,10 @@ export class UsersController {
 
   @Post('import')
   @HttpCode(HttpStatus.OK)
-  importCsv(@CurrentUser() currentUser: any, @Body() dto: ImportUsersDto) {
+  importCsv(
+    @CurrentUser() currentUser: any,
+    @Body() dto: ImportUsersDto,
+  ): Promise<CsvImportResult> {
     return this.usersService.importCsv(currentUser.id, dto.csvData);
   }
 
