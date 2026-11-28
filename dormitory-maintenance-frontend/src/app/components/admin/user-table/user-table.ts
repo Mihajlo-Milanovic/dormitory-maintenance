@@ -26,4 +26,8 @@ export class UserTable {
       AdminUsersActions.updateUser({ id: user.id, payload: { isActive: !user.isActive } }),
     );
   }
+
+  protected specializationText(user: User): string[] {
+    return user?.specializations ?? [].map((it) => specializationLabel(it));
+  }
 }

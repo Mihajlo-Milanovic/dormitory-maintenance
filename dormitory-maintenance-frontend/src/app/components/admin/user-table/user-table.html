@@ -1,6 +1,9 @@
 <mat-card>
 
-<!--  TODO: add search and filtering...-->
+  <mat-card-header>
+
+  </mat-card-header>
+  <!--  TODO: add search and filtering...-->
   <mat-card-content>
     <table mat-table
            class="card-table"
@@ -27,8 +30,15 @@
       </ng-container>
 
       <ng-container matColumnDef="specialization">
-        <th mat-header-cell *matHeaderCellDef>Specialization</th>
-        <td mat-cell *matCellDef="let user">{{ specializationLabel(user.specialization) }}</td>
+        <th mat-header-cell *matHeaderCellDef>Specializations</th>
+        <td mat-cell *matCellDef="let user">
+          @let specs = specializationText(user);
+          <div class="specializations">
+            @for (spec of specs; track spec) {
+              <mat-chip>{{ spec }}</mat-chip>
+            }
+          </div>
+        </td>
       </ng-container>
 
       <ng-container matColumnDef="status">

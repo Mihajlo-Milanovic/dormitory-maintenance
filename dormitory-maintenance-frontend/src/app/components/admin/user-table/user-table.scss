@@ -35,6 +35,13 @@
   }
 }
 
+.specializations {
+  display: flex;
+  flex-wrap: balance;
+  gap: 0.5rem;
+  justify-content: center;
+}
+
 .activation-button {
   max-width: 10rem;
   max-height: 2rem;
