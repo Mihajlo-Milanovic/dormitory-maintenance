@@ -1,6 +1,6 @@
 <mat-card class="single-user-creation-card">
   <mat-card-header>
-    <p class="label">Create New User</p>
+    <p class="csv-import-label">Create New User</p>
   </mat-card-header>
 
   <mat-card-content class="single-user-creation-card-content">
@@ -8,7 +8,7 @@
     <div class="role-picker-container">
 
       <mat-form-field>
-        <mat-label class="label">Role</mat-label>
+        <mat-label class="csv-import-label">Role</mat-label>
         <mat-select [(ngModel)]="newRole"
                     class=""
         >
@@ -20,7 +20,7 @@
 
       @if (newRole === 'janitor') {
         <mat-form-field>
-          <mat-label class="label">Specialization</mat-label>
+          <mat-label class="csv-import-label">Specialization</mat-label>
           <mat-select [(ngModel)]="newSpecialization"
                       class=""
           >
@@ -33,7 +33,7 @@
     </div>
 
     <mat-form-field>
-      <mat-label class="label">Full Name</mat-label>
+      <mat-label class="csv-import-label">Full Name</mat-label>
       <input matInput
              required
              type="text"
@@ -43,7 +43,7 @@
     </mat-form-field>
 
     <mat-form-field>
-      <mat-label class="label">E-mail</mat-label>
+      <mat-label class="csv-import-label">E-mail</mat-label>
       <input matInput="email"
              required
              type="email"
