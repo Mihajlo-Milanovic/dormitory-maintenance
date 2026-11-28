@@ -1,43 +1,66 @@
 <mat-card class="csv-import-card">
   <mat-card-header class="csv-import-card-header">
     <mat-card-title>CSV Import</mat-card-title>
-    <button matButton="outlined"
-            (click)="alertMessage('Yet to be implemented...')"
-            class="csv-import-from-file-button"
+    <input
+      #csvFileInput
+      type="file"
+      accept=".csv,text/csv"
+      class="csv-file-input"
+      (change)="onFileSelected($event)"
+    />
+    <button
+      matButton="outlined"
+      (click)="csvFileInput.click()"
+      [disabled]="(saving$ | async) ?? false"
+      class="csv-import-from-file-button"
     >
       Import from CSV file
     </button>
   </mat-card-header>
 
-
   <mat-card-content class="csv-import-card-content">
-
-    <mat-form-field>
-      <mat-label class="csv-import-label">name,email,role,specialization</mat-label>
-      <textarea matInput
-                [(ngModel)]="csvText"
-                placeholder="Alice Smith,alice@dorm.edu,student&#10;Bob Builder,bob@dorm.edu,janitor,plumbing"
-                class="csv-import-textarea"
-                tabindex="0"
+    <mat-form-field class="csv-import-field">
+      <mat-label class="csv-import-label"></mat-label>
+      <textarea
+        matInput
+        [(ngModel)]="csvText"
+        [disabled]="(saving$ | async) ?? false"
+        placeholder="name,email,role[,roomNumber][,specializations]&#10;Alice Smith,alice@dorm.edu,student,101&#10;Bob Builder,bob@dorm.edu,janitor,102,plumbing;electrical"
+        class="csv-import-textarea"
+        rows="10"
+        tabindex="0"
       ></textarea>
-
+      <mat-hint
+        >Separate multiple specializations with ';'. roomNumber and specializations are
+        optional.</mat-hint
+      >
     </mat-form-field>
 
     @if (formError(); as errorMsg) {
-      <app-error-container [message]="errorMsg"/>
+      <app-error-container [message]="errorMsg" />
+    }
+
+    @if (importResult(); as result) {
+      <p class="csv-import-summary">Imported {{ result.imported }} user(s).</p>
+      @if (result.errors.length) {
+        <ul class="csv-import-errors">
+          @for (error of result.errors; track $index) {
+            <li [textContent]="rowErrorText(error)"></li>
+          }
+        </ul>
+      }
     }
   </mat-card-content>
 
   <mat-card-actions class="csv-import-card-actions">
-    <button matButton
-            class="csv-import-action-button"
-            (click)="showCsvImport.emit(false)"
-    >
+    <button matButton class="csv-import-action-button" (click)="showCsvImport.emit(false)">
       Cancel
     </button>
-    <button matButton="filled"
-            class="csv-import-action-button"
-            (click)="importCsv()"
+    <button
+      matButton="filled"
+      class="csv-import-action-button"
+      [disabled]="(saving$ | async) ?? false"
+      (click)="importCsv()"
     >
       Import CSV
     </button>
