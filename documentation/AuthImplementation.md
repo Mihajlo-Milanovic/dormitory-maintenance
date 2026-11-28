@@ -656,7 +656,7 @@ The frontend sends the token via `io(`${origin}/ws`, { path: '/ws/socket.io', au
 There is no public sign-up endpoint. Accounts are provisioned by an admin (or seeded):
 
 1. **`POST /api/v1/users`** (admin only) — `UsersService.create()` generates a random 16-byte hex temporary password, Argon2-hashes it, creates the user with `active: false`, optionally initializes janitor specializations, and writes a `CREATE_USER` audit log. The temporary password is never returned.
-2. **`POST /api/v1/users/import`** — CSV import (`name,email,role,roomNumber,specializations`) that calls `create()` per row.
+2. **`POST /api/v1/users/import`** — all-or-nothing CSV import (`name,email,role,roomNumber,specializations`; multiple specializations separated by `;`). All rows are validated before any write; an invalid row returns `{ imported: 0, errors: [{ row, field?, message }] }` and writes nothing. A valid file is written in one transaction.
 3. **`POST /api/v1/users/:id/invite`** — `UsersService.invite()` generates a 32-byte hex token, Argon2-hashes it into an `ActivationToken` with **3-day** expiry, writes an `INVITE_USER` audit log, and returns `{ message, debugActivationToken, user }`.
 4. **`POST /api/v1/auth/activate`** — the invited user sets their own password and activates the account (see §6.6).
 5. **`PATCH /api/v1/users/:id`** — admin can change role, `active`, room number, and specializations; writes `UPDATE_USER` audit log (old/new values).
@@ -751,13 +751,12 @@ Role naming is now consistent: the role identifier is `admin` in the schema, cod
 1. **`JWT_REFRESH_SECRET` is dead config:** present in env files/compose but never read; refresh tokens are opaque random strings, not JWTs.
 2. **Duplicate `DATABASE_URL` in backend `.env`:** the second value (`.../dormitory`) wins and is probably wrong for local development.
 3. **Specification gaps:** email-sent activation/reset links, rate limiting/lockout, and breached-password checks are described in `Specification.md` but not implemented; tokens are returned as debug fields and no mailer is installed.
-4. **`User.isActive` vs `User.active`:** the frontend `User` model exposes `isActive`, while the backend user model and `UpdateUserDto` use `active`; toggling active state from the admin UI needs to match the backend field name.
-5. **`returnUrl` ignored:** `authGuard` adds the query parameter, but `loginSuccess$` always routes by role, so deep links are not restored after login.
-6. **Frontend endpoint mismatches:** `admin.service.ts` calls `users/bulk` and `reports/:id/severity`, which do not exist (backend has `users/import` and `PATCH reports/:id`).
-7. **`LoginDto` unused** and password-length rules differ (backend DTO 6, frontend form 8); login has no server-side DTO validation.
-8. **Argon2 O(n) scans** in activation/reset and shared `ActivationToken` table for two token types.
-9. **WebSocket auth does not check `active`** in the database on connect, unlike HTTP.
-10. **Compiled `dist/auth/**` files** duplicate the source; `src/auth/**` is the source of truth.
+4. **`returnUrl` ignored:** `authGuard` adds the query parameter, but `loginSuccess$` always routes by role, so deep links are not restored after login.
+5. **Frontend endpoint mismatch remains:** `admin.service.ts` calls `reports/:id/severity`, which does not exist (backend has `PATCH reports/:id`). The CSV import call now correctly uses `users/import`.
+6. **`LoginDto` unused** and password-length rules differ (backend DTO 6, frontend form 8); login has no server-side DTO validation.
+7. **Argon2 O(n) scans** in activation/reset and shared `ActivationToken` table for two token types.
+8. **WebSocket auth does not check `active`** in the database on connect, unlike HTTP.
+9. **Compiled `dist/auth/**` files** duplicate the source; `src/auth/**` is the source of truth.
 
 ---
 
