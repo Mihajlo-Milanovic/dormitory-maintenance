@@ -1,9 +1,12 @@
 import { Injectable, inject } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, map } from 'rxjs';
 import { ApiService } from '@services/api.service';
+import { ApiUser } from '@models/api-user.model';
 import { SupplyRequest, SupplyStatus } from '@models/supply.model';
 import { Report, ReportSeverity } from '@models/report.model';
 import { User } from '@models/user.model';
+import { CsvImportResult } from '@models/csv-import-result.model';
+import { mapApiUser, toCreateUserPayload, toUpdateUserPayload } from '@models/user.mapper';
 
 @Injectable({
   providedIn: 'root',
@@ -35,18 +38,20 @@ export class AdminService {
   }
 
   getUsers(): Observable<User[]> {
-    return this.api.get<User[]>('users');
+    return this.api.get<ApiUser[]>('users').pipe(map((users) => users.map(mapApiUser)));
   }
 
   createUser(payload: Partial<User>): Observable<User> {
-    return this.api.post<User>('users', payload);
+    return this.api.post<ApiUser>('users', toCreateUserPayload(payload)).pipe(map(mapApiUser));
   }
 
-  importUsersCsv(csvData: string): Observable<any> {
-    return this.api.post<any>('users/bulk', { csv: csvData });
+  importUsersCsv(csvData: string): Observable<CsvImportResult> {
+    return this.api.post<CsvImportResult>('users/import', { csvData });
   }
 
   updateUser(id: string, payload: Partial<User>): Observable<User> {
-    return this.api.patch<User>(`users/${id}`, payload);
+    return this.api
+      .patch<ApiUser>(`users/${id}`, toUpdateUserPayload(payload))
+      .pipe(map(mapApiUser));
   }
 }
