@@ -12,6 +12,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatModules } from '@app/core/ui/material-modules';
 import { ErrorContainer } from '@components/common/error/error-container.component';
 import { CsvImportResult, CsvImportRowError } from '@models/csv-import-result.model';
+import { JanitorSpecializations } from '@models/janitor-specialication.model';
 
 const MAX_CSV_BYTES = 1024 * 1024;
 
@@ -28,6 +29,7 @@ export class CsvImportForm implements OnInit {
 
   showCsvImport = output<boolean>();
   protected readonly saving$ = this.store.select(selectAdminUsersSaving);
+  protected readonly specializationOptions = JanitorSpecializations.join(', ');
   protected csvText = '';
   protected formError = signal<string>('');
   protected importResult = signal<CsvImportResult | null>(null);

@@ -31,6 +31,13 @@ describe('CsvImportForm', () => {
     expect(component).toBeTruthy();
   });
 
+  it('documents every backend specialization in the CSV hint', () => {
+    const text = (fixture.nativeElement as HTMLElement).textContent?.replace(/\s+/g, ' ') ?? '';
+    expect(text).toContain(
+      'Valid specializations: plumbing, electrical, furniture, heating, other.',
+    );
+  });
+
   it('reads a selected CSV file into the textarea model', async () => {
     const csv = 'name,email,role\nA,a@b.com,student';
     const file = new File([csv], 'roster.csv', { type: 'text/csv' });
