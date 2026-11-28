@@ -9,8 +9,8 @@ import { AdminUsersActions } from '@store/admin-users/admin-users.actions';
 @Component({
   imports: [...MatModules],
   selector: 'app-user-table',
-  styleUrl: './user-table.scss',
-  templateUrl: './user-table.html',
+  styleUrl: 'user-table.scss',
+  templateUrl: 'user-table.html',
 })
 export class UserTable {
   private readonly store = inject(Store);
