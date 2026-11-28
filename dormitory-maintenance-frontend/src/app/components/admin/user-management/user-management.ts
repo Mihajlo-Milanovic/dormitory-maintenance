@@ -1,107 +1,62 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { AdminService } from '@services/admin.service';
+import { Store } from '@ngrx/store';
+import { Actions, ofType } from '@ngrx/effects';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { User } from '@models/user.model';
-import { roleLabel, UserRole } from '@models/user-role.model';
-import { JanitorSpecialization } from '@models/janitor-specialication.model';
+import { AdminUsersActions } from '@store/admin-users/admin-users.actions';
+import {
+  selectAdminUsersError,
+  selectAdminUsersLoading,
+  selectAllAdminUsers,
+} from '@store/admin-users/admin-users.selectors';
+import { MatModules } from '@app/core/ui/material-modules';
+import { UserTable } from '@components/admin/user-table/user-table';
+import { UserCreationForm } from '@components/admin/user-creation-form/user-creation-form';
+import { CsvImportForm } from '@components/admin/csv-import-form/csv-import-form';
 
 @Component({
   selector: 'app-user-management',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, ...MatModules, UserTable, UserCreationForm, CsvImportForm],
   templateUrl: 'user-management.html',
   styleUrl: 'user-management.scss',
 })
 export class UserManagement implements OnInit {
-  private readonly adminService = inject(AdminService);
+  private readonly store = inject(Store);
+  private readonly actions$ = inject(Actions);
+  private readonly destroyRef = inject(DestroyRef);
 
-  protected readonly roleLabel = roleLabel;
-  protected users: User[] = [];
-  protected loading = false;
-  protected error: string | null = null;
+  protected showCreateForm = signal(false);
+  protected showCsvImport = signal(false);
 
-  // Single user creation form state
-  protected showCreateForm = false;
-  protected newName = '';
-  protected newEmail = '';
-  protected newRole: UserRole = 'student';
-  protected newSpecialization: JanitorSpecialization = 'plumbing';
-
-  // CSV bulk import state
-  protected showCsvImport = false;
-  protected csvText = '';
+  protected readonly users$ = this.store.select(selectAllAdminUsers);
+  protected readonly loading$ = this.store.select(selectAdminUsersLoading);
+  protected readonly error$ = this.store.select(selectAdminUsersError);
 
   ngOnInit(): void {
+    this.actions$
+      .pipe(
+        ofType(AdminUsersActions.importUsersCsvFailure, AdminUsersActions.updateUserFailure),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe(({ error }) => alert(error));
+
     this.loadUsers();
   }
 
   loadUsers(): void {
-    this.loading = true;
-    this.error = null;
-    this.adminService.getUsers().subscribe({
-      next: (users) => {
-        this.users = users;
-        this.loading = false;
-      },
-      error: (err) => {
-        this.error = err.message || 'Failed to load users.';
-        this.loading = false;
-      },
-    });
+    this.store.dispatch(AdminUsersActions.loadUsers());
   }
 
-  createUser(): void {
-    if (!this.newName || !this.newEmail) {
-      alert('Please fill in name and email.');
-      return;
-    }
-    const payload: Partial<User> = {
-      name: this.newName,
-      email: this.newEmail,
-      role: this.newRole,
-      specialization: this.newRole === 'janitor' ? this.newSpecialization : undefined,
-    };
-    this.adminService.createUser(payload).subscribe({
-      next: (created) => {
-        this.users = [created, ...this.users];
-        this.newName = '';
-        this.newEmail = '';
-        this.showCreateForm = false;
-        alert('User created successfully.');
-      },
-      error: (err) => {
-        alert(err.error?.message || err.message || 'Failed to create user.');
-      },
-    });
+  toggleCreateForm(): void {
+    this.showCsvImport.set(false);
+    this.showCreateForm.update((it) => !it);
   }
 
-  importCsv(): void {
-    if (!this.csvText) {
-      alert('Please enter CSV data.');
-      return;
-    }
-    this.adminService.importUsersCsv(this.csvText).subscribe({
-      next: () => {
-        this.csvText = '';
-        this.showCsvImport = false;
-        alert('Users imported successfully.');
-        this.loadUsers();
-      },
-      error: (err) => {
-        alert(err.error?.message || err.message || 'Failed to import CSV.');
-      },
-    });
-  }
-
-  toggleActive(user: User): void {
-    this.adminService.updateUser(user.id, { isActive: !user.isActive }).subscribe({
-      next: (updated) => {
-        this.users = this.users.map((u) => (u.id === user.id ? updated : u));
-      },
-      error: (err) => {
-        alert(err.error?.message || err.message || 'Failed to update user status.');
-      },
-    });
+  toggleCsvImport(): void {
+    this.showCreateForm.set(false);
+    this.showCsvImport.update((it) => !it);
   }
 }
