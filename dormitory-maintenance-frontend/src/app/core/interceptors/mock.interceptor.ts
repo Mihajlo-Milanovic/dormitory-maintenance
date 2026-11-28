@@ -121,7 +121,7 @@ let mockUsers: User[] = [
     email: 'janitor@dorm.edu',
     name: 'John Janitor',
     role: 'janitor',
-    specialization: 'plumbing',
+    specializations: ['plumbing'],
     isActive: true,
     createdAt: new Date().toISOString(),
   },
@@ -319,12 +319,13 @@ export const mockInterceptor: HttpInterceptorFn = (
       }
       if (url.endsWith('users') && method === 'POST') {
         const body = req.body as any;
+        const specializations = body.specializations ?? [];
         const newUser: User = {
           id: 'usr-' + (mockUsers.length + 1),
           email: body.email,
           name: body.name,
           role: body.role,
-          specialization: body.specialization,
+          specializations,
           isActive: true,
           createdAt: new Date().toISOString(),
         };

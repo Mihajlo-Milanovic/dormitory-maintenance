@@ -12,7 +12,7 @@ const rawUser: ApiUser = {
   role: 'janitor',
   roomNumber: '101',
   active: false,
-  specializations: [{ category: 'plumbing' }],
+  specializations: [{ category: 'plumbing' }, { category: 'electrical' }],
   createdAt: '2026-11-28T00:00:00Z',
 };
 
@@ -50,6 +50,8 @@ describe('AdminService', () => {
         email: 'janitor@dorm.edu',
         name: 'Janitor',
         role: 'janitor',
+        specializations: ['plumbing', 'electrical'],
+        // Kept for the users table until it renders the full list.
         specialization: 'plumbing',
         isActive: false,
         createdAt: '2026-11-28T00:00:00Z',
@@ -64,7 +66,7 @@ describe('AdminService', () => {
         name: 'Janitor',
         email: 'janitor@dorm.edu',
         role: 'janitor',
-        specialization: 'plumbing',
+        specializations: ['plumbing', 'electrical'],
       })
       .subscribe(receive);
     const req = http.expectOne('/api/v1/users');
@@ -73,7 +75,7 @@ describe('AdminService', () => {
       name: 'Janitor',
       email: 'janitor@dorm.edu',
       role: 'janitor',
-      specializations: ['plumbing'],
+      specializations: ['plumbing', 'electrical'],
     });
     req.flush(rawUser);
     expect(receive).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ isActive: false }));

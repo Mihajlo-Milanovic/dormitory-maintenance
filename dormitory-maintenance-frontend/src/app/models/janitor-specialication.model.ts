@@ -21,5 +21,5 @@ const JANITOR_SPECIALIZATION_LABELS: Record<JanitorSpecialization, string> = {
 export function specializationLabel(
   specialization: JanitorSpecialization | null | undefined,
 ): string {
-  return specialization ? JANITOR_SPECIALIZATION_LABELS[specialization] : '???';
+  return specialization ? JANITOR_SPECIALIZATION_LABELS[specialization] : '';
 }

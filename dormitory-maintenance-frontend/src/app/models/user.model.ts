@@ -6,7 +6,7 @@ export interface User {
   email: string;
   name: string;
   role: UserRole;
-  specialization?: JanitorSpecialization;
+  specializations?: JanitorSpecialization[];
   isActive: boolean;
   createdAt: string;
 }
