@@ -18,6 +18,15 @@ import {
   MatSnackBarLabel,
   MatSnackBarRef,
 } from '@angular/material/snack-bar';
+import {
+  MatAccordion,
+  MatExpansionPanel,
+  MatExpansionPanelContent,
+  MatExpansionPanelDescription,
+  MatExpansionPanelHeader,
+  MatExpansionPanelTitle,
+} from '@angular/material/expansion';
+import { MatChipsModule } from '@angular/material/chips';
 
 export const MatModules = [
   MatIconModule,
@@ -33,6 +42,13 @@ export const MatModules = [
   MatSnackBarModule,
   MatSelectModule,
   MatTableModule,
+  MatAccordion,
+  MatExpansionPanel,
+  MatExpansionPanelContent,
+  MatExpansionPanelHeader,
+  MatExpansionPanelTitle,
+  MatExpansionPanelDescription,
+  MatChipsModule,
 ];
 
 export const MatSnackBarCore = {
