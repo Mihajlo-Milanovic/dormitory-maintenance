@@ -4,12 +4,16 @@ import { User } from '@models/user.model';
 
 /** Backend users use `active` and a specialization list; the UI keeps the full list. */
 export function mapApiUser(raw: ApiUser): User {
+  const specializations: JanitorSpecialization[] = (raw.specializations ?? []).map(
+    ({ category }) => category,
+  );
+
   return {
     id: raw.id,
     email: raw.email,
     name: raw.name,
     role: raw.role,
-    specializations: raw.specializations ?? [],
+    specializations,
     isActive: raw.active,
     createdAt: raw.createdAt,
   };

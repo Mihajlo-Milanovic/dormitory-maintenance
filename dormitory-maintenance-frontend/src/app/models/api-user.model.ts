@@ -9,7 +9,7 @@ export interface ApiUser {
   role: UserRole;
   roomNumber?: string | null;
   active: boolean;
-  specializations?: JanitorSpecialization[] | null;
+  specializations?: Array<{ category: JanitorSpecialization }> | null;
   createdAt: string;
 }
 
