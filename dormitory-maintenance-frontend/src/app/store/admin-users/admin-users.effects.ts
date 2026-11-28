@@ -52,7 +52,7 @@ export class AdminUsersEffects {
       ofType(AdminUsersActions.importUsersCsv),
       concatMap(({ csv }) =>
         this.adminService.importUsersCsv(csv).pipe(
-          map(() => AdminUsersActions.importUsersCsvSuccess()),
+          map((result) => AdminUsersActions.importUsersCsvSuccess({ result })),
           catchError((error) =>
             of(
               AdminUsersActions.importUsersCsvFailure({

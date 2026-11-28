@@ -11,6 +11,10 @@ export const selectAdminUsersMutationError = createSelector(
   selectAdminUsersState,
   (s) => s.mutationError,
 );
+export const selectAdminUsersImportResult = createSelector(
+  selectAdminUsersState,
+  (s) => s.importResult,
+);
 export const selectActiveJanitors = createSelector(selectAllAdminUsers, (users) =>
   users.filter((u) => u.role === 'janitor' && u.isActive),
 );

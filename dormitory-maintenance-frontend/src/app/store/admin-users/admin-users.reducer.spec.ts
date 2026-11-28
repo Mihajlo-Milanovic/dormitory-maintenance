@@ -33,10 +33,19 @@ describe('adminUsersReducer', () => {
     expect(state.users[0].id).toBe('u1');
   });
 
-  it('handles import success as saving false', () => {
+  it('stores the import result on success and clears it when a new import starts', () => {
+    const result = { imported: 2, errors: [] };
     const prev = { ...initialAdminUsersState, saving: true };
-    const state = adminUsersReducer(prev, AdminUsersActions.importUsersCsvSuccess());
-    expect(state.saving).toBe(false);
+    const succeeded = adminUsersReducer(prev, AdminUsersActions.importUsersCsvSuccess({ result }));
+    expect(succeeded.saving).toBe(false);
+    expect(succeeded.importResult).toEqual(result);
+
+    const restarted = adminUsersReducer(
+      succeeded,
+      AdminUsersActions.importUsersCsv({ csv: 'a,b' }),
+    );
+    expect(restarted.saving).toBe(true);
+    expect(restarted.importResult).toBeNull();
   });
 
   it('handles update success', () => {

@@ -5,12 +5,22 @@ import { AdminUsersEffects } from './admin-users.effects';
 import { AdminUsersActions } from './admin-users.actions';
 import { AdminService } from '@services/admin.service';
 import { User } from '@models/user.model';
+import { CsvImportResult } from '@models/csv-import-result.model';
+import { getHttpErrorMessage } from '@app/shared/util/http-error-message';
 
 describe('AdminUsersEffects', () => {
   let actions$: Subject<any>;
   let effects: AdminUsersEffects;
   let adminService: any;
-  const user = { id: 'u1', email: 'a@b.com', name: 'A', role: 'student', isActive: true, createdAt: 'x' } as User;
+  const user = {
+    id: 'u1',
+    email: 'a@b.com',
+    name: 'A',
+    role: 'student',
+    isActive: true,
+    createdAt: 'x',
+  } as User;
+  const importResult: CsvImportResult = { imported: 2, errors: [] };
 
   beforeEach(() => {
     actions$ = new Subject();
@@ -47,15 +57,30 @@ describe('AdminUsersEffects', () => {
   });
 
   it('imports csv and triggers reload', () => {
-    adminService.importUsersCsv.mockReturnValue(of({}));
+    adminService.importUsersCsv.mockReturnValue(of(importResult));
     const importResults: any[] = [];
     const reloadResults: any[] = [];
     effects.importUsersCsv$.subscribe((a) => importResults.push(a));
     effects.reloadAfterImport$.subscribe((a) => reloadResults.push(a));
     actions$.next(AdminUsersActions.importUsersCsv({ csv: 'a,b' }));
-    expect(importResults).toEqual([AdminUsersActions.importUsersCsvSuccess()]);
-    actions$.next(AdminUsersActions.importUsersCsvSuccess());
+    expect(importResults).toEqual([
+      AdminUsersActions.importUsersCsvSuccess({ result: importResult }),
+    ]);
+    actions$.next(AdminUsersActions.importUsersCsvSuccess({ result: importResult }));
     expect(reloadResults).toEqual([AdminUsersActions.loadUsers()]);
+  });
+
+  it('forwards import failures with the HTTP error message', () => {
+    const error = { error: { message: 'Bad CSV' } };
+    adminService.importUsersCsv.mockReturnValue(throwError(() => error));
+    const results: any[] = [];
+    effects.importUsersCsv$.subscribe((a) => results.push(a));
+    actions$.next(AdminUsersActions.importUsersCsv({ csv: 'a,b' }));
+    expect(results).toEqual([
+      AdminUsersActions.importUsersCsvFailure({
+        error: getHttpErrorMessage(error, 'Failed to import CSV.'),
+      }),
+    ]);
   });
 
   it('updates user and reports errors', () => {

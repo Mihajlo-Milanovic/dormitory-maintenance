@@ -1,4 +1,5 @@
 import { User } from '@models/user.model';
+import { CsvImportResult } from '@models/csv-import-result.model';
 
 export interface AdminUsersState {
   users: User[];
@@ -6,6 +7,7 @@ export interface AdminUsersState {
   error: string | null;
   saving: boolean;
   mutationError: string | null;
+  importResult: CsvImportResult | null;
 }
 
 export const initialAdminUsersState: AdminUsersState = {
@@ -14,4 +16,5 @@ export const initialAdminUsersState: AdminUsersState = {
   error: null,
   saving: false,
   mutationError: null,
+  importResult: null,
 };

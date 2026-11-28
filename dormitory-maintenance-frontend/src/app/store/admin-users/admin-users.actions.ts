@@ -1,5 +1,6 @@
 import { createActionGroup, emptyProps, props } from '@ngrx/store';
 import { User } from '@models/user.model';
+import { CsvImportResult } from '@models/csv-import-result.model';
 
 export const AdminUsersActions = createActionGroup({
   source: 'Admin Users',
@@ -13,7 +14,7 @@ export const AdminUsersActions = createActionGroup({
     'Create User Failure': props<{ error: string }>(),
 
     'Import Users Csv': props<{ csv: string }>(),
-    'Import Users Csv Success': emptyProps(),
+    'Import Users Csv Success': props<{ result: CsvImportResult }>(),
     'Import Users Csv Failure': props<{ error: string }>(),
 
     'Update User': props<{ id: string; payload: Partial<User> }>(),
