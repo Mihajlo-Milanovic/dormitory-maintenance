@@ -9,7 +9,13 @@ import { inject } from '@angular/core';
 import { catchError, switchMap, throwError } from 'rxjs';
 import { AuthService } from '@services/auth.service';
 
-const AUTH_EXEMPT_PATHS = ['/auth/login', '/auth/refresh'];
+const AUTH_EXEMPT_PATHS = [
+  '/auth/login',
+  '/auth/refresh',
+  '/auth/activate',
+  '/auth/password-reset/request',
+  '/auth/password-reset/confirm',
+];
 
 function isAuthExempt(url: string): boolean {
   // Match against the pathname rather than a raw substring, so e.g.
