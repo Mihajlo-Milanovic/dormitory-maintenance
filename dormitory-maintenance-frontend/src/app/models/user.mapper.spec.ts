@@ -24,6 +24,7 @@ describe('user mapping', () => {
       // Legacy field for the users table, which still renders a single value.
       specialization: 'plumbing',
       isActive: false,
+      activatedAt: null,
       createdAt: '2026-11-28T00:00:00Z',
     });
     expect(mapApiUser({ ...raw, active: true, specializations: null })).toMatchObject({
@@ -53,6 +54,7 @@ describe('user mapping', () => {
         role: 'janitor',
         specialization: 'plumbing',
         isActive: true,
+        activatedAt: null,
       }),
     ).toEqual({
       name: 'Janitor',

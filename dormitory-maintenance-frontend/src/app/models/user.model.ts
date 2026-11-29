@@ -8,5 +8,6 @@ export interface User {
   role: UserRole;
   specializations?: JanitorSpecialization[];
   isActive: boolean;
+  activatedAt?: string | null;
   createdAt: string;
 }

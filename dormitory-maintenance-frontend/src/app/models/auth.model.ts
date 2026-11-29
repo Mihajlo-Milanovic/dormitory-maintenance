@@ -14,3 +14,13 @@ export interface RefreshTokenResponse {
   accessToken: string;
   user: User;
 }
+
+export interface ActivateAccountRequest {
+  token: string;
+  password: string;
+}
+
+export interface ConfirmPasswordResetRequest {
+  token: string;
+  newPassword: string;
+}

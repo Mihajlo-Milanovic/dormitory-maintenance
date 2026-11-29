@@ -15,6 +15,7 @@ export function mapApiUser(raw: ApiUser): User {
     role: raw.role,
     specializations,
     isActive: raw.active,
+    activatedAt: raw.activatedAt ?? null,
     createdAt: raw.createdAt,
   };
 }
@@ -25,14 +26,14 @@ function specializationList(payload: Partial<User>): JanitorSpecialization[] {
 
 /** `CreateUserDto` accepts `specializations: Category[]`, never the UI's singular field. */
 export function toCreateUserPayload(payload: Partial<User>): ApiCreateUserPayload {
-  const { specializations, isActive, id, createdAt, ...rest } = payload;
+  const { specializations, isActive, activatedAt, id, createdAt, ...rest } = payload;
   const values = specializationList({ specializations });
   return values.length ? { ...rest, specializations: values } : rest;
 }
 
 /** `UpdateUserDto` accepts `active` / `specializations: Category[]`. */
 export function toUpdateUserPayload(payload: Partial<User>): ApiUpdateUserPayload {
-  const { specializations, isActive, id, createdAt, ...rest } = payload;
+  const { specializations, isActive, activatedAt, id, createdAt, ...rest } = payload;
   const values = specializationList({ specializations });
   return {
     ...rest,

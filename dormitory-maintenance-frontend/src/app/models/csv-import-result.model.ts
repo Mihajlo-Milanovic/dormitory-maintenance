@@ -9,4 +9,5 @@ export interface CsvImportRowError {
 export interface CsvImportResult {
   imported: number;
   errors: CsvImportRowError[];
+  emailFailures?: { email: string; message: string }[];
 }
