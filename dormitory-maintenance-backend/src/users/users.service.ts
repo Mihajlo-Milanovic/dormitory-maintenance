@@ -1,5 +1,6 @@
 import {
   Injectable,
+  Logger,
   NotFoundException,
   BadRequestException,
 } from '@nestjs/common';
@@ -10,19 +11,44 @@ import { Prisma, Role, Category } from '@prisma/client';
 import { isEmail } from 'class-validator';
 import * as argon2 from 'argon2';
 import * as crypto from 'crypto';
+import { ActivationTokenPurpose } from '../auth/activation-token-purpose.js';
+import { MailService } from '../mail/mail.service.js';
+import { NotificationsGateway } from '../notifications/notifications.gateway.js';
 import {
   CsvImportResult,
   CsvImportRowError,
 } from './dto/import-users.dto.js';
 
+const INVITE_EXPIRY_HOURS = 72;
+
+/** User fields exposed by the API — never the password hash. */
+const publicUserSelect = {
+  id: true,
+  name: true,
+  email: true,
+  role: true,
+  active: true,
+  roomNumber: true,
+  activatedAt: true,
+  createdAt: true,
+  updatedAt: true,
+  specializations: { select: { category: true } },
+} satisfies Prisma.UserSelect;
+
 @Injectable()
 export class UsersService {
-  constructor(private prisma: PrismaService) {}
+  private readonly logger = new Logger(UsersService.name);
+
+  constructor(
+    private prisma: PrismaService,
+    private mailService: MailService,
+    private notifications: NotificationsGateway,
+  ) {}
 
   async findAll(role?: Role) {
     return this.prisma.user.findMany({
       where: role ? { role } : undefined,
-      include: { specializations: true },
+      select: publicUserSelect,
       orderBy: { createdAt: 'desc' },
     });
   }
@@ -30,7 +56,7 @@ export class UsersService {
   async findOne(id: string) {
     const user = await this.prisma.user.findUnique({
       where: { id },
-      include: { specializations: true },
+      select: publicUserSelect,
     });
     if (!user) {
       throw new NotFoundException(`User with ID ${id} not found`);
@@ -39,11 +65,19 @@ export class UsersService {
   }
 
   async create(actorId: string, dto: CreateUserDto) {
-    const user = await this.prisma.$transaction((tx) =>
-      this.createInTx(tx, actorId, dto),
-    );
+    const { user, activationToken } = await this.prisma.$transaction(async (tx) => {
+      const created = await this.createInTx(tx, actorId, dto);
+      const token = await this.createActivationToken(
+        tx,
+        created.id,
+        ActivationTokenPurpose.INVITE,
+        INVITE_EXPIRY_HOURS,
+      );
+      return { user: created, activationToken: token };
+    });
 
-    return this.findOne(user.id);
+    const emailSent = await this.sendActivationEmail(user, activationToken);
+    return { ...(await this.findOne(user.id)), emailSent };
   }
 
   private async createInTx(
@@ -58,6 +92,7 @@ export class UsersService {
       throw new BadRequestException('User with this email already exists');
     }
 
+    // A placeholder until the invitee sets their own password during activation.
     const tempPassword = crypto.randomBytes(16).toString('hex');
     const passwordHash = await argon2.hash(tempPassword);
 
@@ -68,7 +103,7 @@ export class UsersService {
         passwordHash,
         role: dto.role,
         roomNumber: dto.roomNumber,
-        active: false, // inactive until activated
+        active: false, // inactive until the invite is accepted
       },
     });
 
@@ -93,10 +128,77 @@ export class UsersService {
     return newUser;
   }
 
+  private async createActivationToken(
+    tx: Prisma.TransactionClient,
+    userId: string,
+    purpose: ActivationTokenPurpose,
+    expiresInHours: number,
+  ): Promise<string> {
+    // A new invitation invalidates any unused invitation for the same user.
+    if (purpose === ActivationTokenPurpose.INVITE) {
+      await tx.activationToken.updateMany({
+        where: { userId, type: purpose, usedAt: null },
+        data: { usedAt: new Date() },
+      });
+    }
+
+    const tokenString = crypto.randomBytes(32).toString('hex');
+    const tokenHash = await argon2.hash(tokenString);
+    const expiresAt = new Date(Date.now() + expiresInHours * 60 * 60 * 1000);
+
+    await tx.activationToken.create({
+      data: {
+        userId,
+        tokenHash,
+        type: purpose,
+        expiresAt,
+      },
+    });
+
+    return tokenString;
+  }
+
+  private async sendActivationEmail(
+    user: { email: string; name: string },
+    token: string,
+  ): Promise<boolean> {
+    try {
+      await this.mailService.sendActivationEmail(
+        { email: user.email, name: user.name },
+        token,
+      );
+      return true;
+    } catch (error) {
+      // The user is already committed; report the delivery failure instead of
+      // rolling back or hiding it behind a misleading success message.
+      this.logger.error(
+        `Activation email failed for ${user.email}: ${
+          error instanceof Error ? error.message : String(error)
+        }`,
+      );
+      return false;
+    }
+  }
+
   async update(actorId: string, id: string, dto: UpdateUserDto) {
     const oldUser = await this.findOne(id);
 
+    if (dto.active === true && !oldUser.activatedAt) {
+      throw new BadRequestException(
+        'This account has no password yet. Resend the activation email instead.',
+      );
+    }
+
     const updatedUser = await this.prisma.$transaction(async (tx) => {
+      // Deactivation ends all existing sessions immediately; JWT/refresh
+      // checks already reject inactive users, but revoking removes live rows.
+      if (dto.active === false) {
+        await tx.refreshToken.updateMany({
+          where: { userId: id, revokedAt: null },
+          data: { revokedAt: new Date() },
+        });
+      }
+
       const u = await tx.user.update({
         where: { id },
         data: {
@@ -137,35 +239,56 @@ export class UsersService {
       return u;
     });
 
+    if (dto.active === false) {
+      await this.notifications.disconnectUser(id);
+    }
+
     return this.findOne(updatedUser.id);
   }
 
+  /** Re-sends the one-time activation email (only for never-activated users). */
   async invite(actorId: string, id: string) {
-    const user = await this.findOne(id);
-    const tokenString = crypto.randomBytes(32).toString('hex');
-    const tokenHash = await argon2.hash(tokenString);
-    const expiresAt = new Date();
-    expiresAt.setDate(expiresAt.getDate() + 3); // 3 days expiry
-
-    await this.prisma.activationToken.create({
-      data: {
-        userId: user.id,
-        tokenHash,
-        expiresAt,
+    const user = await this.prisma.user.findUnique({
+      where: { id },
+      select: {
+        id: true,
+        email: true,
+        name: true,
+        active: true,
+        activatedAt: true,
       },
     });
+    if (!user) {
+      throw new NotFoundException(`User with ID ${id} not found`);
+    }
+    if (user.activatedAt) {
+      throw new BadRequestException('This account is already activated');
+    }
+
+    const token = await this.prisma.$transaction((tx) =>
+      this.createActivationToken(
+        tx,
+        user.id,
+        ActivationTokenPurpose.INVITE,
+        INVITE_EXPIRY_HOURS,
+      ),
+    );
+    const emailSent = await this.sendActivationEmail(user, token);
 
     await this.prisma.auditLog.create({
       data: {
         actorId,
         action: 'INVITE_USER',
         targetUserId: user.id,
+        newValue: JSON.stringify({ emailSent }),
       },
     });
 
     return {
-      message: 'Invitation generated successfully',
-      debugActivationToken: tokenString,
+      message: emailSent
+        ? 'Activation email sent'
+        : 'Activation email could not be sent; check SMTP configuration',
+      emailSent,
       user: { id: user.id, email: user.email },
     };
   }
@@ -324,11 +447,19 @@ export class UsersService {
     }
 
     const writeErrors: CsvImportRowError[] = [];
+    const invitations: { email: string; name: string; token: string }[] = [];
     try {
       await this.prisma.$transaction(async (tx) => {
         for (const { row, dto } of rows) {
           try {
-            await this.createInTx(tx, actorId, dto);
+            const user = await this.createInTx(tx, actorId, dto);
+            const token = await this.createActivationToken(
+              tx,
+              user.id,
+              ActivationTokenPurpose.INVITE,
+              INVITE_EXPIRY_HOURS,
+            );
+            invitations.push({ email: user.email, name: user.name, token });
           } catch (err) {
             writeErrors.push({
               row,
@@ -346,6 +477,20 @@ export class UsersService {
     if (writeErrors.length > 0) {
       return { imported: 0, errors: writeErrors };
     }
-    return { imported: rows.length, errors: [] };
+
+    // Users are committed at this point; email delivery happens afterwards so
+    // a mail failure never discards imported records.
+    const emailFailures: { email: string; message: string }[] = [];
+    for (const invitation of invitations) {
+      const sent = await this.sendActivationEmail(invitation, invitation.token);
+      if (!sent) {
+        emailFailures.push({
+          email: invitation.email,
+          message: 'Activation email could not be sent',
+        });
+      }
+    }
+
+    return { imported: rows.length, errors: [], emailFailures };
   }
 }

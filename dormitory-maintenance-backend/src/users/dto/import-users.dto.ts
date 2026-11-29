@@ -16,6 +16,8 @@ export interface CsvImportRowError {
 export interface CsvImportResult {
   imported: number;
   errors: CsvImportRowError[];
+  /** Rows that were imported successfully but whose activation email failed. */
+  emailFailures?: { email: string; message: string }[];
 }
 
 export class ImportUsersDto {
