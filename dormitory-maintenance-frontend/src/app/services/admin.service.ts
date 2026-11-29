@@ -8,6 +8,12 @@ import { User } from '@models/user.model';
 import { CsvImportResult } from '@models/csv-import-result.model';
 import { mapApiUser, toCreateUserPayload, toUpdateUserPayload } from '@models/user.mapper';
 
+export interface InviteUserResult {
+  message: string;
+  emailSent: boolean;
+  user: { id: string; email: string };
+}
+
 @Injectable({
   providedIn: 'root',
 })
@@ -42,7 +48,21 @@ export class AdminService {
   }
 
   createUser(payload: Partial<User>): Observable<User> {
-    return this.api.post<ApiUser>('users', toCreateUserPayload(payload)).pipe(map(mapApiUser));
+    return this.createUserWithInvite(payload).pipe(map(({ user }) => user));
+  }
+
+  /** Creates the user and reports whether the activation email was delivered. */
+  createUserWithInvite(
+    payload: Partial<User>,
+  ): Observable<{ user: User; emailSent: boolean }> {
+    return this.api
+      .post<ApiUser & { emailSent?: boolean }>('users', toCreateUserPayload(payload))
+      .pipe(
+        map((raw) => ({
+          user: mapApiUser(raw),
+          emailSent: raw.emailSent ?? true,
+        })),
+      );
   }
 
   importUsersCsv(csvData: string): Observable<CsvImportResult> {
@@ -53,5 +73,10 @@ export class AdminService {
     return this.api
       .patch<ApiUser>(`users/${id}`, toUpdateUserPayload(payload))
       .pipe(map(mapApiUser));
+  }
+
+  /** Re-sends the one-time activation email for a never-activated user. */
+  resendActivationEmail(id: string): Observable<InviteUserResult> {
+    return this.api.post<InviteUserResult>(`users/${id}/invite`, {});
   }
 }

@@ -1,7 +1,13 @@
 import { Injectable, inject } from '@angular/core';
 import { BehaviorSubject, Observable, Subject, finalize, share, tap } from 'rxjs';
 import { ApiService } from '@services/api.service';
-import { LoginRequest, LoginResponse, RefreshTokenResponse } from '@models/auth.model';
+import {
+  ActivateAccountRequest,
+  ConfirmPasswordResetRequest,
+  LoginRequest,
+  LoginResponse,
+  RefreshTokenResponse,
+} from '@models/auth.model';
 import { User } from '@models/user.model';
 
 export type AuthSessionEvent = 'login' | 'logout';
@@ -99,6 +105,21 @@ export class AuthService {
 
   getCurrentUser(): Observable<User> {
     return this.api.get<User>('auth/me');
+  }
+
+  activate(request: ActivateAccountRequest): Observable<{ message: string }> {
+    // Public endpoint: no session token is attached or stored here.
+    return this.api.post<{ message: string }>('auth/activate', request);
+  }
+
+  requestPasswordReset(email: string): Observable<{ message: string }> {
+    return this.api.post<{ message: string }>('auth/password-reset/request', { email });
+  }
+
+  confirmPasswordReset(
+    request: ConfirmPasswordResetRequest,
+  ): Observable<{ message: string }> {
+    return this.api.post<{ message: string }>('auth/password-reset/confirm', request);
   }
 
   private notifySessionEvent(type: AuthSessionEvent): void {

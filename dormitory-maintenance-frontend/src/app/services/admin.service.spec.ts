@@ -54,6 +54,7 @@ describe('AdminService', () => {
         // Kept for the users table until it renders the full list.
         specialization: 'plumbing',
         isActive: false,
+        activatedAt: null,
         createdAt: '2026-11-28T00:00:00Z',
       },
     ]);
@@ -90,5 +91,27 @@ describe('AdminService', () => {
     expect(req.request.body).not.toHaveProperty('isActive');
     req.flush({ ...rawUser, active: true });
     expect(receive).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ isActive: true }));
+  });
+
+  it('reports whether the activation email was sent on create', () => {
+    const receive = vi.fn();
+    service.createUserWithInvite({ name: 'Student', email: 'a@b.com', role: 'student' }).subscribe(receive);
+    const req = http.expectOne('/api/v1/users');
+    req.flush({ ...rawUser, emailSent: false });
+    expect(receive).toHaveBeenCalledExactlyOnceWith({
+      user: expect.objectContaining({ id: 'u1' }),
+      emailSent: false,
+    });
+  });
+
+  it('posts to the invite endpoint when resending an activation email', () => {
+    const receive = vi.fn();
+    service.resendActivationEmail('u1').subscribe(receive);
+    const req = http.expectOne('/api/v1/users/u1/invite');
+    expect(req.request.method).toBe('POST');
+    req.flush({ message: 'Activation email sent', emailSent: true, user: { id: 'u1', email: 'a@b.com' } });
+    expect(receive).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ emailSent: true }),
+    );
   });
 });
