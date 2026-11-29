@@ -27,8 +27,10 @@ describe('AdminUsersEffects', () => {
     adminService = {
       getUsers: vi.fn(),
       createUser: vi.fn(),
+      createUserWithInvite: vi.fn(),
       importUsersCsv: vi.fn(),
       updateUser: vi.fn(),
+      resendActivationEmail: vi.fn(),
     };
     TestBed.configureTestingModule({
       providers: [
@@ -48,12 +50,29 @@ describe('AdminUsersEffects', () => {
     expect(results).toEqual([AdminUsersActions.loadUsersSuccess({ users: [user] })]);
   });
 
-  it('creates user', () => {
-    adminService.createUser.mockReturnValue(of(user));
+  it('creates user and forwards activation email status', () => {
+    adminService.createUserWithInvite.mockReturnValue(of({ user, emailSent: true }));
     const results: any[] = [];
     effects.createUser$.subscribe((a) => results.push(a));
     actions$.next(AdminUsersActions.createUser({ payload: { name: 'A' } }));
-    expect(results[0]).toEqual(AdminUsersActions.createUserSuccess({ user }));
+    expect(results[0]).toEqual(
+      AdminUsersActions.createUserSuccess({ user, emailSent: true }),
+    );
+  });
+
+  it('resends an activation email', () => {
+    adminService.resendActivationEmail.mockReturnValue(
+      of({ message: 'Activation email sent', emailSent: true, user: { id: 'u1', email: 'a@b.com' } }),
+    );
+    const results: any[] = [];
+    effects.resendActivationEmail$.subscribe((a) => results.push(a));
+    actions$.next(AdminUsersActions.resendActivationEmail({ id: 'u1' }));
+    expect(results[0]).toEqual(
+      AdminUsersActions.resendActivationEmailSuccess({
+        message: 'Activation email sent',
+        emailSent: true,
+      }),
+    );
   });
 
   it('imports csv and triggers reload', () => {

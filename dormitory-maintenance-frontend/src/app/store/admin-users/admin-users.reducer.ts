@@ -15,11 +15,15 @@ export const adminUsersReducer = createReducer(
     loading: false,
     error,
   })),
-  on(AdminUsersActions.createUser, AdminUsersActions.updateUser, (state) => ({
-    ...state,
-    saving: true,
-    mutationError: null,
-  })),
+  on(
+    AdminUsersActions.createUser,
+    AdminUsersActions.updateUser,
+    AdminUsersActions.resendActivationEmail,
+    (state) => ({
+      ...state,
+      saving: true,
+      mutationError: null,
+    })),
   on(AdminUsersActions.importUsersCsv, (state) => ({
     ...state,
     saving: true,
@@ -50,10 +54,16 @@ export const adminUsersReducer = createReducer(
   on(
     AdminUsersActions.createUserFailure,
     AdminUsersActions.updateUserFailure,
+    AdminUsersActions.resendActivationEmailFailure,
     (state, { error }) => ({
       ...state,
       saving: false,
       mutationError: error,
     }),
   ),
+  on(AdminUsersActions.resendActivationEmailSuccess, (state) => ({
+    ...state,
+    saving: false,
+    mutationError: null,
+  })),
 );

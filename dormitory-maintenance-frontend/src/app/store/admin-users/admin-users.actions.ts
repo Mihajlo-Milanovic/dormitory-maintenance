@@ -10,7 +10,7 @@ export const AdminUsersActions = createActionGroup({
     'Load Users Failure': props<{ error: string }>(),
 
     'Create User': props<{ payload: Partial<User> }>(),
-    'Create User Success': props<{ user: User }>(),
+    'Create User Success': props<{ user: User; emailSent?: boolean }>(),
     'Create User Failure': props<{ error: string }>(),
 
     'Import Users Csv': props<{ csv: string }>(),
@@ -20,5 +20,9 @@ export const AdminUsersActions = createActionGroup({
     'Update User': props<{ id: string; payload: Partial<User> }>(),
     'Update User Success': props<{ user: User }>(),
     'Update User Failure': props<{ error: string }>(),
+
+    'Resend Activation Email': props<{ id: string }>(),
+    'Resend Activation Email Success': props<{ message: string; emailSent: boolean }>(),
+    'Resend Activation Email Failure': props<{ error: string }>(),
   },
 });

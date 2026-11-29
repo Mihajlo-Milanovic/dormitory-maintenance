@@ -33,8 +33,10 @@ export class AdminUsersEffects {
     this.actions$.pipe(
       ofType(AdminUsersActions.createUser),
       concatMap(({ payload }) =>
-        this.adminService.createUser(payload).pipe(
-          map((user) => AdminUsersActions.createUserSuccess({ user })),
+        this.adminService.createUserWithInvite(payload).pipe(
+          map(({ user, emailSent }) =>
+            AdminUsersActions.createUserSuccess({ user, emailSent }),
+          ),
           catchError((error) =>
             of(
               AdminUsersActions.createUserFailure({
@@ -82,6 +84,26 @@ export class AdminUsersEffects {
             of(
               AdminUsersActions.updateUserFailure({
                 error: getHttpErrorMessage(error, 'Failed to update user status.'),
+              }),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+
+  resendActivationEmail$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AdminUsersActions.resendActivationEmail),
+      concatMap(({ id }) =>
+        this.adminService.resendActivationEmail(id).pipe(
+          map(({ message, emailSent }) =>
+            AdminUsersActions.resendActivationEmailSuccess({ message, emailSent }),
+          ),
+          catchError((error) =>
+            of(
+              AdminUsersActions.resendActivationEmailFailure({
+                error: getHttpErrorMessage(error, 'Failed to resend activation email.'),
               }),
             ),
           ),
