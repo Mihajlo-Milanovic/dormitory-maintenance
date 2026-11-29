@@ -2,4 +2,5 @@
 .idea/
 .code/
 *.env*
+!.env.example
 
