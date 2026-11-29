@@ -8,9 +8,11 @@ import { JwtStrategy } from './strategies/jwt.strategy.js';
 import { LocalAuthGuard } from './guards/local-auth.guard.js';
 import { JwtAuthGuard } from './guards/jwt-auth.guard.js';
 import { RolesGuard } from './guards/roles.guard.js';
+import { MailModule } from '../mail/mail.module.js';
 
 @Module({
   imports: [
+    MailModule,
     PassportModule,
     JwtModule.register({
       secret: process.env.JWT_SECRET || 'super-secret-jwt-key',
