@@ -31,6 +31,13 @@ services:
       - JWT_SECRET=super-secret-jwt-key-dormitory-maintenance
       - JWT_REFRESH_SECRET=super-secret-refresh-key-dormitory-maintenance
       - PORT=3000
+      - NODE_ENV=${NODE_ENV:-production}
+      - SMTP_HOST=${SMTP_HOST:-}
+      - SMTP_PORT=${SMTP_PORT:-587}
+      - SMTP_USER=${SMTP_USER:-}
+      - SMTP_PASS=${SMTP_PASS:-}
+      - MAIL_FROM=${MAIL_FROM:-noreply@localhost}
+      - FRONTEND_URL=${FRONTEND_URL:-http://localhost}
     networks:
       - database-net
     depends_on:
