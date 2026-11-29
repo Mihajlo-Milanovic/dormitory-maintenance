@@ -57,7 +57,17 @@ dormitory-maintenance/
    docker compose logs -f
    ```
 
-5. Stop the containers:
+5. Configure activation emails (required outside local development):
+   ```bash
+   cp .env.example .env
+   # edit .env with your SMTP host, credentials, MAIL_FROM and FRONTEND_URL
+   ```
+   When `SMTP_HOST` is empty, the backend logs activation/reset links instead of sending them;
+   in production (`NODE_ENV=production`) a missing `SMTP_HOST` makes email delivery fail so an
+   invitation is never silently lost. For local MailHog, use `SMTP_HOST=localhost` and
+   `SMTP_PORT=1025`.
+
+6. Stop the containers:
    ```bash
    docker compose down
    ```
