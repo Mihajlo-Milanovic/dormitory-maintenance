@@ -108,6 +108,33 @@ export class AuthEffects {
     { dispatch: false },
   );
 
+  activateAccount$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AuthActions.activateAccount),
+      exhaustMap(({ request }) =>
+        this.authService.activate(request).pipe(
+          map(() => AuthActions.activateAccountSuccess()),
+          catchError((error) =>
+            of(
+              AuthActions.activateAccountFailure({
+                error: getHttpErrorMessage(error, 'Could not activate the account'),
+              }),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+
+  activateAccountSuccess$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(AuthActions.activateAccountSuccess),
+        tap(() => this.router.navigate(['/auth/login'], { queryParams: { activated: 'true' } })),
+      ),
+    { dispatch: false },
+  );
+
   crossTabLoginSuccess$ = createEffect(
     () =>
       this.actions$.pipe(

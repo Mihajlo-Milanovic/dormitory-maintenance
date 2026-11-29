@@ -31,10 +31,21 @@ export const authReducer = createReducer(
     initialized: true,
     error,
   })),
-  on(AuthActions.login, (state) => ({
+  on(AuthActions.login, AuthActions.activateAccount, (state) => ({
     ...state,
     loading: true,
     error: null,
+  })),
+  on(AuthActions.activateAccountSuccess, (state) => ({
+    ...state,
+    loading: false,
+    error: null,
+  })),
+  on(AuthActions.activateAccountFailure, (state, { error }) => ({
+    ...state,
+    loading: false,
+    initialized: true,
+    error,
   })),
   on(AuthActions.loginFailure, (state, { error }) => ({
     ...state,

@@ -1,5 +1,5 @@
 import { createActionGroup, emptyProps, props } from '@ngrx/store';
-import { LoginRequest } from '@models/auth.model';
+import { ActivateAccountRequest, LoginRequest } from '@models/auth.model';
 import { User } from '@models/user.model';
 
 export type AuthSessionEvent = 'login' | 'logout';
@@ -17,6 +17,10 @@ export const AuthActions = createActionGroup({
     Login: props<{ credentials: LoginRequest }>(),
     LoginSuccess: props<{ user: User }>(),
     LoginFailure: props<{ error: string }>(),
+
+    ActivateAccount: props<{ request: ActivateAccountRequest }>(),
+    ActivateAccountSuccess: emptyProps(),
+    ActivateAccountFailure: props<{ error: string }>(),
 
     Logout: emptyProps(),
     LogoutSuccess: emptyProps(),
