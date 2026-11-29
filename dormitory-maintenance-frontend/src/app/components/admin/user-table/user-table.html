@@ -5,6 +5,9 @@
   </mat-card-header>
   <!--  TODO: add search and filtering...-->
   <mat-card-content>
+    @if (notice()) {
+      <p class="table-notice">{{ notice() }}</p>
+    }
     <table mat-table
            class="card-table"
            [dataSource]="users()"
@@ -46,10 +49,23 @@
         <td mat-cell *matCellDef="let user">
           <button [matButton]="user.isActive ? 'filled' : 'tonal'"
                   class="activation-button {{user.isActive ? 'activated' : 'deactivated'}}"
+                  [disabled]="!canEnable(user)"
+                  [title]="canEnable(user) ? '' : 'Account must be activated by its user first'"
                   (click)="toggleActive(user)"
           >
             {{ user.isActive ? 'Active' : 'Deactivated' }}
           </button>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef>Actions</th>
+        <td mat-cell *matCellDef="let user">
+          @if (!user.isActive && !user.activatedAt) {
+            <button matButton="outlined" (click)="resendActivation(user)">
+              Resend activation email
+            </button>
+          }
         </td>
       </ng-container>
     </table>

@@ -53,10 +53,17 @@ export class CsvImportForm implements OnInit {
       .pipe(ofType(AdminUsersActions.importUsersCsvSuccess), takeUntilDestroyed(this.destroyRef))
       .subscribe(({ result }) => {
         this.importResult.set(result);
-        if (result.errors.length === 0) {
+        const emailFailures = result.emailFailures ?? [];
+        if (result.errors.length === 0 && emailFailures.length === 0) {
           this.csvText = '';
           this.formError.set('');
           this.showCsvImport.emit(false);
+        } else if (emailFailures.length > 0) {
+          this.formError.set(
+            `Imported ${result.imported} user(s), but activation email failed for ${emailFailures
+              .map((failure) => failure.email)
+              .join(', ')}. Check SMTP settings and use "Resend activation email" from the user list.`,
+          );
         }
       });
   }

@@ -49,6 +49,13 @@
           }
         </ul>
       }
+      @if (result.emailFailures?.length) {
+        <ul class="csv-import-errors">
+          @for (failure of result.emailFailures; track $index) {
+            <li>{{ failure.email }}: {{ failure.message }}</li>
+          }
+        </ul>
+      }
     }
   </mat-card-content>
 

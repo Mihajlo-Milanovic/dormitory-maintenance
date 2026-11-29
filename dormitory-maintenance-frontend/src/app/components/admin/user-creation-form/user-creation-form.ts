@@ -41,13 +41,17 @@ export class UserCreationForm implements OnInit {
   ngOnInit() {
     this.actions$
       .pipe(ofType(AdminUsersActions.createUserSuccess), takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => {
+      .subscribe(({ emailSent }) => {
         this.newName = '';
         this.newEmail = '';
         this.newSpecializations = ['plumbing'];
         this.formError.set('');
         this.showForm.emit(false);
-        alert('User created successfully.');
+        alert(
+          emailSent === false
+            ? 'User created, but the activation email failed. Check SMTP settings and use "Resend activation email" from the user list.'
+            : 'User created. Activation email sent.',
+        );
       });
 
     this.actions$
