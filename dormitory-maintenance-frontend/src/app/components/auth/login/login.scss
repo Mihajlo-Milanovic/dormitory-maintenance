@@ -47,6 +47,16 @@
   padding: 2rem;
 }
 
+.login-activated-message {
+  text-align: center;
+  color: var(--mat-sys-primary);
+}
+
+.login-forgot-link {
+  margin-top: 1rem;
+  text-align: center;
+}
+
 .input-field {
   width: 100%;
   font: var(--mat-sys-title-large);

@@ -15,6 +15,12 @@
       (ngSubmit)="onSubmit()"
     >
       <mat-card-content class="login-card-content">
+        @if (justActivated) {
+          <p class="login-activated-message">Account activated. Sign in with your new password.</p>
+        }
+        @if (justReset) {
+          <p class="login-activated-message">Password updated. Sign in with your new password.</p>
+        }
         <mat-form-field appearance="outline"
                         class="input-field"
         >
@@ -72,6 +78,7 @@
         </button>
       </mat-card-actions>
     </form>
+    <a routerLink="/auth/forgot-password" class="login-forgot-link">Forgot password?</a>
   </mat-card>
 
 </div>

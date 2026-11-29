@@ -1,0 +1,71 @@
+<div class="login-screen">
+  <mat-card class="login-card">
+    <mat-card-header class="login-card-header">
+      <h2 class="login-card-brand-name">Dormitory Maintenance</h2>
+      <p class="login-card-regards">Set your password</p>
+    </mat-card-header>
+
+    <form class="login-form" [formGroup]="activateForm" (ngSubmit)="onSubmit()">
+      <mat-card-content class="login-card-content">
+        @if (token) {
+          <p class="activate-hint">Choose a password to activate your account.</p>
+        } @else {
+          <app-error-container message="This activation link is invalid or incomplete." />
+        }
+
+        <mat-form-field appearance="outline" class="input-field">
+          <mat-label>Password</mat-label>
+          <input
+            matInput
+            [type]="hidePassword() ? 'password' : 'text'"
+            formControlName="password"
+            autocomplete="new-password"
+            placeholder="••••••••"
+          />
+          <button
+            matIconButton
+            matSuffix
+            type="button"
+            aria-label="Toggle password visibility"
+            (click)="passwordVisibilityToggle()"
+          >
+            <mat-icon>{{ hidePassword() ? 'visibility' : 'visibility_off' }}</mat-icon>
+          </button>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="input-field">
+          <mat-label>Confirm password</mat-label>
+          <input
+            matInput
+            type="password"
+            formControlName="confirmPassword"
+            autocomplete="new-password"
+            placeholder="••••••••"
+          />
+        </mat-form-field>
+
+        @if (formError()) {
+          <app-error-container [message]="formError()" />
+        }
+        @if (error(); as errorMsg) {
+          <app-error-container [message]="errorMsg" />
+        }
+      </mat-card-content>
+
+      <mat-card-actions class="submit-button-container">
+        <button
+          matButton="filled"
+          type="submit"
+          [disabled]="activateForm.invalid || loading() || !token"
+          class="submit-button"
+        >
+          @if (loading()) {
+            <mat-spinner diameter="20" aria-label="Activating" />
+          } @else {
+            <span>Activate account</span>
+          }
+        </button>
+      </mat-card-actions>
+    </form>
+  </mat-card>
+</div>
