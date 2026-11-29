@@ -46,6 +46,18 @@ export class NotificationsGateway
         client.disconnect();
         return;
       }
+      // A deactivated user must not be able to open a new socket with an
+      // access token that was issued before deactivation.
+      const user = await this.prisma.user.findUnique({
+        where: { id: payload.sub },
+        select: { active: true },
+      });
+      if (!user?.active) {
+        client.emit('auth.rejected');
+        client.disconnect();
+        return;
+      }
+
       client.data.user = payload;
 
       const userId = payload.sub;
@@ -72,6 +84,16 @@ export class NotificationsGateway
 
   handleDisconnect(_client: Socket) {
     // Cleanup if necessary
+  }
+
+  /** Ends live sockets when an account is deactivated by an administrator. */
+  async disconnectUser(userId: string, reason = 'account_deactivated'): Promise<void> {
+    if (!this.server) {
+      return;
+    }
+    const room = `user:${userId}`;
+    this.server.to(room).emit('auth.rejected', { reason });
+    this.server.in(room).disconnectSockets(true);
   }
 
   sendToUser(userId: string, event: string, payload: any) {
