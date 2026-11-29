@@ -96,6 +96,7 @@ model ActivationToken {
   id        String    @id @default(uuid())
   userId    String
   tokenHash String
+  type      String    @default("INVITE")
   expiresAt DateTime
   usedAt    DateTime?
 
