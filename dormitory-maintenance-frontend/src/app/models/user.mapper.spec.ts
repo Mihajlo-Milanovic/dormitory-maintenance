@@ -21,8 +21,6 @@ describe('user mapping', () => {
       name: 'Janitor',
       role: 'janitor',
       specializations: ['plumbing', 'electrical'],
-      // Legacy field for the users table, which still renders a single value.
-      specialization: 'plumbing',
       isActive: false,
       activatedAt: null,
       createdAt: '2026-11-28T00:00:00Z',
@@ -30,7 +28,6 @@ describe('user mapping', () => {
     expect(mapApiUser({ ...raw, active: true, specializations: null })).toMatchObject({
       isActive: true,
       specializations: [],
-      specialization: undefined,
     });
   });
 
@@ -52,7 +49,7 @@ describe('user mapping', () => {
       toCreateUserPayload({
         name: 'Janitor',
         role: 'janitor',
-        specialization: 'plumbing',
+        specializations: ['plumbing'],
         isActive: true,
         activatedAt: null,
       }),
@@ -77,7 +74,9 @@ describe('user mapping', () => {
       active: true,
       specializations: ['plumbing', 'electrical'],
     });
-    expect(toUpdateUserPayload({ isActive: true, specialization: 'plumbing' })).toEqual({
+    expect(
+      toUpdateUserPayload({ isActive: true, specializations: ['plumbing'] }),
+    ).toEqual({
       active: true,
       specializations: ['plumbing'],
     });
