@@ -51,8 +51,6 @@ describe('AdminService', () => {
         name: 'Janitor',
         role: 'janitor',
         specializations: ['plumbing', 'electrical'],
-        // Kept for the users table until it renders the full list.
-        specialization: 'plumbing',
         isActive: false,
         activatedAt: null,
         createdAt: '2026-11-28T00:00:00Z',

@@ -1,6 +1,7 @@
 import { createActionGroup, emptyProps, props } from '@ngrx/store';
-import { Report, ReportStatus } from '@models/report.model';
+import { Report } from '@models/report/report.model';
 import { SupplyRequest, CreateSupplyRequestDto } from '@models/supply.model';
+import { ReportStatus } from '@models/report/report-status.model';
 
 export const JanitorActions = createActionGroup({
   source: 'Janitor',

@@ -7,7 +7,7 @@ import {
 } from '@angular/common/http';
 import { of, throwError } from 'rxjs';
 import { catchError, delay } from 'rxjs/operators';
-import { Report } from '@models/report.model';
+import { Report } from '@models/report/report.model';
 import { SupplyRequest } from '@models/supply.model';
 import { User } from '@models/user.model';
 import { AppNotification } from '@models/notification.model';

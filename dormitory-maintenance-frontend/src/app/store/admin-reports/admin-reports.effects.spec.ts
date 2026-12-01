@@ -4,7 +4,7 @@ import { Observable, Subject, of, throwError } from 'rxjs';
 import { AdminReportsEffects } from './admin-reports.effects';
 import { AdminReportsActions } from './admin-reports.actions';
 import { AdminService } from '@services/admin.service';
-import { Report } from '@models/report.model';
+import { Report } from '@models/report/report.model';
 
 describe('AdminReportsEffects', () => {
   let actions$: Subject<any>;
@@ -37,7 +37,9 @@ describe('AdminReportsEffects', () => {
     adminService.updateSeverity.mockReturnValue(of({ ...report, severity: 'High' }));
     const results: any[] = [];
     effects.updateSeverity$.subscribe((a) => results.push(a));
-    actions$.next(AdminReportsActions.updateSeverity({ reportId: 'r1', severity: 'High', comment: 'why' }));
+    actions$.next(
+      AdminReportsActions.updateSeverity({ reportId: 'r1', severity: 'High', comment: 'why' }),
+    );
     expect(adminService.updateSeverity).toHaveBeenCalledWith('r1', 'High', 'why');
     expect(results[0].type).toBe(AdminReportsActions.updateSeveritySuccess.type);
   });

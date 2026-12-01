@@ -1,4 +1,4 @@
-import { Report } from '@models/report.model';
+import { Report } from '@models/report/report.model';
 
 export interface StudentReportState {
   reports: Report[];

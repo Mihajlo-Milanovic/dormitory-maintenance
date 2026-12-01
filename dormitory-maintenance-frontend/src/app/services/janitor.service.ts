@@ -1,8 +1,9 @@
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiService } from '@services/api.service';
-import { Report, ReportStatus } from '@models/report.model';
+import { Report } from '@models/report/report.model';
 import { SupplyRequest, CreateSupplyRequestDto } from '@models/supply.model';
+import { ReportStatus } from '@models/report/report-status.model';
 
 @Injectable({
   providedIn: 'root',

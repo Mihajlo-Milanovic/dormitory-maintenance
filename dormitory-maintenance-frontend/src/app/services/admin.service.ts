@@ -3,10 +3,11 @@ import { Observable, map } from 'rxjs';
 import { ApiService } from '@services/api.service';
 import { ApiUser } from '@models/api-user.model';
 import { SupplyRequest, SupplyStatus } from '@models/supply.model';
-import { Report, ReportSeverity } from '@models/report.model';
+import { Report } from '@models/report/report.model';
 import { User } from '@models/user.model';
 import { CsvImportResult } from '@models/csv-import-result.model';
 import { mapApiUser, toCreateUserPayload, toUpdateUserPayload } from '@models/user.mapper';
+import { ReportSeverity } from '@models/report/report-severity.model';
 
 export interface InviteUserResult {
   message: string;
@@ -52,9 +53,7 @@ export class AdminService {
   }
 
   /** Creates the user and reports whether the activation email was delivered. */
-  createUserWithInvite(
-    payload: Partial<User>,
-  ): Observable<{ user: User; emailSent: boolean }> {
+  createUserWithInvite(payload: Partial<User>): Observable<{ user: User; emailSent: boolean }> {
     return this.api
       .post<ApiUser & { emailSent?: boolean }>('users', toCreateUserPayload(payload))
       .pipe(

@@ -1,7 +1,7 @@
 import { adminReportsReducer } from './admin-reports.reducer';
 import { AdminReportsActions } from './admin-reports.actions';
 import { initialAdminReportsState } from './admin-reports.state';
-import { Report } from '@models/report.model';
+import { Report } from '@models/report/report.model';
 
 describe('adminReportsReducer', () => {
   const report = (overrides: Partial<Report> = {}): Report =>
@@ -22,9 +22,15 @@ describe('adminReportsReducer', () => {
     }) as Report;
 
   it('loads reports', () => {
-    const loading = adminReportsReducer(initialAdminReportsState, AdminReportsActions.loadReports());
+    const loading = adminReportsReducer(
+      initialAdminReportsState,
+      AdminReportsActions.loadReports(),
+    );
     expect(loading.loading).toBe(true);
-    const loaded = adminReportsReducer(loading, AdminReportsActions.loadReportsSuccess({ reports: [report()] }));
+    const loaded = adminReportsReducer(
+      loading,
+      AdminReportsActions.loadReportsSuccess({ reports: [report()] }),
+    );
     expect(loaded.reports.length).toBe(1);
   });
 

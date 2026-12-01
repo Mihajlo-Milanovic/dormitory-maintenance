@@ -1,7 +1,8 @@
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiService } from '@services/api.service';
-import { Report, CreateReportRequest } from '@models/report.model';
+import { Report } from '@models/report/report.model';
+import { CreateReportRequest } from '@models/report/create-report-request.model';
 
 @Injectable({
   providedIn: 'root',
@@ -10,7 +11,7 @@ export class StudentReportService {
   private readonly api = inject(ApiService);
 
   getMyReports(): Observable<Report[]> {
-    return this.api.get<Report[]>('reports/my');
+    return this.api.get<Report[]>('reports/');
   }
 
   getReportById(id: string): Observable<Report> {

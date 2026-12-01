@@ -1,5 +1,6 @@
 import { createActionGroup, emptyProps, props } from '@ngrx/store';
-import { Report, ReportSeverity } from '@models/report.model';
+import { Report } from '@models/report/report.model';
+import { ReportSeverity } from '@models/report/report-severity.model';
 
 export const AdminReportsActions = createActionGroup({
   source: 'Admin Reports',
