@@ -12,10 +12,10 @@ import {
   selector: 'app-report-detail',
   standalone: true,
   imports: [CommonModule, RouterLink],
-  styleUrl: './report-detail.component.css',
-  templateUrl: './report-detail.component.html',
+  styleUrl: 'report-detail.css',
+  templateUrl: 'report-detail.html',
 })
-export class ReportDetailComponent implements OnInit {
+export class ReportDetail implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly store = inject(Store);
 

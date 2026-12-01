@@ -11,10 +11,10 @@ import { ReportCategory, ReportSeverity } from '@models/report.model';
   selector: 'app-report-create',
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, RouterLink],
-  styleUrl: './report-create.component.css',
-  templateUrl: './report-create.component.html',
+  styleUrl: 'report-create.css',
+  templateUrl: 'report-create.html',
 })
-export class ReportCreateComponent {
+export class ReportCreate {
   private readonly fb = inject(FormBuilder);
   private readonly store = inject(Store);
 

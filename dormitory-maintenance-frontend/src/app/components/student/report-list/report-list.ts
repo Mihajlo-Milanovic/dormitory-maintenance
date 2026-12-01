@@ -12,10 +12,10 @@ import {
   selector: 'app-report-list',
   standalone: true,
   imports: [CommonModule, RouterLink],
-  styleUrl: './report-list.component.css',
-  templateUrl: './report-list.component.html',
+  styleUrl: 'report-list.css',
+  templateUrl: 'report-list.html',
 })
-export class ReportListComponent implements OnInit {
+export class ReportList implements OnInit {
   private readonly store = inject(Store);
 
   protected readonly reports$ = this.store.select(selectAllStudentReports);
