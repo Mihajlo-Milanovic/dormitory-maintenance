@@ -14,25 +14,19 @@ export const routes: Routes = [
     path: 'auth/activate',
     title: 'Activate account',
     loadComponent: () =>
-      import('@components/auth/activate-account/activate-account').then(
-        (m) => m.ActivateAccount,
-      ),
+      import('@components/auth/activate-account/activate-account').then((m) => m.ActivateAccount),
   },
   {
     path: 'auth/forgot-password',
     title: 'Forgot password',
     loadComponent: () =>
-      import('@components/auth/forgot-password/forgot-password').then(
-        (m) => m.ForgotPassword,
-      ),
+      import('@components/auth/forgot-password/forgot-password').then((m) => m.ForgotPassword),
   },
   {
     path: 'auth/reset-password',
     title: 'Reset password',
     loadComponent: () =>
-      import('@components/auth/reset-password/reset-password').then(
-        (m) => m.ResetPassword,
-      ),
+      import('@components/auth/reset-password/reset-password').then((m) => m.ResetPassword),
   },
   {
     path: 'admin',
@@ -73,23 +67,17 @@ export const routes: Routes = [
       {
         path: 'new',
         loadComponent: () =>
-          import('@components/student/report-create/report-create.component').then(
-            (m) => m.ReportCreateComponent,
-          ),
+          import('@components/student/report-create/report-create').then((m) => m.ReportCreate),
       },
       {
         path: ':id',
         loadComponent: () =>
-          import('@components/student/report-detail/report-detail.component').then(
-            (m) => m.ReportDetailComponent,
-          ),
+          import('@components/student/report-detail/report-detail').then((m) => m.ReportDetail),
       },
       {
         path: '',
         loadComponent: () =>
-          import('@components/student/report-list/report-list.component').then(
-            (m) => m.ReportListComponent,
-          ),
+          import('@components/student/report-list/report-list').then((m) => m.ReportList),
       },
     ],
   },
@@ -126,7 +114,6 @@ export const routes: Routes = [
   },
   {
     path: '**',
-    loadComponent: () =>
-      import('@components/not-found/not-found').then((m) => m.NotFound),
+    loadComponent: () => import('@components/not-found/not-found').then((m) => m.NotFound),
   },
 ];

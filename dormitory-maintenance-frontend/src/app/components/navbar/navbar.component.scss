@@ -1,0 +1,71 @@
+.sidenav-container {
+  height: 100%;
+
+  background-color: var(--mat-sys-surface);
+  color: var(--mat-sys-on-surface);
+}
+
+.sidenav {
+  //height: 100%;
+  width: 20rem;
+  background-color: var(--mat-sys-surface-container);
+  color: var(--mat-sys-on-surface-container);
+  box-shadow: var(--mat-sys-level5);
+  border-radius: 0;
+  border-end-end-radius: 1rem;
+}
+
+.mat-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  flex-shrink: 0;
+  background-color: var(--mat-sys-primary-container);
+  color: var(--mat-sys-on-primary-container);
+}
+
+.mat-toolbar.mat-primary {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.top-bar-brand {
+  display: flex;
+  gap: 1qcw;
+
+  .name {
+    font: var(--mat-sys-title-large);
+    align-self: center;
+  }
+}
+
+.navbar-content {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 1cqw;
+}
+
+.menu-container {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  height: 100%;
+  justify-content: space-between;
+}
+
+.user {
+  padding: 1cqh 1cqw;
+  & > * {
+    padding: inherit;
+  }
+}
+
+.logout-btn {
+  text-transform: capitalize;
+  width: 100%;
+}
+

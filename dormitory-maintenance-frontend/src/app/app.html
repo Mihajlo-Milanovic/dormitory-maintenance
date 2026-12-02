@@ -1,47 +1,9 @@
-<!--<div class="app-shell">-->
-<nav class="app-nav">
-  @if (isAuthenticated$ | async) {
-    <mat-toolbar class="app-navbar-container">
+@if (isAuthenticated$ | async) {
+  <app-navbar></app-navbar>
+} @else {
 
-      <a class="navbar-brand-link"
-         routerLink="/"
-      >
-        Dorm Maintenance
-      </a>
-      <div class="navbar-actions">
-        <!-- Notification Bell & Dropdown -->
-        <button matIconButton
-                (click)="toggleNotificationsDropdown()"
-                aria-label="Notifications"
-                class="notification-bell"
-        >
-          @if (unreadCount$ | async; as unreadCount) {
-            <mat-icon matBadge="{{unreadCount}}">NOTIFICATIONS</mat-icon>
-          } @else {
-            <mat-icon>NOTIFICATIONS</mat-icon>
-          }
-        </button>
+  <main>
+    <router-outlet></router-outlet>
+  </main>
 
-
-        @if (currentUser$ | async; as user) {
-          <div class="user-info">
-            <div class="user-name">{{ user.name }}</div>
-            <mat-card class="user-role-card">
-              <span class="user-role">{{ roleLabel(user.role) }}</span>
-            </mat-card>
-          </div>
-        }
-        <button matButton="outlined"
-                class="logout-btn"
-                (click)="onLogout()"
-        >
-          Sign out
-        </button>
-      </div>
-    </mat-toolbar>
-  }
-</nav>
-
-<main>
-  <router-outlet></router-outlet>
-</main>
+}

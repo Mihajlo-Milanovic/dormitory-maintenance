@@ -1,0 +1,93 @@
+@let isHandset = this.isHandset();
+
+<mat-sidenav-container class="sidenav-container">
+  <mat-sidenav
+    #drawer
+    class="sidenav"
+    fixedInViewport="false"
+    [attr.role]="isHandset ? 'dialog' : 'navigation'"
+    [mode]="isHandset ? 'push' : 'side'"
+    [opened]="!isHandset"
+  >
+    <div class="menu-container">
+      <div>
+        <mat-toolbar>
+          <button matIconButton
+                  (click)="drawer.toggle()"
+                  aria-label="Toggle sidenav"
+          >
+            <mat-icon>MENU</mat-icon>
+          </button>
+          <span class="top-bar-brand name">Menu</span>
+        </mat-toolbar>
+
+        <!--TODO: set list of options for each user-->
+<!--        <mat-nav-list>-->
+<!--          <a mat-list-item href="#">Link 1</a>-->
+<!--          <a mat-list-item href="#">Link 2</a>-->
+<!--          <a mat-list-item href="#">Link 3</a>-->
+<!--        </mat-nav-list>-->
+      </div>
+
+      <div class="user">
+        @if (isHandset) {
+          <app-navbar-user-display [user]="currentUser()"
+                                   [orientation]="'vertical'"
+          ></app-navbar-user-display>
+        }
+
+        <a mat-button
+           matButton="outlined"
+           class="logout-btn"
+           (click)="onLogout()"
+        >
+          Sign out
+        </a>
+      </div>
+    </div>
+  </mat-sidenav>
+
+  <mat-sidenav-content>
+    <mat-toolbar class="mat-primary">
+      <div class="top-bar-brand">
+        @if (!drawer.opened) {
+          <button matIconButton
+                  (click)="drawer.toggle()"
+                  aria-label="Toggle sidenav"
+          >
+            <mat-icon>MENU</mat-icon>
+          </button>
+        }
+        <a class="top-bar-brand name"
+           routerLink="/"
+        >
+          Dormitory maintenance
+        </a>
+      </div>
+      <div class="navbar-content">
+        <!-- Notification Bell & Dropdown -->
+        <button matIconButton
+                (click)="toggleNotificationsDropdown()"
+                aria-label="Notifications"
+                class="notification-bell"
+        >
+          @if (unreadCount$ | async; as unreadCount) {
+            <mat-icon matBadge="{{unreadCount}}">NOTIFICATIONS</mat-icon>
+          } @else {
+            <mat-icon>NOTIFICATIONS</mat-icon>
+          }
+        </button>
+
+
+        @if (!isHandset) {
+          <app-navbar-user-display [user]="currentUser()"
+                                   [orientation]="'horizontal'"
+          ></app-navbar-user-display>
+        }
+      </div>
+    </mat-toolbar>
+    <!-- Add Content Here -->
+
+    <router-outlet></router-outlet>
+  </mat-sidenav-content>
+</mat-sidenav-container>

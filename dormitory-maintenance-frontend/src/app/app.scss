@@ -1,41 +1,3 @@
-// -----------------------------------------------------------------------
-// Layout shell
-// -----------------------------------------------------------------------
-.app-shell {
-  position: relative;
-  display: flex;
-  height: 100dvh;
-  flex-direction: column;
-}
-
-.app-nav {
-  box-shadow: var(--mat-sys-level1);
-}
-// -----------------------------------------------------------------------
-// Top app bar
-// -----------------------------------------------------------------------
-.app-navbar-container {
-  position: relative;
-  display: flex;
-  flex: 1 1 auto;
-  align-items: center;
-  justify-content: space-between;
-  background-color: var(--mat-sys-secondary-container);
-  color: var(--mat-sys-on-secondary-contaier);
-}
-
-.navbar-brand-link {
-  font: var(--mat-sys-headline-medium);
-  cursor: pointer;
-}
-
-.navbar-actions {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 1cqw;
-}
-
 /* -----------------------------------------------------------------------
 // Notifications
 // -----------------------------------------------------------------------
@@ -182,35 +144,4 @@
 //  color: var(--mat-sys-color-on-surface-variant);
 //}*/
 
-// -----------------------------------------------------------------------
-// User info & sign out
-// -----------------------------------------------------------------------
-.user-info {
-  display: flex;
-  flex: 1 0 auto;
-  align-items: center;
-  justify-content: center;
-  gap: 1cqw;
-}
-
-.user-name {
-  font-size: var(--mat-sys-heading-);
-  color: var(--mat-sys-on-surface);
-}
-
-.user-role-card {
-  padding: 0.3rem 0.5rem;
-  background-color: var(--mat-sys-tertiary);
-  color: var(--mat-sys-on-tertiary);
-  box-shadow: var(--mat-sys-level3);
-}
-
-.user-role {
-  font: var(--mat-sys-title-medium);
-  text-transform: uppercase;
-}
-
-.logout-btn {
-  text-transform: capitalize;
-}
 
