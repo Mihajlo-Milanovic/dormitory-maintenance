@@ -1,0 +1,24 @@
+.role-card {
+  justify-content: center;
+  align-items: center;
+  padding: 0.5rem 1rem;
+  font: var(--mat-sys-title-medium);
+  text-transform: uppercase;
+  box-shadow: var(--mat-sys-level3);
+  border-radius: var(--mat-sys-corner-large);
+
+  &.student {
+    background-color: var(--mat-sys-secondary);
+    color: var(--mat-sys-on-secondary);
+  }
+
+  &.janitor {
+    background-color: var(--mat-sys-primary);
+    color: var(--mat-sys-on-primary);
+  }
+
+  &.admin {
+    background-color: var(--mat-sys-tertiary);;
+    color: var(--mat-sys-on-tertiary);
+  }
+}
