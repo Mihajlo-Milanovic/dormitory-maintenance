@@ -1,0 +1,21 @@
+.navbar-user-display {
+  display: flex;
+  flex: 1 0 auto;
+
+  &.vertical {
+    flex-direction: column;
+    gap: 2cqh;
+  }
+  &.horizontal {
+    flex-direction: row;
+    gap: 2cqw;
+  }
+
+  align-items: center;
+  justify-content: center;
+}
+
+.username {
+  font: var(--mat-sys-headline-small);
+  color: var(--mat-sys-on-surface);
+}

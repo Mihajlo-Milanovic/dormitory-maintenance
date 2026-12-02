@@ -1,0 +1,7 @@
+@let u = user();
+@if (u) {
+  <div [class]="'navbar-user-display ' + orientation()">
+    <div class="username">{{ u.name }}</div>
+    <app-user-role-card [role]="u.role"></app-user-role-card>
+  </div>
+}
