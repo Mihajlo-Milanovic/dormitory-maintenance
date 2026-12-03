@@ -8,6 +8,8 @@ import { AuthActions } from './auth.actions';
 import { Router } from '@angular/router';
 import { getHttpErrorMessage } from '@app/shared/util/http-error-message';
 import { selectIsAuthenticated } from './auth.selectors';
+import { ReportsActions } from '@store/reports/reports.actions';
+import { SuppliesActions } from '@store/supplies/supplies.actions';
 
 @Injectable()
 export class AuthEffects {
@@ -187,6 +189,32 @@ export class AuthEffects {
           }),
         ),
       ),
+    ),
+  );
+
+  resetReportsOnSessionBoundary$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(
+        AuthActions.loginSuccess,
+        AuthActions.sessionRestoreSucceeded,
+        AuthActions.logoutSuccess,
+        AuthActions.sessionRestoreNoSession,
+        AuthActions.sessionRestoreFailed,
+      ),
+      map(() => ReportsActions.resetReports()),
+    ),
+  );
+
+  resetSuppliesOnSessionBoundary$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(
+        AuthActions.loginSuccess,
+        AuthActions.sessionRestoreSucceeded,
+        AuthActions.logoutSuccess,
+        AuthActions.sessionRestoreNoSession,
+        AuthActions.sessionRestoreFailed,
+      ),
+      map(() => SuppliesActions.resetSupplies()),
     ),
   );
 

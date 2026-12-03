@@ -8,6 +8,8 @@ import { AuthActions } from './auth.actions';
 import { AuthService } from '@services/auth.service';
 import { selectIsAuthenticated } from './auth.selectors';
 import { User } from '@models/user.model';
+import { ReportsActions } from '@store/reports/reports.actions';
+import { SuppliesActions } from '@store/supplies/supplies.actions';
 
 describe('AuthEffects session lifecycle', () => {
   let actions$: Subject<any>;
@@ -155,5 +157,24 @@ describe('AuthEffects session lifecycle', () => {
     effects.crossTabLoginSuccess$.subscribe();
     actions$.next(AuthActions.sessionRestoreSucceeded({ user }));
     expect(router.navigate).toHaveBeenCalledWith(['/student']);
+  });
+
+  it('resets reports and supplies on session boundaries', () => {
+    const reportResults: any[] = [];
+    const supplyResults: any[] = [];
+    effects.resetReportsOnSessionBoundary$.subscribe((action) => reportResults.push(action));
+    effects.resetSuppliesOnSessionBoundary$.subscribe((action) => supplyResults.push(action));
+
+    actions$.next(AuthActions.loginSuccess({ user }));
+    actions$.next(AuthActions.logoutSuccess());
+
+    expect(reportResults).toEqual([
+      ReportsActions.resetReports(),
+      ReportsActions.resetReports(),
+    ]);
+    expect(supplyResults).toEqual([
+      SuppliesActions.resetSupplies(),
+      SuppliesActions.resetSupplies(),
+    ]);
   });
 });
