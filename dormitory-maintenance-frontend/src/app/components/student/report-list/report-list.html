@@ -1,9 +1,18 @@
 <div class="main">
-  <mat-card class="card">
-    <mat-card-header>
+  <mat-card>
+    <mat-card-header class="header">
       <mat-card-title class="card-title">
         My Maintenance Reports
       </mat-card-title>
+
+      <a matFab
+         extended="true"
+         routerLink="new"
+         class=""
+      >
+        <mat-icon>ADD</mat-icon>
+        New Report
+      </a>
     </mat-card-header>
 
     @if ((loading$ | async)) {
@@ -12,25 +21,12 @@
       </mat-card-content>
     } @else {
       <mat-card-content class="card-content">
-        <app-report-table [reportsDataSource]=dataSource
+        <app-report-table [dataSource]="dataSource"
                           [dateFormat]="timeFormat"
                           (selectedReport)="selectReport($event)"
+                          class="card-content table"
         ></app-report-table>
       </mat-card-content>
-
-      <mat-card-actions align="end"
-      >
-        <a matFab
-           extended="true"
-           routerLink="new"
-           class=""
-        >
-          <mat-icon>ADD</mat-icon>
-          New Report
-        </a>
-      </mat-card-actions>
     }
-
   </mat-card>
 </div>
-

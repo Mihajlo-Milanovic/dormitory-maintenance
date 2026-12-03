@@ -2,11 +2,13 @@ import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Store } from '@ngrx/store';
-import { StudentReportActions } from '@store/student-reports/student-report.actions';
+import { ReportsActions } from '@store/reports/reports.actions';
 import {
-  selectSelectedReport,
-  selectStudentReportLoading,
-} from '@store/student-reports/student-report.selectors';
+  selectReportById,
+  selectReportsDetailError,
+  selectReportsDetailStatus,
+} from '@store/reports/reports.selectors';
+import { map, switchMap } from 'rxjs';
 
 @Component({
   selector: 'app-report-detail',
@@ -19,20 +21,27 @@ export class ReportDetail implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly store = inject(Store);
 
-  protected readonly report$ = this.store.select(selectSelectedReport);
-  protected readonly loading$ = this.store.select(selectStudentReportLoading);
+  protected readonly report$ = this.route.paramMap.pipe(
+    map((params) => params.get('id')),
+    switchMap((id) => this.store.select(selectReportById(id ?? ''))),
+  );
+  protected readonly loading$ = this.store
+    .select(selectReportsDetailStatus)
+    .pipe(map((status) => status === 'loading'));
+  protected readonly error$ = this.store.select(selectReportsDetailError);
+
   private reportId: string | null = null;
 
   ngOnInit(): void {
     this.reportId = this.route.snapshot.paramMap.get('id');
     if (this.reportId) {
-      this.store.dispatch(StudentReportActions.loadReportDetail({ id: this.reportId }));
+      this.store.dispatch(ReportsActions.loadReport({ id: this.reportId }));
     }
   }
 
   protected onCancelReport(id: string): void {
     if (confirm('Are you sure you want to cancel this report?')) {
-      this.store.dispatch(StudentReportActions.cancelReport({ id }));
+      this.store.dispatch(ReportsActions.cancelReport({ id }));
     }
   }
 }

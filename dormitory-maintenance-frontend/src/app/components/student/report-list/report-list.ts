@@ -1,20 +1,20 @@
-import { Component, OnInit, inject, ViewChild, DestroyRef } from '@angular/core';
+import { Component, OnInit, inject, DestroyRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { Store } from '@ngrx/store';
-import { StudentReportActions } from '@store/student-reports/student-report.actions';
+import { ReportsActions } from '@store/reports/reports.actions';
 import {
-  selectAllStudentReports,
-  selectStudentReportError,
-  selectStudentReportLoading,
-} from '@store/student-reports/student-report.selectors';
+  selectMyReports,
+  selectReportsListError,
+  selectReportsListStatus,
+} from '@store/reports/reports.selectors';
+import { selectCurrentUser } from '@store/auth/auth.selectors';
 import { MatModules } from '@app/core/ui/material-modules';
-import { ReportSeverityComponent } from '@components/common/report-severity/report-severity.component';
 import { ReportTableComponent } from '@components/common/report-table/report-table.component';
 import { MatTableDataSource } from '@angular/material/table';
-import { MatSort } from '@angular/material/sort';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Report } from '@models/report/report.model';
+import { filter, map, switchMap } from 'rxjs';
 
 @Component({
   selector: 'app-report-list',
@@ -25,34 +25,41 @@ import { Report } from '@models/report/report.model';
 })
 export class ReportList implements OnInit {
   private readonly store = inject(Store);
+  private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
 
-  protected readonly reports$ = this.store.select(selectAllStudentReports);
-  protected readonly loading$ = this.store.select(selectStudentReportLoading);
-  protected readonly error$ = this.store.select(selectStudentReportError);
+  private readonly currentUser$ = this.store.select(selectCurrentUser);
 
-  dataSource = new MatTableDataSource<Report>();
+  protected readonly reports$ = this.currentUser$.pipe(
+    filter((user) => !!user),
+    switchMap((user) => this.store.select(selectMyReports(user.id))),
+  );
+  protected readonly loading$ = this.store
+    .select(selectReportsListStatus)
+    .pipe(map((status) => status === 'idle' || status === 'loading'));
+  protected readonly error$ = this.store.select(selectReportsListError);
+
   timeFormat = 'dd.MM.yyyy HH:mm';
 
-  // Setter handles MatSort appearing/disappearing (e.g. inside @if).
-  @ViewChild(MatSort)
-  set sort(sort: MatSort) {
-    this.dataSource.sort = sort;
-  }
+  protected readonly dataSource = new MatTableDataSource<Report>([]);
 
   ngOnInit(): void {
-    this.store.dispatch(StudentReportActions.loadReports());
+    this.store.dispatch(ReportsActions.loadReports({}));
 
     this.reports$
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((reports) => (this.dataSource.data = reports));
-  }
 
-  protected retry(): void {
-    this.store.dispatch(StudentReportActions.loadReports());
+    this.error$
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        filter((error) => !!error),
+      )
+      .subscribe((error) => alert(error));
   }
 
   selectReport(report: Report): void {
-    this.store.dispatch(StudentReportActions.loadReportDetail({ id: report.id }));
+    this.store.dispatch(ReportsActions.loadReport({ id: report.id }));
+    this.router.navigate(['/student', report.id]);
   }
 }
