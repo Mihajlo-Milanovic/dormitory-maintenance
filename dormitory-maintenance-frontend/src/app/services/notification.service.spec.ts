@@ -29,14 +29,14 @@ describe('NotificationService', () => {
   it('maps HTTP notifications with the same mapper as live events and drops invalid rows', () => {
     const receive = vi.fn();
     service.getNotifications().subscribe(receive);
-    http.expectOne('/api/notifications').flush([notification, { id: 'raw-report' }]);
+    http.expectOne('/api/v1/notifications').flush([notification, { id: 'raw-report' }]);
     expect(receive).toHaveBeenCalledExactlyOnceWith([mapNotification(notification)]);
   });
 
   it('maps persisted read responses', () => {
     const receive = vi.fn();
     service.markAsRead('1').subscribe(receive);
-    const request = http.expectOne('/api/notifications/1/read');
+    const request = http.expectOne('/api/v1/notifications/1/read');
     expect(request.request.method).toBe('PATCH');
     const read = { ...notification, readAt: notification.createdAt };
     request.flush(read);
@@ -47,10 +47,10 @@ describe('NotificationService', () => {
     const receive = vi.fn();
     service.markAllAsRead().subscribe(receive);
     http
-      .expectOne('/api/notifications')
+      .expectOne('/api/v1/notifications')
       .flush([notification, { ...notification, id: '2', readAt: notification.createdAt }]);
     const read = { ...notification, readAt: notification.createdAt };
-    http.expectOne('/api/notifications/1/read').flush(read);
+    http.expectOne('/api/v1/notifications/1/read').flush(read);
     expect(receive).toHaveBeenCalledExactlyOnceWith([
       mapNotification(read),
       mapNotification({ ...read, id: '2' }),
@@ -60,7 +60,7 @@ describe('NotificationService', () => {
   it('completes mark-all for an empty list', () => {
     const receive = vi.fn();
     service.markAllAsRead().subscribe(receive);
-    http.expectOne('/api/notifications').flush([]);
+    http.expectOne('/api/v1/notifications').flush([]);
     expect(receive).toHaveBeenCalledExactlyOnceWith([]);
   });
 });
