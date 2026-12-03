@@ -3,9 +3,14 @@ import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { Store } from '@ngrx/store';
-import { JanitorActions } from '@store/janitor/janitor.actions';
-import { selectSelectedJob, selectJanitorLoading } from '@store/janitor/janitor.selectors';
-import { ReportStatus } from '@models/report.model';
+import { ReportsActions } from '@store/reports/reports.actions';
+import {
+  selectReportById,
+  selectReportsDetailStatus,
+} from '@store/reports/reports.selectors';
+import { SuppliesActions } from '@store/supplies/supplies.actions';
+import { ReportStatus } from '@models/report/report-status.model';
+import { map, switchMap } from 'rxjs';
 
 @Component({
   selector: 'app-job-detail',
@@ -18,8 +23,13 @@ export class JobDetailComponent implements OnInit {
   private readonly store = inject(Store);
   private readonly route = inject(ActivatedRoute);
 
-  protected readonly job$ = this.store.select(selectSelectedJob);
-  protected readonly loading$ = this.store.select(selectJanitorLoading);
+  protected readonly job$ = this.route.paramMap.pipe(
+    map((params) => params.get('id')),
+    switchMap((id) => this.store.select(selectReportById(id ?? ''))),
+  );
+  protected readonly loading$ = this.store
+    .select(selectReportsDetailStatus)
+    .pipe(map((status) => status === 'loading'));
 
   protected jobId: string = '';
   protected timeEstimateMinutes: number = 30;
@@ -35,18 +45,18 @@ export class JobDetailComponent implements OnInit {
     const id = this.route.snapshot.paramMap.get('id');
     if (id) {
       this.jobId = id;
-      this.store.dispatch(JanitorActions.loadJobDetail({ id }));
+      this.store.dispatch(ReportsActions.loadReport({ id }));
     }
   }
 
   onAccept(): void {
-    this.store.dispatch(JanitorActions.acceptReport({ id: this.jobId }));
+    this.store.dispatch(ReportsActions.acceptReport({ id: this.jobId }));
   }
 
   onSaveEstimate(): void {
     if (this.timeEstimateMinutes > 0) {
       this.store.dispatch(
-        JanitorActions.setTimeEstimate({
+        ReportsActions.setTimeEstimate({
           id: this.jobId,
           minutes: this.timeEstimateMinutes,
           justification: this.estimateJustification,
@@ -57,7 +67,7 @@ export class JobDetailComponent implements OnInit {
 
   onUpdateStatus(status: ReportStatus): void {
     this.store.dispatch(
-      JanitorActions.updateStatus({
+      ReportsActions.updateJobStatus({
         id: this.jobId,
         status,
         comment: this.statusComment,
@@ -69,13 +79,11 @@ export class JobDetailComponent implements OnInit {
   onSubmitSupplyRequest(): void {
     if (this.supplyItem && this.supplyQuantity > 0) {
       this.store.dispatch(
-        JanitorActions.requestSupplies({
-          payload: {
-            reportId: this.jobId,
-            item: this.supplyItem,
-            quantity: this.supplyQuantity,
-            justification: this.supplyJustification,
-          },
+        SuppliesActions.requestSupplies({
+          reportId: this.jobId,
+          item: this.supplyItem,
+          quantity: this.supplyQuantity,
+          justification: this.supplyJustification,
         }),
       );
       this.showSupplyModal = false;
