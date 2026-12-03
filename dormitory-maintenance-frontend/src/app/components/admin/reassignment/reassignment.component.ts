@@ -1,9 +1,26 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { AdminService } from '@services/admin.service';
-import { Report, ReportSeverity } from '@models/report.model';
+import { Store } from '@ngrx/store';
+import { Actions, ofType } from '@ngrx/effects';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { combineLatest, map } from 'rxjs';
+import { Report } from '@models/report/report.model';
 import { User } from '@models/user.model';
+import { JanitorSpecialization, specializationLabel } from '@models/janitor-specialication.model';
+import { ReportsActions } from '@store/reports/reports.actions';
+import {
+  selectReportsForReassignment,
+  selectReportsListError,
+  selectReportsListStatus,
+} from '@store/reports/reports.selectors';
+import { AdminUsersActions } from '@store/admin-users/admin-users.actions';
+import {
+  selectActiveJanitors,
+  selectAdminUsersError,
+  selectAdminUsersLoading,
+} from '@store/admin-users/admin-users.selectors';
+import { ReportSeverity } from '@models/report/report-severity.model';
 
 @Component({
   selector: 'app-reassignment',
@@ -13,12 +30,27 @@ import { User } from '@models/user.model';
   styleUrl: './reassignment.component.css',
 })
 export class ReassignmentComponent implements OnInit {
-  private readonly adminService = inject(AdminService);
+  private readonly store = inject(Store);
+  private readonly actions$ = inject(Actions);
+  private readonly destroyRef = inject(DestroyRef);
 
-  protected reports: Report[] = [];
+  protected readonly reports$ = this.store.select(selectReportsForReassignment);
+  protected readonly janitors$ = this.store.select(selectActiveJanitors);
+  protected readonly loading$ = combineLatest([
+    this.store.select(selectReportsListStatus),
+    this.store.select(selectAdminUsersLoading),
+  ]).pipe(
+    map(
+      ([reportsStatus, usersLoading]) =>
+        reportsStatus === 'idle' || reportsStatus === 'loading' || usersLoading,
+    ),
+  );
+  protected readonly error$ = combineLatest([
+    this.store.select(selectReportsListError),
+    this.store.select(selectAdminUsersError),
+  ]).pipe(map(([reportsError, usersError]) => reportsError ?? usersError));
+
   protected janitors: User[] = [];
-  protected loading = false;
-  protected error: string | null = null;
 
   // Severity editing state
   protected editingSeverityReportId: string | null = null;
@@ -30,35 +62,36 @@ export class ReassignmentComponent implements OnInit {
   protected selectedJanitorId = '';
 
   ngOnInit(): void {
+    this.janitors$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((janitors) => {
+      this.janitors = janitors;
+    });
+
+    this.actions$
+      .pipe(ofType(ReportsActions.updateSeveritySuccess), takeUntilDestroyed(this.destroyRef))
+      .subscribe(({ report }) => {
+        if (this.editingSeverityReportId === report.id) this.editingSeverityReportId = null;
+      });
+
+    this.actions$
+      .pipe(ofType(ReportsActions.reassignReportSuccess), takeUntilDestroyed(this.destroyRef))
+      .subscribe(({ report }) => {
+        if (this.reassigningReportId === report.id) this.reassigningReportId = null;
+        alert('Job successfully reassigned.');
+      });
+
+    this.actions$
+      .pipe(
+        ofType(ReportsActions.updateSeverityFailure, ReportsActions.reassignReportFailure),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe(({ error }) => alert(error));
+
     this.loadData();
   }
 
   loadData(): void {
-    this.loading = true;
-    this.error = null;
-    this.adminService.getAllReports().subscribe({
-      next: (reports) => {
-        this.reports = reports;
-        this.loadJanitors();
-      },
-      error: (err) => {
-        this.error = err.message || 'Failed to load reports.';
-        this.loading = false;
-      },
-    });
-  }
-
-  loadJanitors(): void {
-    this.adminService.getUsers().subscribe({
-      next: (users) => {
-        this.janitors = users.filter((u) => u.role === 'janitor' && u.isActive);
-        this.loading = false;
-      },
-      error: (err) => {
-        this.error = err.message || 'Failed to load users.';
-        this.loading = false;
-      },
-    });
+    this.store.dispatch(ReportsActions.loadReports({}));
+    this.store.dispatch(AdminUsersActions.loadUsers());
   }
 
   startEditSeverity(report: Report): void {
@@ -72,17 +105,13 @@ export class ReassignmentComponent implements OnInit {
   }
 
   saveSeverity(reportId: string): void {
-    this.adminService
-      .updateSeverity(reportId, this.selectedSeverity, this.severityComment)
-      .subscribe({
-        next: (updated) => {
-          this.reports = this.reports.map((r) => (r.id === reportId ? updated : r));
-          this.editingSeverityReportId = null;
-        },
-        error: (err) => {
-          alert(err.error?.message || err.message || 'Failed to update severity.');
-        },
-      });
+    this.store.dispatch(
+      ReportsActions.updateSeverity({
+        id: reportId,
+        severity: this.selectedSeverity,
+        comment: this.severityComment,
+      }),
+    );
   }
 
   startReassign(report: Report): void {
@@ -99,27 +128,27 @@ export class ReassignmentComponent implements OnInit {
       alert('Please select a janitor.');
       return;
     }
-    this.adminService.reassignReport(reportId, this.selectedJanitorId).subscribe({
-      next: (updated) => {
-        this.reports = this.reports.map((r) => (r.id === reportId ? updated : r));
-        this.reassigningReportId = null;
-        alert('Job successfully reassigned.');
-      },
-      error: (err) => {
-        alert(err.error?.message || err.message || 'Failed to reassign job.');
-      },
-    });
+    this.store.dispatch(
+      ReportsActions.reassignReport({ id: reportId, janitorId: this.selectedJanitorId }),
+    );
+  }
+
+  protected janitorSpecializations(janitor: User): JanitorSpecialization[] {
+    return janitor.specializations?.length ? janitor.specializations : [];
+  }
+
+  protected specializationText(janitor: User): string {
+    const labels = this.janitorSpecializations(janitor).map((spec) => specializationLabel(spec));
+    return labels.length ? labels.join(', ') : 'No specialization';
   }
 
   // Suggest best candidate janitor for a report based on specialization and workload
   getSuggestedJanitor(report: Report): User | undefined {
-    // 1. Prefer free janitors or janitors whose specialization matches report category
-    const matchingJanitors = this.janitors.filter(
-      (j) => j.specialization === report.category || j.specialization === 'other',
-    );
-    if (matchingJanitors.length > 0) {
-      return matchingJanitors[0];
-    }
+    const matchingJanitors = this.janitors.filter((j) => {
+      const specializations = this.janitorSpecializations(j);
+      return specializations.includes(report.category) || specializations.includes('other');
+    });
+    if (matchingJanitors.length > 0) return matchingJanitors[0];
     return this.janitors[0];
   }
 }
