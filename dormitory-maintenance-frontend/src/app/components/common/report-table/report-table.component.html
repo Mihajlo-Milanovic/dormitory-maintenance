@@ -1,103 +1,90 @@
-<table mat-table
-       matSort
-       [dataSource]="reportsDataSource()?.data ?? []"
->
-  <tr mat-header-row
-      *matHeaderRowDef="displayedColumns"
-  ></tr>
-  <tr mat-row
-      *matRowDef="let report; columns: displayedColumns;"
-      (click)="selectReport(report)"
-      class="row"
-  ></tr>
+<div>
+  <table mat-table
+         matSort
+         [dataSource]="dataSource().data"
+  >
+    <tr mat-header-row
+        *matHeaderRowDef="displayedColumns"
+    ></tr>
+    <tr mat-row
+        *matRowDef="let report; columns: displayedColumns;"
+        (click)="selectReport(report)"
+        class="row"
+    ></tr>
 
-  <ng-container matColumnDef="id">
-    <th mat-header-cell
-        *matHeaderCellDef
-    >
-      ID
-    </th>
-    <td mat-cell
-        class="cell"
-        *matCellDef="let report"
-    >
-      {{ report.id }}
-    </td>
-  </ng-container>
+    <ng-container matColumnDef="severity">
+      <th mat-header-cell
+          *matHeaderCellDef
+          mat-sort-header
+          class="cell"
+      >
+        Severity
+      </th>
+      <td mat-cell
+          class="cell"
+          *matCellDef="let report"
+      >
+        <div class="severity-container">
+          <app-report-severity [severity]="report.severity"></app-report-severity>
+        </div>
+      </td>
+    </ng-container>
 
-  <ng-container matColumnDef="severity">
-    <th mat-header-cell
-        *matHeaderCellDef
-        mat-sort-header
-        class="cell"
-    >
-      Severity
-    </th>
-    <td mat-cell
-        class="cell"
-        *matCellDef="let report"
-    >
-      <div class="severity-container">
-        <app-report-severity [severity]="report.severity"></app-report-severity>
-      </div>
-    </td>
-  </ng-container>
-  <mat-divider></mat-divider>
+    <ng-container matColumnDef="category">
+      <th mat-header-cell
+          *matHeaderCellDef
+      >
+        Category
+      </th>
+      <td mat-cell
+          class="cell"
+          *matCellDef="let report"
+      >
+        {{ report.category }}
+      </td>
+    </ng-container>
 
-  <ng-container matColumnDef="category">
-    <th mat-header-cell
-        *matHeaderCellDef
-    >
-      Category
-    </th>
-    <td mat-cell
-        class="cell"
-        *matCellDef="let report"
-    >
-      {{ report.category }}
-    </td>
-  </ng-container>
+    <ng-container matColumnDef="status">
+      <th mat-header-cell
+          *matHeaderCellDef
+      >
+        Status
+      </th>
+      <td mat-cell
+          class="cell"
+          *matCellDef="let report"
+      >
+        {{ report.status }}
+      </td>
+    </ng-container>
 
-  <ng-container matColumnDef="status">
-    <th mat-header-cell
-        *matHeaderCellDef
-    >
-      Status
-    </th>
-    <td mat-cell
-        class="cell"
-        *matCellDef="let report"
-    >
-      {{ report.status }}
-    </td>
-  </ng-container>
+    <ng-container matColumnDef="createdAt">
+      <th mat-header-cell
+          *matHeaderCellDef
+      >
+        Created
+      </th>
+      <td mat-cell
+          class="cell"
+          *matCellDef="let report"
+      >
+        {{ report.createdAt | date:dateFormat() }}
+      </td>
+    </ng-container>
 
-  <ng-container matColumnDef="createdAt">
-    <th mat-header-cell
-        *matHeaderCellDef
-    >
-      Created
-    </th>
-    <td mat-cell
-        class="cell"
-        *matCellDef="let report"
-    >
-      {{ report.createdAt | date:dateFormat() }}
-    </td>
-  </ng-container>
+    <ng-container matColumnDef="updatedAt">
+      <th mat-header-cell
+          *matHeaderCellDef
+      >
+        Last updated
+      </th>
+      <td mat-cell
+          class="cell"
+          *matCellDef="let report"
+      >
+        {{ report.updatedAt | date:dateFormat() }}
+      </td>
+    </ng-container>
 
-  <ng-container matColumnDef="updatedAt">
-    <th mat-header-cell
-        *matHeaderCellDef
-    >
-      Last updated
-    </th>
-    <td mat-cell
-        class="cell"
-        *matCellDef="let report"
-    >
-      {{ report.updatedAt | date:dateFormat() }}
-    </td>
-  </ng-container>
-
-</table>
+  </table>
+</div>

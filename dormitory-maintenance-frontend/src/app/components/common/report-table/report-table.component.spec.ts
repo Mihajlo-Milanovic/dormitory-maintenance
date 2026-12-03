@@ -1,4 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { MatTableDataSource } from '@angular/material/table';
+import { Report } from '@models/report/report.model';
 import { ReportTableComponent } from './report-table.component';
 
 describe('ReportTableComponent', () => {
@@ -12,6 +14,8 @@ describe('ReportTableComponent', () => {
 
     fixture = TestBed.createComponent(ReportTableComponent);
     component = fixture.componentInstance;
+    fixture.componentRef.setInput('dataSource', new MatTableDataSource<Report>([]));
+    fixture.detectChanges();
     await fixture.whenStable();
   });
 
