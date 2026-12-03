@@ -1,0 +1,19 @@
+.row {
+  background-color: var(--mat-sys-surface);
+  color: var(--mat-sys-on-surface);
+
+  &:hover {
+    cursor: pointer;
+    background-color: var(--mat-sys-surface-container);
+    color: var(--mat-sys-on-surface-container);
+  }
+}
+.cell {
+  padding-block: 0.5rem;
+  justify-items: center;
+  justify-content: center;
+}
+
+.severity-container {
+
+}
