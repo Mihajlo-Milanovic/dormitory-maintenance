@@ -130,6 +130,11 @@ model Report {
   jobs        Job[]
   events      ReportEvent[]
   attachments Attachment[]
+
+  @@index([studentId, createdAt])
+  @@index([status, createdAt])
+  @@index([category, createdAt])
+  @@index([createdAt])
 }
 
 model Job {

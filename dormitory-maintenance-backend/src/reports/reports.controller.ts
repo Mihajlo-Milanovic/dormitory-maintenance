@@ -4,6 +4,7 @@ import {
   Post,
   Patch,
   Param,
+  Query,
   Body,
   UseGuards,
   HttpCode,
@@ -13,6 +14,7 @@ import { ReportsService } from './reports.service.js';
 import { CreateReportDto } from './dto/create-report.dto.js';
 import { UpdateReportDto } from './dto/update-report.dto.js';
 import { ReassignReportDto } from './dto/reassign-report.dto.js';
+import { ListReportsQueryDto } from './dto/list-reports-query.dto.js';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
 import { RolesGuard } from '../auth/guards/roles.guard.js';
 import { Roles } from '../auth/decorators/roles.decorator.js';
@@ -32,8 +34,8 @@ export class ReportsController {
   }
 
   @Get()
-  findAll(@CurrentUser() user: any) {
-    return this.reportsService.findAll(user);
+  findAll(@CurrentUser() user: any, @Query() query: ListReportsQueryDto) {
+    return this.reportsService.findAll(user, query);
   }
 
   @Get(':id')

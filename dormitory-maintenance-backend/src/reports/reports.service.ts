@@ -10,7 +10,31 @@ import { NotificationsService } from '../notifications/notifications.service.js'
 import { CreateReportDto } from './dto/create-report.dto.js';
 import { UpdateReportDto } from './dto/update-report.dto.js';
 import { ReassignReportDto } from './dto/reassign-report.dto.js';
-import { Role, ReportStatus, EventType } from '@prisma/client';
+import {
+  ListReportsQueryDto,
+  ReportSortField,
+  ReportSortDirection,
+} from './dto/list-reports-query.dto.js';
+import { Role, ReportStatus, EventType, Prisma } from '@prisma/client';
+
+const REPORT_SORT_ORDER: Record<
+  ReportSortField,
+  (direction: ReportSortDirection) => Prisma.ReportOrderByWithRelationInput
+> = {
+  createdAt: (direction) => ({ createdAt: direction }),
+  updatedAt: (direction) => ({ updatedAt: direction }),
+  severity: (direction) => ({ severity: direction }),
+  status: (direction) => ({ status: direction }),
+  category: (direction) => ({ category: direction }),
+};
+
+const REASSIGNABLE_STATUSES: ReportStatus[] = [
+  ReportStatus.Waiting,
+  ReportStatus.Accepted,
+  ReportStatus.Repair_in_progress,
+  ReportStatus.Waiting_for_supplies,
+];
+
 
 @Injectable()
 export class ReportsService {
@@ -70,13 +94,94 @@ export class ReportsService {
     return fullReport;
   }
 
-  async findAll(user: { id: string; role: Role }) {
-    if (user.role === Role.student) {
-      return this.prisma.report.findMany({
-        where: { studentId: user.id },
-        include: { attachments: true, jobs: { include: { janitor: true } } },
-        orderBy: { createdAt: 'desc' },
+  async findAll(
+    user: { id: string; role: Role },
+    query: ListReportsQueryDto,
+  ) {
+    const {
+      page = 1,
+      pageSize = 20,
+      sortBy = 'createdAt',
+      sortDir = 'desc',
+      status,
+      category,
+      severity,
+      search,
+    } = query;
+
+    const filters: Prisma.ReportWhereInput[] = [];
+
+    if (status) filters.push({ status });
+    if (category) filters.push({ category });
+    if (severity) filters.push({ severity });
+    if (query.assignedToMe === 'true') {
+      // "My jobs" excludes cancelled reports; cancelled work is not a job to manage.
+      filters.push({
+        jobs: { some: { janitorId: user.id } },
+        status: { not: ReportStatus.Cancelled },
       });
+    }
+    if (query.unassigned === 'true') {
+      filters.push({ jobs: { none: { finishedAt: null } } });
+    }
+    if (query.activeOnly === 'true') {
+      filters.push({
+        jobs: { some: { janitorId: user.id } },
+        status: {
+          in: [ReportStatus.Accepted, ReportStatus.Repair_in_progress],
+        },
+      });
+    }
+    if (query.reassignable === 'true') {
+      filters.push({ status: { in: REASSIGNABLE_STATUSES } });
+    }
+
+    const term = search?.trim();
+    if (term) {
+      filters.push({
+        OR: [
+          { title: { contains: term, mode: 'insensitive' } },
+          { description: { contains: term, mode: 'insensitive' } },
+          { location: { contains: term, mode: 'insensitive' } },
+        ],
+      });
+    }
+
+    // Role scope is AND-ed with the user-supplied filters so query params can
+    // only narrow what the role is already allowed to see.
+    filters.push(await this.roleScope(user));
+
+    const where: Prisma.ReportWhereInput = { AND: filters };
+    const orderBy: Prisma.ReportOrderByWithRelationInput[] = [
+      REPORT_SORT_ORDER[sortBy](sortDir),
+      // Deterministic tie-breaker keeps rows from shuffling between pages.
+      { id: 'asc' },
+    ];
+
+    const [items, total] = await this.prisma.$transaction([
+      this.prisma.report.findMany({
+        where,
+        orderBy,
+        skip: (page - 1) * pageSize,
+        take: pageSize,
+        include: {
+          attachments: true,
+          jobs: { include: { janitor: true } },
+          ...(user.role === Role.admin ? { student: true } : {}),
+        },
+      }),
+      this.prisma.report.count({ where }),
+    ]);
+
+    return { items, total, page, pageSize };
+  }
+
+  private async roleScope(user: {
+    id: string;
+    role: Role;
+  }): Promise<Prisma.ReportWhereInput> {
+    if (user.role === Role.student) {
+      return { studentId: user.id };
     }
 
     if (user.role === Role.janitor) {
@@ -85,26 +190,15 @@ export class ReportsService {
       });
       const categories = janitorSpecs.map((s) => s.category);
 
-      return this.prisma.report.findMany({
-        where: {
-          OR: [
-            { status: ReportStatus.Waiting, category: { in: categories } },
-            { jobs: { some: { janitorId: user.id } } },
-          ],
-        },
-        include: { attachments: true, jobs: { include: { janitor: true } } },
-        orderBy: { createdAt: 'desc' },
-      });
+      return {
+        OR: [
+          { status: ReportStatus.Waiting, category: { in: categories } },
+          { jobs: { some: { janitorId: user.id } } },
+        ],
+      };
     }
 
-    return this.prisma.report.findMany({
-      include: {
-        attachments: true,
-        jobs: { include: { janitor: true } },
-        student: true,
-      },
-      orderBy: { createdAt: 'desc' },
-    });
+    return {};
   }
 
   async findOne(user: { id: string; role: Role }, id: string) {
