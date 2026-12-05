@@ -1,6 +1,8 @@
 import {
   CreateReportRequest,
 } from '@models/report/create-report-request.model';
+import { Paginated } from '@models/common/paginated.model';
+import { ReportQuery } from '@models/report/report-query.model';
 import { ReportCategory } from '@models/report/report-category.model';
 import { ReportEvent, ReportEventType } from '@models/report/report-event.model';
 import { ReportSeverity } from '@models/report/report-severity.model';
@@ -173,6 +175,40 @@ export function mapApiReport(raw: unknown): Report {
 
 export function mapApiReportList(value: unknown): Report[] {
   return array(value).map(mapApiReport);
+}
+
+/** Maps the paginated list envelope: `{ items, total, page, pageSize }`. */
+export function mapApiReportPage(value: unknown): Paginated<Report> {
+  if (!record(value) || !Array.isArray(value['items'])) {
+    throw new Error('Invalid report page payload');
+  }
+
+  const items = value['items'];
+  return {
+    items: items.map(mapApiReport),
+    total: number(value['total']) ?? 0,
+    page: number(value['page']) ?? 1,
+    pageSize: number(value['pageSize']) ?? items.length,
+  };
+}
+
+/** Converts UI query values to the backend query-string contract. */
+export function toApiReportQuery(query: ReportQuery): Record<string, unknown> {
+  const search = query.search?.trim();
+  return {
+    status: query.status ? toApiReportStatus(query.status) : undefined,
+    category: query.category,
+    severity: query.severity,
+    assignedToMe: query.assignedToMe,
+    unassigned: query.unassigned,
+    activeOnly: query.activeOnly,
+    reassignable: query.reassignable,
+    search: search || undefined,
+    page: query.page,
+    pageSize: query.pageSize,
+    sortBy: query.sortBy,
+    sortDir: query.sortDir,
+  };
 }
 
 /** Converts the UI create form model to the backend DTO. */

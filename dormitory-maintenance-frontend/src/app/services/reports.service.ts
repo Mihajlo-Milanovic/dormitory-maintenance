@@ -2,14 +2,16 @@ import { Injectable, inject } from '@angular/core';
 import { Observable, map, switchMap } from 'rxjs';
 import { ApiService } from '@services/api.service';
 import { CreateReportRequest } from '@models/report/create-report-request.model';
+import { Paginated } from '@models/common/paginated.model';
 import { ReportQuery } from '@models/report/report-query.model';
 import { ReportSeverity } from '@models/report/report-severity.model';
 import { ReportStatus } from '@models/report/report-status.model';
 import { Report } from '@models/report/report.model';
 import {
   mapApiReport,
-  mapApiReportList,
+  mapApiReportPage,
   toApiCreateReportPayload,
+  toApiReportQuery,
   toApiReportStatus,
 } from '@models/report/report.mapper';
 
@@ -24,10 +26,10 @@ interface ApiJobResponse {
 export class ReportsService {
   private readonly api = inject(ApiService);
 
-  getReports(query?: ReportQuery): Observable<Report[]> {
+  getReports(query?: ReportQuery): Observable<Paginated<Report>> {
     return this.api
-      .get<unknown[]>('reports', query ? { ...query } : undefined)
-      .pipe(map(mapApiReportList));
+      .get<unknown>('reports', query ? toApiReportQuery(query) : undefined)
+      .pipe(map(mapApiReportPage));
   }
 
   getReport(id: string): Observable<Report> {

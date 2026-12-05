@@ -9,8 +9,18 @@ export const ReportsActions = createActionGroup({
   source: 'Reports',
   events: {
     'Load Reports': props<{ query?: ReportQuery }>(),
-    'Load Reports Success': props<{ reports: Report[]; userId?: string }>(),
+    'Load Reports Success': props<{
+      reports: Report[];
+      total: number;
+      page: number;
+      pageSize: number;
+      userId?: string;
+    }>(),
     'Load Reports Failure': props<{ error: string }>(),
+
+    'Load Active Job': emptyProps(),
+    'Load Active Job Success': props<{ report: Report | null; userId?: string }>(),
+    'Load Active Job Failure': props<{ error: string }>(),
 
     'Load Report': props<{ id: string; refresh?: boolean }>(),
     'Load Report Success': props<{ report: Report; userId?: string }>(),

@@ -12,10 +12,13 @@ import {
   selectPausedJobs,
   selectReportById,
   selectReportCountsByStatus,
+  selectReportPage,
   selectReportsByStatus,
   selectReportsForReassignment,
   selectReportEntities,
   selectReportIds,
+  selectReportsQuery,
+  selectReportsTotal,
 } from './reports.selectors';
 import { ReportsState } from './reports.state';
 
@@ -56,10 +59,16 @@ function reportsFrom(reportList: Report[]): Report[] {
     entities: Object.fromEntries(reportList.map((item) => [item.id, item])),
     ids: reportList.map((item) => item.id),
     selectedReportId: null,
+    activeJobId: null,
     listStatus: 'loaded',
-    detailStatus: 'idle',
+    detailStatus: 'init',
     listError: null,
     detailError: null,
+    listTotal: reportList.length,
+    listPage: 1,
+    listPageSize: 20,
+    listSort: { by: 'createdAt', dir: 'desc' },
+    listFilters: {},
     creating: false,
     savingIds: [],
     mutationError: null,
@@ -72,13 +81,38 @@ function reportsFrom(reportList: Report[]): Report[] {
 }
 
 describe('reports selectors', () => {
+  it('projects the current page and exposes page metadata as a query', () => {
+    const reports = reportsFrom([report({ id: 'r1' }), report({ id: 'r2' })]);
+    const state = {
+      listTotal: 42,
+      listPage: 2,
+      listPageSize: 10,
+      listSort: { by: 'severity', dir: 'asc' },
+      listFilters: { status: 'Waiting' },
+    } as ReportsState;
+
+    expect(selectReportPage.projector(Object.fromEntries(reports.map((r) => [r.id, r])), ['r2', 'r1']).map((r) => r.id)).toEqual(['r2', 'r1']);
+    expect(selectReportsTotal.projector(state)).toBe(42);
+    expect(selectReportsQuery.projector(state)).toEqual({
+      status: 'Waiting',
+      page: 2,
+      pageSize: 10,
+      sortBy: 'severity',
+      sortDir: 'asc',
+    });
+  });
+
   it('projects only the current student reports', () => {
     const reports = reportsFrom([
       report({ id: 'r1', studentId: 's1' }),
       report({ id: 'r2', studentId: 's2' }),
     ]);
 
-    expect(selectMyReports('s1').projector(reports).map((item) => item.id)).toEqual(['r1']);
+    expect(
+      selectMyReports('s1')
+        .projector(reports)
+        .map((item) => item.id),
+    ).toEqual(['r1']);
   });
 
   it('selects one report by id and the waiting feed', () => {
@@ -88,11 +122,16 @@ describe('reports selectors', () => {
       report({ id: 'r3', status: 'Waiting' }),
     ]);
 
-    expect(selectReportById('r2').projector(Object.fromEntries(reports.map((item) => [item.id, item])))?.id).toBe('r2');
+    expect(
+      selectReportById('r2').projector(Object.fromEntries(reports.map((item) => [item.id, item])))
+        ?.id,
+    ).toBe('r2');
     expect(selectOpenReports.projector(reports).map((item) => item.id)).toEqual(['r1', 'r3']);
-    expect(selectReportsByStatus('Accepted').projector(reports).map((item) => item.id)).toEqual([
-      'r2',
-    ]);
+    expect(
+      selectReportsByStatus('Accepted')
+        .projector(reports)
+        .map((item) => item.id),
+    ).toEqual(['r2']);
   });
 
   it('partitions a janitor jobs into active, paused and finished without overlap', () => {
@@ -113,9 +152,10 @@ describe('reports selectors', () => {
     expect(active?.id).toBe('r1');
     expect(paused.map((item) => item.id)).toEqual(['r2']);
     expect(finished.map((item) => item.id)).toEqual(['r3']);
-    expect(new Set([active?.id, ...paused.map((item) => item.id), ...finished.map((item) => item.id)]).size).toBe(
-      jobs.length,
-    );
+    expect(
+      new Set([active?.id, ...paused.map((item) => item.id), ...finished.map((item) => item.id)])
+        .size,
+    ).toBe(jobs.length);
   });
 
   it('orders reassignment candidates by severity and then age', () => {

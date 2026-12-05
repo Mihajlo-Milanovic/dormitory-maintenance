@@ -21,8 +21,14 @@ export class ReportsEffects {
       switchMap(({ query }) =>
         this.reportsService.getReports(query).pipe(
           withLatestFrom(this.store.select(selectCurrentUser)),
-          map(([reports, user]) =>
-            ReportsActions.loadReportsSuccess({ reports, userId: user?.id }),
+          map(([result, user]) =>
+            ReportsActions.loadReportsSuccess({
+              reports: result.items,
+              total: result.total,
+              page: result.page,
+              pageSize: result.pageSize,
+              userId: user?.id,
+            }),
           ),
           catchError((error) =>
             of(
@@ -32,6 +38,32 @@ export class ReportsEffects {
             ),
           ),
         ),
+      ),
+    ),
+  );
+
+  loadActiveJob$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ReportsActions.loadActiveJob),
+      switchMap(() =>
+        this.reportsService
+          .getReports({ assignedToMe: true, activeOnly: true, page: 1, pageSize: 1 })
+          .pipe(
+            withLatestFrom(this.store.select(selectCurrentUser)),
+            map(([result, user]) =>
+              ReportsActions.loadActiveJobSuccess({
+                report: result.items[0] ?? null,
+                userId: user?.id,
+              }),
+            ),
+            catchError((error) =>
+              of(
+                ReportsActions.loadActiveJobFailure({
+                  error: getHttpErrorMessage(error, 'Failed to load active job.'),
+                }),
+              ),
+            ),
+          ),
       ),
     ),
   );

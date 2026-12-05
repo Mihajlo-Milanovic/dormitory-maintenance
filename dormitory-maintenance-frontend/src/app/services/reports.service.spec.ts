@@ -49,20 +49,36 @@ describe('ReportsService', () => {
 
   it('loads the role-scoped report list with query parameters', async () => {
     const resultPromise = firstValueFrom(
-      service.getReports({ status: 'Waiting', category: 'plumbing', assignedToMe: true }),
+      service.getReports({
+        status: 'Repair in progress',
+        category: 'plumbing',
+        assignedToMe: true,
+        page: 2,
+        pageSize: 10,
+        sortBy: 'severity',
+        sortDir: 'asc',
+      }),
     );
     const request = http.expectOne(
       (req) =>
         req.url === '/api/v1/reports' &&
         req.method === 'GET' &&
-        req.params.get('status') === 'Waiting' &&
+        req.params.get('status') === 'Repair_in_progress' &&
         req.params.get('category') === 'plumbing' &&
-        req.params.get('assignedToMe') === 'true',
+        req.params.get('assignedToMe') === 'true' &&
+        req.params.get('page') === '2' &&
+        req.params.get('pageSize') === '10' &&
+        req.params.get('sortBy') === 'severity' &&
+        req.params.get('sortDir') === 'asc',
     );
 
-    request.flush([rawReport()]);
+    request.flush({ items: [rawReport()], total: 42, page: 2, pageSize: 10 });
 
-    expect((await resultPromise).map((report) => report.id)).toEqual(['r1']);
+    const page = await resultPromise;
+    expect(page.items.map((report) => report.id)).toEqual(['r1']);
+    expect(page.total).toBe(42);
+    expect(page.page).toBe(2);
+    expect(page.pageSize).toBe(10);
   });
 
   it('loads one report through the shared mapper', async () => {

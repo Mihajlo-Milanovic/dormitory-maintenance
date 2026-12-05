@@ -33,7 +33,7 @@ function stateWith(reports: Report[], overrides: Partial<ReportsState> = {}): Re
 }
 
 describe('reportsReducer', () => {
-  it('replaces the role-scoped list and preserves a still-valid selection', () => {
+  it('replaces the current page, keeps cached entities, and stores page metadata', () => {
     const previous = stateWith([report({ id: 'r1' }), report({ id: 'r2' })], {
       selectedReportId: 'r2',
       listStatus: 'loading',
@@ -43,27 +43,61 @@ describe('reportsReducer', () => {
       previous,
       ReportsActions.loadReportsSuccess({
         reports: [report({ id: 'r2', title: 'Updated' }), report({ id: 'r3' })],
+        total: 42,
+        page: 2,
+        pageSize: 20,
         userId: 'u1',
       }),
     );
 
     expect(state.ids).toEqual(['r2', 'r3']);
-    expect(state.entities['r1']).toBeUndefined();
+    // Cached for detail views even though it left the current page.
+    expect(state.entities['r1']).toBeDefined();
     expect(state.entities['r2'].title).toBe('Updated');
     expect(state.selectedReportId).toBe('r2');
     expect(state.listStatus).toBe('loaded');
+    expect(state.listTotal).toBe(42);
+    expect(state.listPage).toBe(2);
+    expect(state.listPageSize).toBe(20);
     expect(state.ownerUserId).toBe('u1');
   });
 
-  it('clears a selection that is no longer in the list', () => {
-    const previous = stateWith([report({ id: 'r1' })], { selectedReportId: 'r1' });
+  it('stores the requested page, size, sort and filters while loading', () => {
+    const state = reportsReducer(
+      initialReportsState,
+      ReportsActions.loadReports({
+        query: {
+          status: 'Waiting',
+          category: 'plumbing',
+          page: 3,
+          pageSize: 50,
+          sortBy: 'severity',
+          sortDir: 'asc',
+        },
+      }),
+    );
+
+    expect(state.listStatus).toBe('loading');
+    expect(state.listPage).toBe(3);
+    expect(state.listPageSize).toBe(50);
+    expect(state.listSort).toEqual({ by: 'severity', dir: 'asc' });
+    expect(state.listFilters).toEqual({ status: 'Waiting', category: 'plumbing' });
+  });
+
+  it('tracks an active job without adding it to the current page ids', () => {
+    const previous = stateWith([report({ id: 'r1' })], { ownerUserId: 'u1' });
 
     const state = reportsReducer(
       previous,
-      ReportsActions.loadReportsSuccess({ reports: [report({ id: 'r2' })], userId: 'u1' }),
+      ReportsActions.loadActiveJobSuccess({
+        report: report({ id: 'active', status: 'Repair in progress' }),
+        userId: 'u1',
+      }),
     );
 
-    expect(state.selectedReportId).toBeNull();
+    expect(state.activeJobId).toBe('active');
+    expect(state.ids).toEqual(['r1']);
+    expect(state.entities['active']).toBeDefined();
   });
 
   it('upserts a detail without dropping other reports', () => {
@@ -164,7 +198,13 @@ describe('reportsReducer', () => {
 
     const state = reportsReducer(
       previous,
-      ReportsActions.loadReportsSuccess({ reports: [report({ id: 'r2' })], userId: 'u2' }),
+      ReportsActions.loadReportsSuccess({
+        reports: [report({ id: 'r2' })],
+        total: 1,
+        page: 1,
+        pageSize: 20,
+        userId: 'u2',
+      }),
     );
 
     expect(state).toBe(previous);

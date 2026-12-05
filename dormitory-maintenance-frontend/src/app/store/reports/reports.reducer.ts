@@ -1,7 +1,13 @@
 import { createReducer, on } from '@ngrx/store';
 import { Report } from '@models/report/report.model';
+import { ReportFilters, ReportQuery } from '@models/report/report-query.model';
 import { ReportsActions } from './reports.actions';
-import { initialReportsState, ReportsState } from './reports.state';
+import {
+  DEFAULT_REPORT_PAGE_SIZE,
+  DEFAULT_REPORT_SORT,
+  initialReportsState,
+  ReportsState,
+} from './reports.state';
 
 function isCurrentOwner(state: ReportsState, userId?: string): boolean {
   return !userId || !state.ownerUserId || state.ownerUserId === userId;
@@ -19,20 +25,39 @@ function upsertReport(state: ReportsState, report: Report): ReportsState {
   };
 }
 
-function replaceReports(state: ReportsState, reports: Report[]): ReportsState {
-  const entities: Record<string, Report> = {};
-  const ids: string[] = [];
+/** Extracts the filter portion of a query, dropping pagination/sort keys. */
+function toFilters(query?: ReportQuery): ReportFilters {
+  if (!query) return {};
+  const { page, pageSize, sortBy, sortDir, ...filters } = query;
+  return filters;
+}
+
+/**
+ * Replaces the current page while keeping previously loaded entities cached
+ * for detail views and mutations.
+ */
+function replacePage(
+  state: ReportsState,
+  reports: Report[],
+  meta: { total: number; page: number; pageSize: number },
+): ReportsState {
+  const entities = { ...state.entities };
   for (const report of reports) {
-    if (!entities[report.id]) ids.push(report.id);
     entities[report.id] = report;
   }
 
   return {
     ...state,
     entities,
-    ids,
+    ids: reports.map((report) => report.id),
     selectedReportId:
-      state.selectedReportId && entities[state.selectedReportId] ? state.selectedReportId : null,
+      state.selectedReportId && entities[state.selectedReportId]
+        ? state.selectedReportId
+        : null,
+    listTotal: meta.total,
+    listPage: meta.page,
+    listPageSize: meta.pageSize,
+    listStatus: 'loaded',
   };
 }
 
@@ -54,24 +79,43 @@ function stopSaving(state: ReportsState, id: string): ReportsState {
 export const reportsReducer = createReducer(
   initialReportsState,
 
-  on(ReportsActions.loadReports, (state) => ({
+  on(ReportsActions.loadReports, (state, { query }) => ({
     ...state,
     listStatus: 'loading',
     listError: null,
+    listPage: query?.page ?? 1,
+    listPageSize: query?.pageSize ?? DEFAULT_REPORT_PAGE_SIZE,
+    listSort: {
+      by: query?.sortBy ?? DEFAULT_REPORT_SORT.by,
+      dir: query?.sortDir ?? DEFAULT_REPORT_SORT.dir,
+    },
+    listFilters: toFilters(query),
   })),
-  on(ReportsActions.loadReportsSuccess, (state, { reports, userId }) => {
-    if (!isCurrentOwner(state, userId)) return state;
-    return {
-      ...replaceReports(state, reports),
-      listStatus: 'loaded',
-      ownerUserId: ownerUserId(state, userId),
-    };
-  }),
+  on(
+    ReportsActions.loadReportsSuccess,
+    (state, { reports, total, page, pageSize, userId }) => {
+      if (!isCurrentOwner(state, userId)) return state;
+      return {
+        ...replacePage(state, reports, { total, page, pageSize }),
+        ownerUserId: ownerUserId(state, userId),
+      };
+    },
+  ),
   on(ReportsActions.loadReportsFailure, (state, { error }) => ({
     ...state,
     listStatus: 'error',
     listError: error,
   })),
+
+  on(ReportsActions.loadActiveJobSuccess, (state, { report, userId }) => {
+    if (!isCurrentOwner(state, userId)) return state;
+    return {
+      ...state,
+      entities: report ? { ...state.entities, [report.id]: report } : state.entities,
+      activeJobId: report?.id ?? null,
+      ownerUserId: ownerUserId(state, userId),
+    };
+  }),
 
   on(ReportsActions.loadReport, (state) => ({
     ...state,

@@ -2,9 +2,11 @@ import { describe, expect, it } from 'vitest';
 import {
   mapApiReport,
   mapApiReportList,
+  mapApiReportPage,
   mapReportEvent,
   mapReportStatus,
   toApiCreateReportPayload,
+  toApiReportQuery,
   toApiReportStatus,
 } from './report.mapper';
 
@@ -166,6 +168,51 @@ describe('report mapper', () => {
   it('maps report lists', () => {
     expect(mapApiReportList([rawReport()])).toHaveLength(1);
     expect(mapApiReportList(null)).toEqual([]);
+  });
+
+  it('maps paginated report pages and rejects malformed payloads', () => {
+    const page = mapApiReportPage({
+      items: [rawReport()],
+      total: 42,
+      page: 2,
+      pageSize: 10,
+    });
+
+    expect(page.items.map((item) => item.id)).toEqual(['r1']);
+    expect(page.total).toBe(42);
+    expect(page.page).toBe(2);
+    expect(page.pageSize).toBe(10);
+    expect(() => mapApiReportPage({ items: [] })).not.toThrow();
+    expect(() => mapApiReportPage({ total: 0 })).toThrow('Invalid report page payload');
+    expect(() => mapApiReportPage(null)).toThrow('Invalid report page payload');
+  });
+
+  it('converts UI queries to the API query contract', () => {
+    expect(
+      toApiReportQuery({
+        status: 'Repair in progress',
+        category: 'plumbing',
+        severity: 'High',
+        assignedToMe: true,
+        activeOnly: true,
+        search: '  leak  ',
+        page: 2,
+        pageSize: 10,
+        sortBy: 'severity',
+        sortDir: 'asc',
+      }),
+    ).toMatchObject({
+      status: 'Repair_in_progress',
+      category: 'plumbing',
+      severity: 'High',
+      assignedToMe: true,
+      activeOnly: true,
+      search: 'leak',
+      page: 2,
+      pageSize: 10,
+      sortBy: 'severity',
+      sortDir: 'asc',
+    });
   });
 
   it('maps the create form to the backend attachment DTO', () => {

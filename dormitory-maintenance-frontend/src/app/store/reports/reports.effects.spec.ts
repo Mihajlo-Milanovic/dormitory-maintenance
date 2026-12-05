@@ -34,10 +34,16 @@ function reportsState(reportList: Report[]): ReportsState {
     entities: Object.fromEntries(reportList.map((item) => [item.id, item])),
     ids: reportList.map((item) => item.id),
     selectedReportId: null,
-    listStatus: 'idle',
-    detailStatus: 'idle',
+    activeJobId: null,
+    listStatus: 'init',
+    detailStatus: 'init',
     listError: null,
     detailError: null,
+    listTotal: 0,
+    listPage: 1,
+    listPageSize: 20,
+    listSort: { by: 'createdAt', dir: 'desc' },
+    listFilters: {},
     creating: false,
     savingIds: [],
     mutationError: null,
@@ -103,14 +109,42 @@ describe('ReportsEffects', () => {
 
   it('loads the report list and tags the result with the current user', () => {
     const loaded = report();
-    reportsService['getReports'].mockReturnValue(of([loaded]));
+    reportsService['getReports'].mockReturnValue(
+      of({ items: [loaded], total: 42, page: 2, pageSize: 10 }),
+    );
     const results = collect(effects.loadReports$);
 
     actions$.next(ReportsActions.loadReports({ query: { status: 'Waiting' } }));
 
     expect(reportsService['getReports']).toHaveBeenCalledWith({ status: 'Waiting' });
     expect(results).toEqual([
-      ReportsActions.loadReportsSuccess({ reports: [loaded], userId: 'u1' }),
+      ReportsActions.loadReportsSuccess({
+        reports: [loaded],
+        total: 42,
+        page: 2,
+        pageSize: 10,
+        userId: 'u1',
+      }),
+    ]);
+  });
+
+  it('loads the active job independently of the current page', () => {
+    const active = report({ status: 'Repair in progress' });
+    reportsService['getReports'].mockReturnValue(
+      of({ items: [active], total: 1, page: 1, pageSize: 1 }),
+    );
+    const results = collect(effects.loadActiveJob$);
+
+    actions$.next(ReportsActions.loadActiveJob());
+
+    expect(reportsService['getReports']).toHaveBeenCalledWith({
+      assignedToMe: true,
+      activeOnly: true,
+      page: 1,
+      pageSize: 1,
+    });
+    expect(results).toEqual([
+      ReportsActions.loadActiveJobSuccess({ report: active, userId: 'u1' }),
     ]);
   });
 
@@ -133,9 +167,7 @@ describe('ReportsEffects', () => {
     actions$.next(ReportsActions.loadReport({ id: 'r1' }));
 
     expect(reportsService['getReport']).toHaveBeenCalledWith('r1');
-    expect(results).toEqual([
-      ReportsActions.loadReportSuccess({ report: loaded, userId: 'u1' }),
-    ]);
+    expect(results).toEqual([ReportsActions.loadReportSuccess({ report: loaded, userId: 'u1' })]);
   });
 
   it('creates a report and forwards the canonical response', () => {
@@ -199,16 +231,8 @@ describe('ReportsEffects', () => {
       ReportsActions.updateReportStatus({ id: 'r1', status: 'Accepted', comment: 'Approved' }),
     );
 
-    expect(reportsService['updateSeverity']).toHaveBeenCalledWith(
-      'r1',
-      'Critical',
-      'Escalated',
-    );
-    expect(reportsService['updateReportStatus']).toHaveBeenCalledWith(
-      'r1',
-      'Accepted',
-      'Approved',
-    );
+    expect(reportsService['updateSeverity']).toHaveBeenCalledWith('r1', 'Critical', 'Escalated');
+    expect(reportsService['updateReportStatus']).toHaveBeenCalledWith('r1', 'Accepted', 'Approved');
     expect(severityResults).toEqual([
       ReportsActions.updateSeveritySuccess({ report: updated, userId: 'u1' }),
     ]);
@@ -230,11 +254,7 @@ describe('ReportsEffects', () => {
       }),
     );
 
-    expect(reportsService['reassignReport']).toHaveBeenCalledWith(
-      'r1',
-      'jan-2',
-      'Emergency',
-    );
+    expect(reportsService['reassignReport']).toHaveBeenCalledWith('r1', 'jan-2', 'Emergency');
     expect(results).toEqual([
       ReportsActions.reassignReportSuccess({ report: updated, userId: 'u1' }),
     ]);
@@ -260,18 +280,8 @@ describe('ReportsEffects', () => {
     );
     actions$.next(ReportsActions.resumeReport({ id: 'r1' }));
 
-    expect(reportsService['setTimeEstimate']).toHaveBeenCalledWith(
-      'r1',
-      'j1',
-      45,
-      'Complex',
-    );
-    expect(reportsService['updateJobStatus']).toHaveBeenCalledWith(
-      'r1',
-      'j1',
-      'Finished',
-      'Done',
-    );
+    expect(reportsService['setTimeEstimate']).toHaveBeenCalledWith('r1', 'j1', 45, 'Complex');
+    expect(reportsService['updateJobStatus']).toHaveBeenCalledWith('r1', 'j1', 'Finished', 'Done');
     expect(reportsService['resumeJob']).toHaveBeenCalledWith('r1', 'j1');
     expect(estimateResults).toHaveLength(1);
     expect(statusResults).toHaveLength(1);

@@ -1,5 +1,6 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { Report } from '@models/report/report.model';
+import { ReportQuery } from '@models/report/report-query.model';
 import { ReportStatus } from '@models/report/report-status.model';
 import { reportSeverityWeight } from '@models/report/report-severity.model';
 import { selectAllAdminUsers } from '@store/admin-users/admin-users.selectors';
@@ -10,10 +11,41 @@ export const selectReportsState = createFeatureSelector<ReportsState>('reports')
 export const selectReportEntities = createSelector(selectReportsState, (state) => state.entities);
 export const selectReportIds = createSelector(selectReportsState, (state) => state.ids);
 
-export const selectAllReports = createSelector(
+/** Reports on the current server page, in server order. */
+export const selectReportPage = createSelector(
   selectReportEntities,
   selectReportIds,
   (entities, ids) => ids.map((id) => entities[id]).filter((report): report is Report => !!report),
+);
+
+/**
+ * @deprecated With server pagination this is only the current page.
+ * Prefer `selectReportPage` for lists and backend aggregates for totals.
+ */
+export const selectAllReports = selectReportPage;
+
+export const selectReportsTotal = createSelector(selectReportsState, (state) => state.listTotal);
+export const selectReportsPage = createSelector(selectReportsState, (state) => state.listPage);
+export const selectReportsPageSize = createSelector(
+  selectReportsState,
+  (state) => state.listPageSize,
+);
+export const selectReportsSort = createSelector(selectReportsState, (state) => state.listSort);
+export const selectReportsFilters = createSelector(
+  selectReportsState,
+  (state) => state.listFilters,
+);
+
+/** The query to re-dispatch for a refresh of the current list view. */
+export const selectReportsQuery = createSelector(
+  selectReportsState,
+  (state): ReportQuery => ({
+    ...state.listFilters,
+    page: state.listPage,
+    pageSize: state.listPageSize,
+    sortBy: state.listSort.by,
+    sortDir: state.listSort.dir,
+  }),
 );
 
 export const selectReportById = (id: string) =>
@@ -27,6 +59,18 @@ export const selectSelectedReportId = createSelector(
 export const selectSelectedReport = createSelector(
   selectReportEntities,
   selectSelectedReportId,
+  (entities, id) => (id ? entities[id] ?? null : null),
+);
+
+export const selectActiveJobId = createSelector(
+  selectReportsState,
+  (state) => state.activeJobId,
+);
+
+/** The janitor's active job, loaded independently of the current page. */
+export const selectActiveJobReport = createSelector(
+  selectReportEntities,
+  selectActiveJobId,
   (entities, id) => (id ? entities[id] ?? null : null),
 );
 
@@ -65,15 +109,27 @@ export const selectMyReports = (userId: string) =>
     reports.filter((report) => report.studentId === userId),
   );
 
+/**
+ * @deprecated With server pagination this filters only the current page.
+ * Use the backend `status` query param / `selectReportPage` instead.
+ */
 export const selectOpenReports = createSelector(selectAllReports, (reports) =>
   reports.filter((report) => report.status === 'Waiting'),
 );
 
+/**
+ * @deprecated With server pagination this filters only the current page.
+ * Use the backend `status` query param instead.
+ */
 export const selectReportsByStatus = (status: ReportStatus) =>
   createSelector(selectAllReports, (reports) =>
     reports.filter((report) => report.status === status),
   );
 
+/**
+ * @deprecated With server pagination this filters only the current page.
+ * Use the backend `assignedToMe` query param / `selectReportPage` instead.
+ */
 export const selectJobsForJanitor = (userId: string) =>
   createSelector(selectAllReports, (reports) =>
     reports.filter(
@@ -83,6 +139,10 @@ export const selectJobsForJanitor = (userId: string) =>
 
 export const selectMyJobs = selectJobsForJanitor;
 
+/**
+ * @deprecated With server pagination this only sees the current page.
+ * Use `selectActiveJobReport`, which is loaded independently.
+ */
 export const selectActiveJob = (userId: string) =>
   createSelector(selectJobsForJanitor(userId), (jobs) =>
     jobs.find(
@@ -107,6 +167,10 @@ const REASSIGNABLE_STATUSES: ReportStatus[] = [
   'Waiting for supplies',
 ];
 
+/**
+ * @deprecated With server pagination this filters/sorts only the current page.
+ * Use the backend `reassignable` filter + `severity` sort instead.
+ */
 export const selectReportsForReassignment = createSelector(selectAllReports, (reports) =>
   reports
     .filter((report) => REASSIGNABLE_STATUSES.includes(report.status))
@@ -118,6 +182,10 @@ export const selectReportsForReassignment = createSelector(selectAllReports, (re
     ),
 );
 
+/**
+ * @deprecated Counts need a backend aggregate endpoint; this only counts the
+ * current server page.
+ */
 export const selectReportCountsByStatus = createSelector(selectAllReports, (reports) => {
   const counts: Record<ReportStatus, number> = {
     Waiting: 0,
@@ -138,6 +206,10 @@ export interface JanitorWorkload {
   totalJobs: number;
 }
 
+/**
+ * @deprecated Workload needs a backend aggregate endpoint; this only sees the
+ * current server page.
+ */
 export const selectJanitorWorkload = createSelector(
   selectAllReports,
   selectAllAdminUsers,
