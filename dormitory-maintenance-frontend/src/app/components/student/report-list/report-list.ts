@@ -1,20 +1,24 @@
-import { Component, OnInit, inject, DestroyRef } from '@angular/core';
+import { Component, OnInit, inject, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { Store } from '@ngrx/store';
 import { ReportsActions } from '@store/reports/reports.actions';
 import {
-  selectMyReports,
+  selectReportPage,
   selectReportsListError,
   selectReportsListStatus,
+  selectReportsPage,
+  selectReportsPageSize,
+  selectReportsQuery,
+  selectReportsSort,
+  selectReportsTotal,
 } from '@store/reports/reports.selectors';
-import { selectCurrentUser } from '@store/auth/auth.selectors';
 import { MatModules } from '@app/core/ui/material-modules';
 import { ReportTableComponent } from '@components/common/report-table/report-table.component';
-import { MatTableDataSource } from '@angular/material/table';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { Report } from '@models/report/report.model';
-import { filter, map, switchMap } from 'rxjs';
+import { ReportSortField, SortDirection } from '@models/report/report-query.model';
+import { map } from 'rxjs';
 
 @Component({
   selector: 'app-report-list',
@@ -26,40 +30,62 @@ import { filter, map, switchMap } from 'rxjs';
 export class ReportList implements OnInit {
   private readonly store = inject(Store);
   private readonly router = inject(Router);
-  private readonly destroyRef = inject(DestroyRef);
 
-  private readonly currentUser$ = this.store.select(selectCurrentUser);
+  protected readonly reports = this.store.selectSignal(selectReportPage);
+  protected readonly total = this.store.selectSignal(selectReportsTotal);
+  protected readonly page = this.store.selectSignal(selectReportsPage);
+  protected readonly pageSize = this.store.selectSignal(selectReportsPageSize);
+  protected readonly sort = this.store.selectSignal(selectReportsSort);
+  private readonly query = this.store.selectSignal(selectReportsQuery);
 
-  protected readonly reports$ = this.currentUser$.pipe(
-    filter((user) => !!user),
-    switchMap((user) => this.store.select(selectMyReports(user.id))),
+  protected readonly loading = toSignal(
+    this.store.select(selectReportsListStatus).pipe(map((status) => status === 'init' || status === 'loading')),
+    { initialValue: true },
   );
-  protected readonly loading$ = this.store
-    .select(selectReportsListStatus)
-    .pipe(map((status) => status === 'idle' || status === 'loading'));
-  protected readonly error$ = this.store.select(selectReportsListError);
+  protected readonly error = toSignal(this.store.select(selectReportsListError), {
+    initialValue: null,
+  });
 
   timeFormat = 'dd.MM.yyyy HH:mm';
+  pageSizeOptions = [10, 20, 50];
 
-  protected readonly dataSource = new MatTableDataSource<Report>([]);
+  constructor() {
+    // Clamp if the current page disappears (e.g. rows were deleted elsewhere).
+    effect(() => {
+      const total = this.total();
+      const page = this.page();
+      const pageSize = this.pageSize();
+      const lastPage = Math.max(1, Math.ceil(total / pageSize));
+      if (total > 0 && page > lastPage) {
+        this.store.dispatch(ReportsActions.loadReports({ query: { ...this.query(), page: lastPage } }));
+      }
+    });
+  }
 
   ngOnInit(): void {
-    this.store.dispatch(ReportsActions.loadReports({}));
+    this.store.dispatch(ReportsActions.loadReports({ query: {} }));
+  }
 
-    this.reports$
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((reports) => (this.dataSource.data = reports));
+  onPageChange(event: { pageIndex: number; pageSize: number }): void {
+    // Changing the page size resets to the first page (standard table behavior).
+    const page = event.pageSize !== this.pageSize() ? 1 : event.pageIndex + 1;
+    this.store.dispatch(
+      ReportsActions.loadReports({
+        query: { ...this.query(), page, pageSize: event.pageSize },
+      }),
+    );
+  }
 
-    this.error$
-      .pipe(
-        takeUntilDestroyed(this.destroyRef),
-        filter((error) => !!error),
-      )
-      .subscribe((error) => alert(error));
+  onSortChange(event: { active: ReportSortField; direction: SortDirection }): void {
+    this.store.dispatch(
+      ReportsActions.loadReports({
+        query: { ...this.query(), page: 1, sortBy: event.active, sortDir: event.direction },
+      }),
+    );
   }
 
   selectReport(report: Report): void {
     this.store.dispatch(ReportsActions.loadReport({ id: report.id }));
-    this.router.navigate(['/student', report.id]);
+    this.router.navigate(['/student/', report.id]);
   }
 }

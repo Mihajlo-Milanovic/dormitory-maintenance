@@ -46,6 +46,7 @@ describe('JobDetailComponent', () => {
               entities: { r1: report() },
               ids: ['r1'],
               selectedReportId: 'r1',
+              activeJobId: null,
               listStatus: 'loaded',
               detailStatus: 'loaded',
               listError: null,

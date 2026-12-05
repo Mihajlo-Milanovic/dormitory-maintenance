@@ -1,4 +1,4 @@
-import { Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { Component, DestroyRef, OnInit, computed, effect, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Store } from '@ngrx/store';
@@ -10,10 +10,15 @@ import { User } from '@models/user.model';
 import { JanitorSpecialization, specializationLabel } from '@models/janitor-specialication.model';
 import { ReportsActions } from '@store/reports/reports.actions';
 import {
-  selectReportsForReassignment,
+  selectReportPage,
   selectReportsListError,
   selectReportsListStatus,
+  selectReportsPage,
+  selectReportsPageSize,
+  selectReportsTotal,
 } from '@store/reports/reports.selectors';
+import { PageEvent } from '@angular/material/paginator';
+import { MatPaginatorModule } from '@angular/material/paginator';
 import { AdminUsersActions } from '@store/admin-users/admin-users.actions';
 import {
   selectActiveJanitors,
@@ -25,7 +30,7 @@ import { ReportSeverity } from '@models/report/report-severity.model';
 @Component({
   selector: 'app-reassignment',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, MatPaginatorModule],
   templateUrl: './reassignment.component.html',
   styleUrl: './reassignment.component.css',
 })
@@ -34,15 +39,23 @@ export class ReassignmentComponent implements OnInit {
   private readonly actions$ = inject(Actions);
   private readonly destroyRef = inject(DestroyRef);
 
-  protected readonly reports$ = this.store.select(selectReportsForReassignment);
+  protected readonly reports = this.store.selectSignal(selectReportPage);
+  protected readonly total = this.store.selectSignal(selectReportsTotal);
+  protected readonly page = this.store.selectSignal(selectReportsPage);
+  protected readonly pageSize = this.store.selectSignal(selectReportsPageSize);
+  protected readonly pageSizeOptions = [10, 20, 50];
   protected readonly janitors$ = this.store.select(selectActiveJanitors);
+  private readonly listStatus = this.store.selectSignal(selectReportsListStatus);
+  protected readonly reportsLoading = computed(
+    () => this.listStatus() === 'init' || this.listStatus() === 'loading',
+  );
   protected readonly loading$ = combineLatest([
     this.store.select(selectReportsListStatus),
     this.store.select(selectAdminUsersLoading),
   ]).pipe(
     map(
       ([reportsStatus, usersLoading]) =>
-        reportsStatus === 'idle' || reportsStatus === 'loading' || usersLoading,
+        reportsStatus === 'init' || usersLoading,
     ),
   );
   protected readonly error$ = combineLatest([
@@ -61,6 +74,15 @@ export class ReassignmentComponent implements OnInit {
   protected reassigningReportId: string | null = null;
   protected selectedJanitorId = '';
 
+  constructor() {
+    effect(() => {
+      const total = this.total();
+      const page = this.page();
+      const lastPage = Math.max(1, Math.ceil(total / this.pageSize()));
+      if (total > 0 && page > lastPage) this.loadData(lastPage);
+    });
+  }
+
   ngOnInit(): void {
     this.janitors$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((janitors) => {
       this.janitors = janitors;
@@ -70,6 +92,7 @@ export class ReassignmentComponent implements OnInit {
       .pipe(ofType(ReportsActions.updateSeveritySuccess), takeUntilDestroyed(this.destroyRef))
       .subscribe(({ report }) => {
         if (this.editingSeverityReportId === report.id) this.editingSeverityReportId = null;
+        this.loadData();
       });
 
     this.actions$
@@ -77,6 +100,7 @@ export class ReassignmentComponent implements OnInit {
       .subscribe(({ report }) => {
         if (this.reassigningReportId === report.id) this.reassigningReportId = null;
         alert('Job successfully reassigned.');
+        this.loadData();
       });
 
     this.actions$
@@ -86,12 +110,28 @@ export class ReassignmentComponent implements OnInit {
       )
       .subscribe(({ error }) => alert(error));
 
-    this.loadData();
+    this.loadData(1);
   }
 
-  loadData(): void {
-    this.store.dispatch(ReportsActions.loadReports({}));
+  loadData(page = this.page(), pageSize = this.pageSize()): void {
+    this.store.dispatch(
+      ReportsActions.loadReports({
+        query: {
+          reassignable: true,
+          page,
+          pageSize,
+          sortBy: 'severity',
+          sortDir: 'desc',
+        },
+      }),
+    );
     this.store.dispatch(AdminUsersActions.loadUsers());
+  }
+
+  onPageChange(event: PageEvent): void {
+    // Changing the page size resets to the first page (standard table behavior).
+    const page = event.pageSize !== this.pageSize() ? 1 : event.pageIndex + 1;
+    this.loadData(page, event.pageSize);
   }
 
   startEditSeverity(report: Report): void {

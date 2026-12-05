@@ -14,17 +14,17 @@
     </div>
   </div>
 
-  @if (loading) {
+  @if (loading$ | async) {
     <div class="text-center py-12">
       <p class="text-sm text-gray-500">Loading workload and reports...</p>
     </div>
-  } @else if (error) {
+  } @else if (error$ | async; as error) {
     <div class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-md text-sm mb-6">
       {{ error }}
     </div>
   } @else {
     <div class="space-y-6">
-      @for (report of reports; track report.id) {
+      @for (report of reports(); track report.id) {
         <div class="bg-white rounded-lg shadow-xs border border-gray-200 p-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
           <div class="space-y-3 flex-1">
             <div class="flex items-center space-x-3">
@@ -93,12 +93,12 @@
                 <label class="block text-xs font-medium text-gray-700">Select Janitor</label>
                 @let suggestion = getSuggestedJanitor(report);
                 @if (suggestion) {
-                  <p class="text-xs text-indigo-600 font-medium">💡 Suggested: {{ suggestion.name }} ({{ suggestion.specialization }})</p>
+                  <p class="text-xs text-indigo-600 font-medium">💡 Suggested: {{ suggestion.name }} ({{ specializationText(suggestion) }})</p>
                 }
                 <select [(ngModel)]="selectedJanitorId" class="block w-full rounded-md border-gray-300 shadow-xs focus:border-indigo-500 focus:ring-indigo-500 text-xs py-1.5 px-2 border bg-white">
                   <option value="">-- Choose Janitor --</option>
                   @for (j of janitors; track j.id) {
-                    <option [value]="j.id">{{ j.name }} ({{ j.specialization }})</option>
+                    <option [value]="j.id">{{ j.name }} ({{ specializationText(j) }})</option>
                   }
                 </select>
                 <div class="flex space-x-2 pt-1">
@@ -110,6 +110,26 @@
           </div>
         </div>
       }
+
+      @if (reports().length === 0) {
+        <div class="text-center py-16 bg-white rounded-lg border border-gray-200">
+          <h3 class="mt-2 text-sm font-medium text-gray-900">No reports to reassign</h3>
+          <p class="mt-1 text-sm text-gray-500">There are currently no open or assigned reports.</p>
+        </div>
+      }
     </div>
+  }
+
+  @if (total() > 0) {
+    <mat-paginator
+      [length]="total()"
+      [pageIndex]="page() - 1"
+      [pageSize]="pageSize()"
+      [pageSizeOptions]="pageSizeOptions"
+      [showFirstLastButtons]="true"
+      [disabled]="reportsLoading()"
+      (page)="onPageChange($event)"
+      class="mt-6 bg-white rounded-lg border border-gray-200"
+    ></mat-paginator>
   }
 </div>

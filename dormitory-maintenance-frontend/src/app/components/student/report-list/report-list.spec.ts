@@ -32,10 +32,16 @@ describe('ReportList', () => {
               entities: {},
               ids: [],
               selectedReportId: null,
-              listStatus: 'idle',
-              detailStatus: 'idle',
+              activeJobId: null,
+              listStatus: 'init',
+              detailStatus: 'init',
               listError: null,
               detailError: null,
+              listTotal: 0,
+              listPage: 1,
+              listPageSize: 20,
+              listSort: { by: 'createdAt', dir: 'desc' },
+              listFilters: {},
               creating: false,
               savingIds: [],
               mutationError: null,
@@ -55,6 +61,48 @@ describe('ReportList', () => {
 
     fixture.detectChanges();
 
-    expect(dispatch).toHaveBeenCalledWith(ReportsActions.loadReports({}));
+    expect(dispatch).toHaveBeenCalledWith(ReportsActions.loadReports({ query: {} }));
+  });
+
+  it('resets to page 1 when the page size changes', () => {
+    fixture.detectChanges();
+    const dispatch = vi.spyOn(store, 'dispatch');
+    const component = fixture.componentInstance as unknown as {
+      onPageChange(event: { pageIndex: number; pageSize: number }): void;
+    };
+
+    component.onPageChange({ pageIndex: 2, pageSize: 50 });
+
+    expect(dispatch).toHaveBeenCalledWith(
+      ReportsActions.loadReports({
+        query: {
+          page: 1,
+          pageSize: 50,
+          sortBy: 'createdAt',
+          sortDir: 'desc',
+        },
+      }),
+    );
+  });
+
+  it('resets to page 1 when the sort changes', () => {
+    fixture.detectChanges();
+    const dispatch = vi.spyOn(store, 'dispatch');
+    const component = fixture.componentInstance as unknown as {
+      onSortChange(event: { active: 'severity'; direction: 'asc' }): void;
+    };
+
+    component.onSortChange({ active: 'severity', direction: 'asc' });
+
+    expect(dispatch).toHaveBeenCalledWith(
+      ReportsActions.loadReports({
+        query: {
+          page: 1,
+          pageSize: 20,
+          sortBy: 'severity',
+          sortDir: 'asc',
+        },
+      }),
+    );
   });
 });

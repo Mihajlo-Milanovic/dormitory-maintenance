@@ -56,10 +56,16 @@ describe('ReassignmentComponent', () => {
               entities: { r1: report() },
               ids: ['r1'],
               selectedReportId: null,
+              activeJobId: null,
               listStatus: 'loaded',
-              detailStatus: 'idle',
+              detailStatus: 'init',
               listError: null,
               detailError: null,
+              listTotal: 1,
+              listPage: 1,
+              listPageSize: 20,
+              listSort: { by: 'severity', dir: 'desc' },
+              listFilters: { reassignable: true },
               creating: false,
               savingIds: [],
               mutationError: null,
@@ -89,7 +95,17 @@ describe('ReassignmentComponent', () => {
 
     component.loadData();
 
-    expect(dispatch).toHaveBeenCalledWith(ReportsActions.loadReports({}));
+    expect(dispatch).toHaveBeenCalledWith(
+      ReportsActions.loadReports({
+        query: {
+          reassignable: true,
+          page: 1,
+          pageSize: 20,
+          sortBy: 'severity',
+          sortDir: 'desc',
+        },
+      }),
+    );
     expect(dispatch).toHaveBeenCalledWith(AdminUsersActions.loadUsers());
   });
 

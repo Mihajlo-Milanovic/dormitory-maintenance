@@ -11,14 +11,14 @@
     </div>
   </div>
 
-  @if (loading$ | async) {
+  @if (loading() && myJobs().length === 0) {
     <div class="text-center py-12">
       <p class="text-sm text-gray-500">Loading your jobs...</p>
     </div>
   } @else {
-    @let jobs = myJobs$ | async;
+    @let jobs = myJobs();
 
-    @if (jobs && jobs.length > 0) {
+    @if (jobs.length > 0) {
       <div class="space-y-6">
         @for (job of jobs; track job.id) {
           <div class="bg-white rounded-lg shadow-xs border border-gray-200 p-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
@@ -70,5 +70,18 @@
         <p class="mt-1 text-sm text-gray-500">You haven't accepted any maintenance jobs yet. Check the Open Jobs Feed.</p>
       </div>
     }
+  }
+
+  @if (total() > 0) {
+    <mat-paginator
+      [length]="total()"
+      [pageIndex]="page() - 1"
+      [pageSize]="pageSize()"
+      [pageSizeOptions]="pageSizeOptions"
+      [showFirstLastButtons]="true"
+      [disabled]="loading()"
+      (page)="onPageChange($event)"
+      class="mt-6 bg-white rounded-lg border border-gray-200"
+    ></mat-paginator>
   }
 </div>

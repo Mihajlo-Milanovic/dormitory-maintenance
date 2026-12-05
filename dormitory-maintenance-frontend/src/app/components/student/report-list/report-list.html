@@ -15,18 +15,27 @@
       </a>
     </mat-card-header>
 
-    @if ((loading$ | async)) {
-      <mat-card-content class="card-content">
-        <p>Loading reports...</p>
-      </mat-card-content>
-    } @else {
-      <mat-card-content class="card-content">
-        <app-report-table [dataSource]="dataSource"
-                          [dateFormat]="timeFormat"
-                          (selectedReport)="selectReport($event)"
-                          class="card-content table"
-        ></app-report-table>
-      </mat-card-content>
-    }
+    <mat-card-content class="card-content">
+      @if (error()) {
+        <p class="error">{{ error() }}</p>
+      }
+
+      <app-report-table
+        [reports]="reports()"
+        [total]="total()"
+        [pageIndex]="page() - 1"
+        [pageSize]="pageSize()"
+        [pageSizeOptions]="pageSizeOptions"
+        [sortActive]="sort().by"
+        [sortDirection]="sort().dir"
+        [loading]="loading()"
+        emptyMessage="You have not submitted any maintenance reports yet."
+        [dateFormat]="timeFormat"
+        (selectedReport)="selectReport($event)"
+        (pageChange)="onPageChange($event)"
+        (sortChange)="onSortChange($event)"
+        class="card-content table"
+      ></app-report-table>
+    </mat-card-content>
   </mat-card>
 </div>
