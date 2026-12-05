@@ -1,16 +1,19 @@
-.csv-import-card {
+mat-card {
+  width: 100%;
+  //height: 100%;
   display: flex;
   flex-direction: column;
-  padding: 1rem 2rem;
+  padding: 1cqh 1cqw;
 }
 
-.csv-import-card-header {
+mat-card-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  padding-block: 2cqh;
 }
 
-.csv-import-title {
+mat-card-title {
   font: var(--mat-sys-body-large);
 }
 
@@ -19,6 +22,41 @@
 }
 
 .csv-import-from-file-button {
+}
+
+mat-card-content {
+  display: flex;
+  flex-direction: column;
+  align-content: center;
+  gap: 1cqh;
+  padding: 1cqh 1cqw;
+}
+
+mat-form-field {
+  display: flex;
+  flex: 1 1 auto;
+  justify-content: center;
+  align-items: center;
+  gap: 1cqh 0;
+}
+
+mat-label {
+  display: flex;
+  font: var(--mat-sys-title-medium);
+  overflow-x: auto;
+}
+
+textarea {
+  white-space: nowrap;
+  overflow: auto;
+}
+
+.hint {
+
+}
+
+app-error-container {
+  //margin: 2cqh;
 }
 
 .csv-import-summary {
@@ -30,25 +68,26 @@
   padding-left: 1.25rem;
 }
 
-.csv-import-card-content {
-  display: flex;
-  padding-top: 1rem;
-  flex-direction: column;
-  align-content: center;
-  justify-content: flex-start;
-  height: 80%;
-}
-
-.csv-import-label {
-  font: var(--mat-sys-title-large);
-}
-
 .csv-import-card-actions {
-  justify-content: flex-end;
+  display: flex;
+  flex: 1 1 auto;
+  justify-content: space-between;
   align-content: center;
-  gap: 2rem;
-}
+  gap: 1cqw;
+  padding: 2cqh 2cqw;
 
-.csv-import-action-button {
-  min-width: 8rem;
+  & > button {
+    color: var(--mat-sys-primary);
+  }
+
+  & div {
+    display: flex;
+    gap: 1cqw;
+    justify-content: flex-end;
+    width: 100%;
+
+    & > * {
+      width: 50%;
+    }
+  }
 }

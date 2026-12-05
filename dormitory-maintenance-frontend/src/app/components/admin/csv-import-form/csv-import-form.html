@@ -1,5 +1,7 @@
-<mat-card class="csv-import-card">
-  <mat-card-header class="csv-import-card-header">
+@let showHelp = this.showHelp();
+
+<mat-card>
+  <mat-card-header>
     <mat-card-title>CSV Import</mat-card-title>
     <input
       #csvFileInput
@@ -18,26 +20,35 @@
     </button>
   </mat-card-header>
 
-  <mat-card-content class="csv-import-card-content">
-    <mat-form-field class="csv-import-field">
-      <mat-label class="csv-import-label"></mat-label>
+  <mat-card-content>
+    <mat-form-field>
+      <mat-label class="csv-import-label">
+        name,email,role[,roomNumber][,specializations]
+      </mat-label>
+
       <textarea
         matInput
         [(ngModel)]="csvText"
         [disabled]="(saving$ | async) ?? false"
-        placeholder="name,email,role[,roomNumber][,specializations]&#10;Alice Smith,alice@dorm.edu,student,101&#10;Bob Builder,bob@dorm.edu,janitor,102,plumbing;electrical"
+        autofocus
+        placeholder="Alice Smith,alice@dorm.edu,student,101&#10;Bob Builder,bob@dorm.edu,janitor,102,plumbing;electrical"
         class="csv-import-textarea"
         rows="10"
         tabindex="0"
       ></textarea>
-      <mat-hint
-        >Separate multiple specializations with ';'. Valid specializations:
-        {{ specializationOptions }}. roomNumber and specializations are optional.</mat-hint
-      >
     </mat-form-field>
 
     @if (formError(); as errorMsg) {
-      <app-error-container [message]="errorMsg" />
+      <app-error-container>
+        {{errorMsg}}
+      </app-error-container>
+    }
+
+    @if (showHelp) {
+      <app-info-container (close)="toggleHelp()">
+        <p>Separate multiple specializations with ';'</p>
+        <p>Valid specializations: {{ specializationOptions }}</p>
+      </app-info-container>
     }
 
     @if (importResult(); as result) {
@@ -60,16 +71,26 @@
   </mat-card-content>
 
   <mat-card-actions class="csv-import-card-actions">
-    <button matButton class="csv-import-action-button" (click)="showCsvImport.emit(false)">
-      Cancel
-    </button>
-    <button
-      matButton="filled"
-      class="csv-import-action-button"
-      [disabled]="(saving$ | async) ?? false"
-      (click)="importCsv()"
-    >
-      Import CSV
-    </button>
+    @if (!showHelp) {
+      <button matIconButton
+              class="info-toggle-button"
+              (click)="toggleHelp()"
+      >
+        <mat-icon>INFO</mat-icon>
+      </button>
+    }
+    <div>
+      <button matButton class="csv-import-action-button" (click)="showCsvImport.emit(false)">
+        Cancel
+      </button>
+      <button
+        matButton="filled"
+        class="csv-import-action-button"
+        [disabled]="(saving$ | async) ?? false"
+        (click)="importCsv()"
+      >
+        Import CSV
+      </button>
+    </div>
   </mat-card-actions>
 </mat-card>

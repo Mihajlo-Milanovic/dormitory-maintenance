@@ -3,21 +3,47 @@ import { Component, DestroyRef, inject, OnInit, output, signal } from '@angular/
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Store } from '@ngrx/store';
 import { AdminUsersActions } from '@store/admin-users/admin-users.actions';
-import {
-  selectAdminUsersImportResult,
-  selectAdminUsersSaving,
-} from '@store/admin-users/admin-users.selectors';
+import { selectAdminUsersSaving } from '@store/admin-users/admin-users.selectors';
 import { Actions, ofType } from '@ngrx/effects';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { MatModules } from '@app/core/ui/material-modules';
-import { ErrorContainer } from '@components/common/error/error-container.component';
+import { ErrorContainerComponent } from '@components/common/error/error-container.component';
 import { CsvImportResult, CsvImportRowError } from '@models/csv-import-result.model';
 import { JanitorSpecializations } from '@models/janitor-specialication.model';
+import { MatButton, MatIconButton } from '@angular/material/button';
+import {
+  MatCard,
+  MatCardActions,
+  MatCardContent,
+  MatCardHeader,
+  MatCardTitle,
+} from '@angular/material/card';
+import { MatFormField, MatHint, MatInput, MatLabel } from '@angular/material/input';
+import { MatIcon } from '@angular/material/icon';
+import { InfoContainerComponent } from '@components/common/info/info-container.component';
 
 const MAX_CSV_BYTES = 1024 * 1024;
 
 @Component({
-  imports: [CommonModule, ReactiveFormsModule, FormsModule, ...MatModules, ErrorContainer],
+  imports: [
+    CommonModule,
+    ReactiveFormsModule,
+    FormsModule,
+    ErrorContainerComponent,
+    MatButton,
+    MatCard,
+    MatCardHeader,
+    MatCardTitle,
+    MatCardContent,
+    MatFormField,
+    MatLabel,
+    MatInput,
+    MatCardActions,
+    MatIcon,
+    MatIconButton,
+    ErrorContainerComponent,
+    ErrorContainerComponent,
+    InfoContainerComponent,
+  ],
   selector: 'app-csv-import-form',
   styleUrl: 'csv-import-form.scss',
   templateUrl: 'csv-import-form.html',
@@ -30,9 +56,14 @@ export class CsvImportForm implements OnInit {
   showCsvImport = output<boolean>();
   protected readonly saving$ = this.store.select(selectAdminUsersSaving);
   protected readonly specializationOptions = JanitorSpecializations.join(', ');
-  protected csvText = '';
+  protected csvText = signal<string>('');
   protected formError = signal<string>('');
   protected importResult = signal<CsvImportResult | null>(null);
+
+  protected showHelp = signal<boolean>(false);
+  toggleHelp(): void {
+    this.showHelp.set(!this.showHelp());
+  }
 
   importCsv(): void {
     if (!this.csvText) {
@@ -41,7 +72,7 @@ export class CsvImportForm implements OnInit {
     }
     this.formError.set('');
     this.importResult.set(null);
-    this.store.dispatch(AdminUsersActions.importUsersCsv({ csv: this.csvText }));
+    this.store.dispatch(AdminUsersActions.importUsersCsv({ csv: this.csvText() }));
   }
 
   protected rowErrorText(error: CsvImportRowError): string {
@@ -55,17 +86,22 @@ export class CsvImportForm implements OnInit {
         this.importResult.set(result);
         const emailFailures = result.emailFailures ?? [];
         if (result.errors.length === 0 && emailFailures.length === 0) {
-          this.csvText = '';
+          this.csvText.set('');
           this.formError.set('');
           this.showCsvImport.emit(false);
         } else if (emailFailures.length > 0) {
           this.formError.set(
             `Imported ${result.imported} user(s), but activation email failed for ${emailFailures
               .map((failure) => failure.email)
-              .join(', ')}. Check SMTP settings and use "Resend activation email" from the user list.`,
+              .join(
+                ', ',
+              )}. Check SMTP settings and use "Resend activation email" from the user list.`,
           );
         }
       });
+    this.actions$
+      .pipe(ofType(AdminUsersActions.importUsersCsvFailure), takeUntilDestroyed(this.destroyRef))
+      .subscribe(({ error }) => this.formError.set(error));
   }
 
   async onFileSelected(event: Event): Promise<void> {
@@ -86,7 +122,7 @@ export class CsvImportForm implements OnInit {
       return;
     }
 
-    this.csvText = await file.text();
+    this.csvText.set(await file.text());
     input.value = '';
     this.formError.set('');
     this.importResult.set(null);
