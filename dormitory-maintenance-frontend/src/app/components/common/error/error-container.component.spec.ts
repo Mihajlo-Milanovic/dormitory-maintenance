@@ -1,16 +1,16 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ErrorContainer } from './error-container.component';
+import { ErrorContainerComponent } from './error-container.component';
 
 describe('Error', () => {
-  let component: ErrorContainer;
-  let fixture: ComponentFixture<ErrorContainer>;
+  let component: ErrorContainerComponent;
+  let fixture: ComponentFixture<ErrorContainerComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ErrorContainer],
+      imports: [ErrorContainerComponent],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(ErrorContainer);
+    fixture = TestBed.createComponent(ErrorContainerComponent);
     component = fixture.componentInstance;
     await fixture.whenStable();
   });

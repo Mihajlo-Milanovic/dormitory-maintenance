@@ -4,14 +4,14 @@ import { ActivatedRoute } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Store } from '@ngrx/store';
 import { MatModules } from '@app/core/ui/material-modules';
-import { ErrorContainer } from '@components/common/error/error-container.component';
+import { ErrorContainerComponent } from '@components/common/error/error-container.component';
 import { AuthActions } from '@store/auth/auth.actions';
 import { selectAuthError, selectAuthLoading } from '@store/auth/auth.selectors';
 
 @Component({
   selector: 'app-activate-account',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, ...MatModules, ErrorContainer],
+  imports: [CommonModule, ReactiveFormsModule, ...MatModules, ErrorContainerComponent],
   styleUrl: 'activate-account.scss',
   templateUrl: 'activate-account.html',
 })
@@ -55,8 +55,6 @@ export class ActivateAccount {
     }
 
     this.formError.set('');
-    this.store.dispatch(
-      AuthActions.activateAccount({ request: { token: this.token, password } }),
-    );
+    this.store.dispatch(AuthActions.activateAccount({ request: { token: this.token, password } }));
   }
 }

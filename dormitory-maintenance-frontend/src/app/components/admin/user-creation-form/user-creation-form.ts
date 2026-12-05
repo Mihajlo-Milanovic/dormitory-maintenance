@@ -12,10 +12,10 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { User } from '@models/user.model';
 import { Store } from '@ngrx/store';
-import { ErrorContainer } from '@components/common/error/error-container.component';
+import { ErrorContainerComponent } from '@components/common/error/error-container.component';
 
 @Component({
-  imports: [...MatModules, FormsModule, ErrorContainer],
+  imports: [...MatModules, FormsModule, ErrorContainerComponent],
   selector: 'app-user-creation-form',
   styleUrl: 'user-creation-form.scss',
   templateUrl: 'user-creation-form.html',

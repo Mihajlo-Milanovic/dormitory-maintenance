@@ -6,12 +6,12 @@ import { Store } from '@ngrx/store';
 import { AuthActions } from '@store/auth/auth.actions';
 import { selectAuthLoading, selectAuthError } from '@store/auth/auth.selectors';
 import { MatModules } from '@app/core/ui/material-modules';
-import { ErrorContainer } from '@components/common/error/error-container.component';
+import { ErrorContainerComponent } from '@components/common/error/error-container.component';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink, ...MatModules, ErrorContainer],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, ...MatModules, ErrorContainerComponent],
   styleUrl: 'login.scss',
   templateUrl: 'login.html',
 })
@@ -21,10 +21,8 @@ export class Login {
   private readonly route = inject(ActivatedRoute);
 
   private hidePassword = signal(true);
-  protected readonly justActivated =
-    this.route.snapshot.queryParamMap.get('activated') === 'true';
-  protected readonly justReset =
-    this.route.snapshot.queryParamMap.get('reset') === 'true';
+  protected readonly justActivated = this.route.snapshot.queryParamMap.get('activated') === 'true';
+  protected readonly justReset = this.route.snapshot.queryParamMap.get('reset') === 'true';
   protected readonly error = this.store.selectSignal(selectAuthError);
   protected readonly loading = this.store.selectSignal(selectAuthLoading);
 

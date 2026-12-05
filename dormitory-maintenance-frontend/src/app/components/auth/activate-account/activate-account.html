@@ -10,7 +10,7 @@
         @if (token) {
           <p class="activate-hint">Choose a password to activate your account.</p>
         } @else {
-          <app-error-container message="This activation link is invalid or incomplete." />
+          <app-error-container message="This activation link is invalid or incomplete."/>
         }
 
         <mat-form-field appearance="outline" class="input-field">
@@ -45,10 +45,14 @@
         </mat-form-field>
 
         @if (formError()) {
-          <app-error-container [message]="formError()" />
+          <app-error-container>
+            {{ formError() }}
+          </app-error-container>
         }
         @if (error(); as errorMsg) {
-          <app-error-container [message]="errorMsg" />
+          <app-error-container>
+            {{ errorMsg }}
+          </app-error-container>
         }
       </mat-card-content>
 
@@ -60,7 +64,7 @@
           class="submit-button"
         >
           @if (loading()) {
-            <mat-spinner diameter="20" aria-label="Activating" />
+            <mat-spinner diameter="20" aria-label="Activating"/>
           } @else {
             <span>Activate account</span>
           }

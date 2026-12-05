@@ -3,14 +3,14 @@ import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatModules } from '@app/core/ui/material-modules';
-import { ErrorContainer } from '@components/common/error/error-container.component';
+import { ErrorContainerComponent } from '@components/common/error/error-container.component';
 import { AuthService } from '@services/auth.service';
 import { getHttpErrorMessage } from '@app/shared/util/http-error-message';
 
 @Component({
   selector: 'app-forgot-password',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink, ...MatModules, ErrorContainer],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, ...MatModules, ErrorContainerComponent],
   styleUrl: 'forgot-password.scss',
   templateUrl: 'forgot-password.html',
 })

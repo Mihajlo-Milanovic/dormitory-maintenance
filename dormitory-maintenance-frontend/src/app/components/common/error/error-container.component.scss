@@ -1,11 +1,16 @@
-.error-message-container {
-  padding: 1rem 1rem;
+.main-container {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  gap: 1cqw;
+  padding: 1cqh 1cqw;
   box-shadow: var(--mat-sys-level5);
   border-radius: var(--mat-sys-corner-medium);
   background-color: var(--mat-sys-error);
   color: var(--mat-sys-on-error);
-}
 
-.error-message {
-  font: var(--mat-sys-body-large);
+  //to align with info-container (this one does not use icon button)
+  mat-icon {
+    margin: 8px;
+  }
 }
