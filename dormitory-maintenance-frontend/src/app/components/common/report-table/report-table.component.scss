@@ -1,3 +1,11 @@
+.report-table {
+  display: block;
+}
+
+.table-wrapper {
+  position: relative;
+}
+
 .row {
   background-color: var(--mat-sys-surface);
   color: var(--mat-sys-on-surface);
@@ -8,12 +16,38 @@
     color: var(--mat-sys-on-surface-container);
   }
 }
+
 .cell {
   padding-block: 0.5rem;
   justify-items: center;
   justify-content: center;
 }
 
-.severity-container {
+.empty {
+  padding: 2.5rem 1rem;
+  text-align: center;
+  color: var(--mat-sys-on-surface-variant);
+}
 
+.loading-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: color-mix(in srgb, var(--mat-sys-surface) 70%, transparent);
+  color: var(--mat-sys-on-surface-variant);
+  font-size: 0.875rem;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
