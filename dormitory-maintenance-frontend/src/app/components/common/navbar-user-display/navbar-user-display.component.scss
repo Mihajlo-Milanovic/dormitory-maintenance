@@ -1,6 +1,7 @@
 .navbar-user-display {
   display: flex;
   flex: 1 0 auto;
+  flex-wrap: wrap;
 
   &.vertical {
     flex-direction: column;
@@ -16,6 +17,6 @@
 }
 
 .username {
-  font: var(--mat-sys-headline-small);
+  font: var(--mat-sys-title-medium);
   color: var(--mat-sys-on-surface);
 }
