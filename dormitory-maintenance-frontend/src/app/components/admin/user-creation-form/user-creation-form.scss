@@ -1,7 +1,12 @@
 .single-user-creation-card {
   display: flex;
   flex-direction: column;
-  padding: 1rem 2rem;
+  padding: 1cqh 1cqw;
+}
+
+mat-card-header {
+  padding-block: 2cqh;
+  font: var(--mat-sys-title-large);
 }
 
 .single-user-creation-card-content {
@@ -14,17 +19,24 @@
 .role-picker-container {
   display: flex;
   flex-direction: row;
-  justify-content: flex-start;
   align-content: center;
-  gap: 2rem;
+  gap: 1cqw;
+
+  & > * {
+    width: 100%;
+  }
 }
 
 .single-user-creation-card-actions-container {
+  display: flex;
+  flex: 0 1 auto;
   justify-content: flex-end;
   align-content: center;
-  gap: 2rem;
-}
+  gap: 1cqw;
+  padding: 0 1cqw;
 
-.single-user-creation-card-action {
-  min-width: 8rem;
+  & > * {
+    display: flex;
+    width: 100%;
+  }
 }
