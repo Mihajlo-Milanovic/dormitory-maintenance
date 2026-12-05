@@ -1,72 +1,74 @@
 @let isHandset = this.isHandset();
 @let currentUser = this.currentUser();
+@let drawer = this.drawer();
 
 <mat-sidenav-container class="sidenav-container">
-  <mat-sidenav
-    #drawer
-    class="sidenav"
-    fixedInViewport="false"
-    [attr.role]="isHandset ? 'dialog' : 'navigation'"
-    [mode]="isHandset ? 'over' : 'side'"
-    [opened]="!isHandset"
-  >
-    <mat-toolbar>
-      <button matIconButton
-              (click)="drawer.toggle()"
-              aria-label="Toggle sidenav"
-      >
-        <mat-icon>MENU</mat-icon>
-      </button>
-      <span class="top-bar-brand name">Menu</span>
-    </mat-toolbar>
+  @if (currentUser) {
+    <mat-sidenav
+      #drawer
+      class="sidenav"
+      fixedInViewport="false"
+      [attr.role]="isHandset ? 'dialog' : 'navigation'"
+      [mode]="isHandset ? 'over' : 'side'"
+      [opened]="!isHandset"
+    >
+      <mat-toolbar>
+        <button matIconButton
+                (click)="drawer.toggle()"
+                aria-label="Toggle sidenav"
+        >
+          <mat-icon>MENU</mat-icon>
+        </button>
+        <span class="top-bar-brand name">Menu</span>
+      </mat-toolbar>
 
-    <div class="menu-container">
-      @if (currentUser) {
-        <mat-nav-list class="menu-nav-button-list">
-          @for (screen of screens[currentUser.role]; track screen.name) {
-            <a mat-list-item
-               // [matButton]="rlaSupply.isActive ? 'outlined' : 'tonal'"
-               routerLinkActive
-               #rlaSupply="routerLinkActive"
-               [activated]="rlaSupply.isActive"
-               [routerLink]="screen.path"
-               [routerLinkActiveOptions]="{exact:true}"
-               class="menu-nav-button"
-            >
-              <div>
-                <mat-icon>{{ screen.icon }}</mat-icon>
-                <span>{{ screen.name }}</span>
-                <div></div>
-              </div>
-            </a>
-          }
-        </mat-nav-list>
-      }
-
-      <div class="user">
-        <mat-divider></mat-divider>
-        @if (isHandset) {
-          <app-navbar-user-display [user]="currentUser"
-                                   // [orientation]="'vertical'"
-                                   class="navbar-user-display"
-          ></app-navbar-user-display>
+      <div class="menu-container">
+        @if (currentUser) {
+          <mat-nav-list class="menu-nav-button-list">
+            @for (screen of screens[currentUser.role]; track screen.name) {
+              <a mat-list-item
+                 // [matButton]="rlaSupply.isActive ? 'outlined' : 'tonal'"
+                 routerLinkActive
+                 #rlaSupply="routerLinkActive"
+                 [activated]="rlaSupply.isActive"
+                 [routerLink]="screen.path"
+                 [routerLinkActiveOptions]="{exact:true}"
+                 class="menu-nav-button"
+              >
+                <div>
+                  <mat-icon>{{ screen.icon }}</mat-icon>
+                  <span>{{ screen.name }}</span>
+                  <div></div>
+                </div>
+              </a>
+            }
+          </mat-nav-list>
         }
 
-        <a mat-button
-           matButton="outlined"
-           class="logout-btn"
-           (click)="onLogout(drawer)"
-        >
-          Sign out
-        </a>
-      </div>
-    </div>
-  </mat-sidenav>
+        <div class="user">
+          <mat-divider></mat-divider>
+          @if (isHandset) {
+            <app-navbar-user-display [user]="currentUser"
+                                     // [orientation]="'vertical'"
+                                     class="navbar-user-display"
+            ></app-navbar-user-display>
+          }
 
+          <a mat-button
+             matButton="outlined"
+             class="logout-btn"
+             (click)="onLogout()"
+          >
+            Sign out
+          </a>
+        </div>
+      </div>
+    </mat-sidenav>
+  }
   <mat-sidenav-content>
     <mat-toolbar class="mat-primary">
       <div class="top-bar-brand">
-        @if (!drawer.opened && currentUser != null) {
+        @if (drawer && !drawer.opened) {
           <button matIconButton
                   (click)="drawer.toggle()"
                   aria-label="Toggle sidenav"

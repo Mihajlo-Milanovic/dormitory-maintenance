@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
 import { MatToolbarModule } from '@angular/material/toolbar';
@@ -48,11 +48,12 @@ export class NavbarComponent {
     { initialValue: false },
   );
 
+  protected readonly drawer = viewChild<MatSidenav>('drawer');
   protected readonly currentUser = this.store.selectSignal(selectCurrentUser);
   protected readonly notifications$ = this.store.select(selectNotifications);
   protected readonly unreadCount$ = this.store.select(selectUnreadNotificationCount);
 
-  screens: Record<UserRole, Screen[]> = {
+  private readonly screens: Record<UserRole, Screen[]> = {
     admin: [
       { name: 'Supply requests', path: '/admin/supplies', icon: 'SHOPPING_CART' },
       {
@@ -83,8 +84,8 @@ export class NavbarComponent {
     this.store.dispatch(NotificationsActions.markAllAsReadRequested());
   }
 
-  protected onLogout(drawer: MatSidenav): void {
-    drawer.close();
+  protected onLogout(): void {
+    this.drawer()?.close();
     this.showNotificationsDropdown = false;
     this.store.dispatch(AuthActions.logout());
   }
