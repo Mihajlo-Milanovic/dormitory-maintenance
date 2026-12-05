@@ -48,7 +48,9 @@ export const routes: Routes = [
       {
         path: 'users',
         loadComponent: () =>
-          import('@components/admin/user-management/user-management').then((m) => m.UserManagement),
+          import('@components/admin/user-management/user-management.component').then(
+            (m) => m.UserManagementComponent,
+          ),
       },
       {
         path: '',

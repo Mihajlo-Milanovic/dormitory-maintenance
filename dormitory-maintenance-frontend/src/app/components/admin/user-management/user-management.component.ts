@@ -20,10 +20,10 @@ import { CsvImportForm } from '@components/admin/csv-import-form/csv-import-form
   selector: 'app-user-management',
   standalone: true,
   imports: [CommonModule, FormsModule, ...MatModules, UserTable, UserCreationForm, CsvImportForm],
-  templateUrl: 'user-management.html',
-  styleUrl: 'user-management.scss',
+  templateUrl: 'user-management.component.html',
+  styleUrl: 'user-management.component.scss',
 })
-export class UserManagement implements OnInit {
+export class UserManagementComponent implements OnInit {
   private readonly store = inject(Store);
   private readonly actions$ = inject(Actions);
   private readonly destroyRef = inject(DestroyRef);
