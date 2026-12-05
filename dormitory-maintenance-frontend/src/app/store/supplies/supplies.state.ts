@@ -1,5 +1,5 @@
 import { SupplyRequest } from '@models/supply.model';
-import { CallStatus } from '@store/reports/reports.state';
+import { CallStatus } from '@models/call-status.model';
 
 export interface SuppliesState {
   entities: Record<string, SupplyRequest>;
@@ -17,7 +17,7 @@ export const initialSuppliesState: SuppliesState = {
   entities: {},
   ids: [],
 
-  listStatus: 'idle',
+  listStatus: 'init',
   listError: null,
 
   requestingReportIds: [],

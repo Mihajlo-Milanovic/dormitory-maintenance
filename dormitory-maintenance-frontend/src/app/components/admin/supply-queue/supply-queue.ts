@@ -30,7 +30,7 @@ export class SupplyQueue implements OnInit {
   protected readonly supplyRequests$ = this.store.select(selectAllSupplyRequests);
   protected readonly loading$ = this.store
     .select(selectSuppliesListStatus)
-    .pipe(map((status) => status === 'idle' || status === 'loading'));
+    .pipe(map((status) => status === 'init' || status === 'loading'));
   protected readonly error$ = this.store.select(selectSuppliesListError);
 
   protected supplyRequests: SupplyRequest[] = [];
@@ -40,16 +40,14 @@ export class SupplyQueue implements OnInit {
   protected arrivalTimes: Record<string, string> = {};
 
   ngOnInit(): void {
-    this.supplyRequests$
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((requests) => {
-        this.supplyRequests = requests;
-        requests.forEach((req) => {
-          if (req.arrivalAt && this.arrivalTimes[req.id] === undefined) {
-            this.arrivalTimes[req.id] = req.arrivalAt;
-          }
-        });
+    this.supplyRequests$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((requests) => {
+      this.supplyRequests = requests;
+      requests.forEach((req) => {
+        if (req.arrivalAt && this.arrivalTimes[req.id] === undefined) {
+          this.arrivalTimes[req.id] = req.arrivalAt;
+        }
       });
+    });
 
     this.actions$
       .pipe(ofType(SuppliesActions.updateSupplyRequestFailure), takeUntilDestroyed(this.destroyRef))

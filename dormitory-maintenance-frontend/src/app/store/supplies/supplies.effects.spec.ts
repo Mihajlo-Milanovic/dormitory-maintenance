@@ -51,8 +51,8 @@ function reportState(activeReport: Report | null): Record<string, unknown> {
     entities: activeReport ? { [activeReport.id]: activeReport } : {},
     ids: activeReport ? [activeReport.id] : [],
     selectedReportId: null,
-    listStatus: 'idle',
-    detailStatus: 'idle',
+    listStatus: 'init',
+    detailStatus: 'init',
     listError: null,
     detailError: null,
     creating: false,
@@ -108,9 +108,7 @@ describe('SuppliesEffects', () => {
 
     actions$.next(SuppliesActions.loadSupplyRequests());
 
-    expect(results).toEqual([
-      SuppliesActions.loadSupplyRequestsSuccess({ requests: [request] }),
-    ]);
+    expect(results).toEqual([SuppliesActions.loadSupplyRequestsSuccess({ requests: [request] })]);
   });
 
   it('resolves the active job and preserves the report id for the response', () => {

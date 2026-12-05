@@ -46,15 +46,15 @@
     </button>
   </div>
 
-  @if (loading) {
-    <div class="text-center py-12">
-      <p class="text-sm text-gray-500">Loading supply requests...</p>
-    </div>
-  } @else if (error) {
-    <div class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-md text-sm mb-6">
-      {{ error }}
-    </div>
-  } @else {
+<!--  @if (loading$) {-->
+<!--    <div class="text-center py-12">-->
+<!--      <p class="text-sm text-gray-500">Loading supply requests...</p>-->
+<!--    </div>-->
+<!--  } @else if (error) {-->
+<!--    <div class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-md text-sm mb-6">-->
+<!--      {{ error }}-->
+<!--    </div>-->
+<!--  } @else {-->
     @if (filteredRequests.length > 0) {
       <div class="space-y-6">
         @for (req of filteredRequests; track req.id) {
@@ -130,5 +130,5 @@
         <p class="mt-1 text-sm text-gray-500">There are no supply requests matching the selected filter.</p>
       </div>
     }
-  }
+<!--  }-->
 </div>
