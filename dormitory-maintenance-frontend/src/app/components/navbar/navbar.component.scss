@@ -6,8 +6,11 @@
 }
 
 .sidenav {
-  //height: 100%;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
   width: 20rem;
+
   background-color: var(--mat-sys-surface-container);
   color: var(--mat-sys-on-surface-container);
   box-shadow: var(--mat-sys-level5);
@@ -18,7 +21,7 @@
 .mat-toolbar {
   position: sticky;
   top: 0;
-  z-index: 1;
+  z-index: 100;
   flex-shrink: 0;
   background-color: var(--mat-sys-primary-container);
   color: var(--mat-sys-on-primary-container);
@@ -51,21 +54,53 @@
 
 .menu-container {
   display: flex;
+  flex: 1 1 auto;
+  height: calc(100% - 5rem);
+  //why 5rem? well... asking to much
+  flex-direction: column;
+}
+
+.menu-nav-button-list {
+  display: flex;
   flex-direction: column;
   flex: 1;
-  height: 100%;
-  justify-content: space-between;
+  align-items: center;
+  overflow-y: auto;
+  margin-bottom: auto;
+}
+
+.menu-nav-button {
+  width: 90%;
+}
+
+.menu-nav-button div{
+  display: flex;
+  flex-direction: row;
+  //justify-content: space-between;
+  gap: 1cqw;
+  text-align: center;
 }
 
 .user {
-  padding: 1cqh 1cqw;
+  margin-top: auto;
+  overflow: revert-layer;
+  justify-self: flex-end;
+  padding: 0 1cqw;
   & > * {
     padding: inherit;
   }
 }
 
+.navbar-user-display {
+  flex-wrap: wrap;
+}
+
 .logout-btn {
   text-transform: capitalize;
+  margin-block: 1cqh;
   width: 100%;
 }
 
+.main-content {
+  display: flex;
+}

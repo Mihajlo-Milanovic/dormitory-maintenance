@@ -1,28 +1,26 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatButtonModule } from '@angular/material/button';
-import { MatSidenavModule } from '@angular/material/sidenav';
+import { MatSidenav, MatSidenavModule } from '@angular/material/sidenav';
 import { MatListModule } from '@angular/material/list';
 import { MatIconModule } from '@angular/material/icon';
-import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
-import { RouterLink, RouterOutlet } from '@angular/router';
+import { RouterLink, RouterLinkActive } from '@angular/router';
 import { Store } from '@ngrx/store';
-import { selectCurrentUser, selectIsAuthenticated } from '@store/auth/auth.selectors';
+import { selectCurrentUser } from '@store/auth/auth.selectors';
 import {
   selectNotifications,
   selectUnreadNotificationCount,
 } from '@store/notifications/notifications.selectors';
-import { roleLabel } from '@models/user-role.model';
+import { UserRole } from '@models/user-role.model';
+import { Screen } from '@models/nav/screen.model';
 import { NotificationsActions } from '@store/notifications/notifications.actions';
 import { AuthActions } from '@store/auth/auth.actions';
-import { MatModules } from '@app/core/ui/material-modules';
 import { AsyncPipe } from '@angular/common';
-import { UserRoleCardComponent } from '@components/common/user-role-card/user-role-card.component';
 import { NavbarUserDisplayComponent } from '@components/common/navbar-user-display/navbar-user-display.component';
-import { MatTabNavPanel } from '@angular/material/tabs';
+import { MatBadge } from '@angular/material/badge';
 
 @Component({
   selector: 'app-navbar',
@@ -34,13 +32,11 @@ import { MatTabNavPanel } from '@angular/material/tabs';
     MatSidenavModule,
     MatListModule,
     MatIconModule,
-    RouterOutlet,
-    ...MatModules,
     AsyncPipe,
-    UserRoleCardComponent,
     NavbarUserDisplayComponent,
-    MatTabNavPanel,
     RouterLink,
+    MatBadge,
+    RouterLinkActive,
   ],
 })
 export class NavbarComponent {
@@ -52,13 +48,26 @@ export class NavbarComponent {
     { initialValue: false },
   );
 
-  // drawerOpened = computed(() => this.isHandset() || this.drawer.opened);
-
-  protected readonly roleLabel = roleLabel;
-  protected readonly isAuthenticated$ = this.store.select(selectIsAuthenticated);
   protected readonly currentUser = this.store.selectSignal(selectCurrentUser);
   protected readonly notifications$ = this.store.select(selectNotifications);
   protected readonly unreadCount$ = this.store.select(selectUnreadNotificationCount);
+
+  screens: Record<UserRole, Screen[]> = {
+    admin: [
+      { name: 'Supply requests', path: '/admin/supplies', icon: 'SHOPPING_CART' },
+      {
+        name: 'Reassignment & severity',
+        path: '/admin/reassignment',
+        icon: 'FIND_REPLACE',
+      },
+      { name: 'User management', path: '/admin/users', icon: 'SUPERVISOR_ACCOUNT' },
+    ],
+    student: [{ name: 'My reports', path: '/student', icon: 'LIST' }],
+    janitor: [
+      { name: 'Active Job', path: '/janitor/my-jobs', icon: 'BUILD' },
+      { name: 'Job Feed', path: '/janitor', icon: 'LIST' },
+    ],
+  };
 
   protected showNotificationsDropdown = false;
 
@@ -74,7 +83,8 @@ export class NavbarComponent {
     this.store.dispatch(NotificationsActions.markAllAsReadRequested());
   }
 
-  protected onLogout(): void {
+  protected onLogout(drawer: MatSidenav): void {
+    drawer.close();
     this.showNotificationsDropdown = false;
     this.store.dispatch(AuthActions.logout());
   }
