@@ -18,17 +18,17 @@
       <ng-container matColumnDef="user">
         <th mat-header-cell *matHeaderCellDef>Name</th>
         <td mat-cell *matCellDef="let user">
-          <p class="table-username">{{ user.name }}</p>
-          <p class="table-email">{{ user.email }}</p>
+          <div>
+            <p class="table-username">{{ user.name }}</p>
+            <p class="table-email">{{ user.email }}</p>
+          </div>
         </td>
       </ng-container>
 
       <ng-container matColumnDef="role">
         <th mat-header-cell *matHeaderCellDef>Role</th>
         <td mat-cell *matCellDef="let user">
-          <mat-card class="role-card {{user.role}}">
-            {{ roleLabel(user.role) }}
-          </mat-card>
+          <app-user-role-card [role]="user.role"></app-user-role-card>
         </td>
       </ng-container>
 
@@ -62,7 +62,10 @@
         <th mat-header-cell *matHeaderCellDef>Actions</th>
         <td mat-cell *matCellDef="let user">
           @if (!user.isActive && !user.activatedAt) {
-            <button matButton="outlined" (click)="resendActivation(user)">
+            <button matButton="outlined"
+                    (click)="resendActivation(user)"
+                    class="resend-email-button"
+            >
               Resend activation email
             </button>
           }

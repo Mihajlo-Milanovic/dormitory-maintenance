@@ -1,4 +1,4 @@
-import { Component, DestroyRef, inject, input, signal } from '@angular/core';
+import { Component, DestroyRef, inject, input, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Actions, ofType } from '@ngrx/effects';
 import { MatModules } from '@app/core/ui/material-modules';
@@ -7,25 +7,65 @@ import { specializationLabel } from '@models/janitor-specialication.model';
 import { User } from '@models/user.model';
 import { Store } from '@ngrx/store';
 import { AdminUsersActions } from '@store/admin-users/admin-users.actions';
+import { MatCard, MatCardContent, MatCardHeader } from '@angular/material/card';
+import {
+  MatCell,
+  MatCellDef,
+  MatColumnDef,
+  MatHeaderCell,
+  MatHeaderCellDef,
+  MatHeaderRow,
+  MatHeaderRowDef,
+  MatRow,
+  MatRowDef,
+  MatTable,
+} from '@angular/material/table';
+import { MatChip } from '@angular/material/chips';
+import { MatButton } from '@angular/material/button';
+import { UserRoleCardComponent } from '@components/common/user-role-card/user-role-card.component';
 
 @Component({
-  imports: [...MatModules],
+  imports: [
+    MatCard,
+    MatCardHeader,
+    MatCardContent,
+    MatTable,
+    MatHeaderRow,
+    MatRow,
+    MatColumnDef,
+    MatHeaderCell,
+    MatCell,
+    MatCellDef,
+    MatHeaderRowDef,
+    MatRowDef,
+    MatHeaderCellDef,
+    MatChip,
+    MatButton,
+    UserRoleCardComponent,
+  ],
   selector: 'app-user-table',
   styleUrl: 'user-table.scss',
   templateUrl: 'user-table.html',
 })
-export class UserTable {
+export class UserTable implements OnInit {
   private readonly store = inject(Store);
   private readonly actions$ = inject(Actions);
   private readonly destroyRef = inject(DestroyRef);
 
-  protected displayedColumns = ['user', 'role', 'specialization', 'status', 'actions'];
+  protected displayedColumns = ['user', 'role', 'specialization', 'status']; // 'actions'];
   protected readonly roleLabel = roleLabel;
   protected readonly specializationLabel = specializationLabel;
 
   protected readonly notice = signal<string>('');
 
   users = input<User[]>([]);
+
+  ngOnInit() {
+    console.log(this.users());
+    if (this.users().find((user) => user.activatedAt)) {
+      this.displayedColumns.push('actions');
+    }
+  }
 
   constructor() {
     this.actions$
