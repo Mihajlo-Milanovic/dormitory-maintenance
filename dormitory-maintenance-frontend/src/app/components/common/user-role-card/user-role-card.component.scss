@@ -1,9 +1,8 @@
 .role-card {
-  justify-content: center;
-  align-items: center;
   padding: 0.5rem 1rem;
-  font: var(--mat-sys-title-small);
+  text-align: center;
   text-transform: uppercase;
+  font: var(--mat-sys-title-small);
   box-shadow: var(--mat-sys-level3);
   border-radius: var(--mat-sys-corner-large);
 
