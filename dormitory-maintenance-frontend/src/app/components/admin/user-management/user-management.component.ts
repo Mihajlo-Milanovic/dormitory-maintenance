@@ -15,11 +15,20 @@ import { MatModules } from '@app/core/ui/material-modules';
 import { UserTable } from '@components/admin/user-table/user-table';
 import { UserCreationForm } from '@components/admin/user-creation-form/user-creation-form';
 import { CsvImportForm } from '@components/admin/csv-import-form/csv-import-form';
+import { ErrorContainerComponent } from '@components/common/error/error-container.component';
 
 @Component({
   selector: 'app-user-management',
   standalone: true,
-  imports: [CommonModule, FormsModule, ...MatModules, UserTable, UserCreationForm, CsvImportForm],
+  imports: [
+    CommonModule,
+    FormsModule,
+    ...MatModules,
+    UserTable,
+    UserCreationForm,
+    CsvImportForm,
+    ErrorContainerComponent,
+  ],
   templateUrl: 'user-management.component.html',
   styleUrl: 'user-management.component.scss',
 })
@@ -37,10 +46,7 @@ export class UserManagementComponent implements OnInit {
 
   ngOnInit(): void {
     this.actions$
-      .pipe(
-        ofType(AdminUsersActions.importUsersCsvFailure, AdminUsersActions.updateUserFailure),
-        takeUntilDestroyed(this.destroyRef),
-      )
+      .pipe(ofType(AdminUsersActions.updateUserFailure), takeUntilDestroyed(this.destroyRef))
       .subscribe(({ error }) => alert(error));
 
     this.loadUsers();

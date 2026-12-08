@@ -12,7 +12,7 @@
             (click)="toggleCsvImport()"
     >
       <mat-icon>NOTE_ADD</mat-icon>
-      Add New User CSV Bulk Import
+      CSV Bulk Import
     </button>
   </div>
 
@@ -35,10 +35,10 @@
     <div class="">
       <p class="">Loading users...</p>
     </div>
-  } @else if (error$ | async; as error) {
-    <div class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-md text-sm mb-6">
+  } @else if ((error$ | async); as error) {
+    <app-error-container>
       {{ error }}
-    </div>
+    </app-error-container>
   } @else {
 
     <app-user-table [users]="(users$|async) ?? []"
