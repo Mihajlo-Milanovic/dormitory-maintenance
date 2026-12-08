@@ -32,7 +32,7 @@ import { ReportSeverity } from '@models/report/report-severity.model';
   standalone: true,
   imports: [CommonModule, FormsModule, MatPaginatorModule],
   templateUrl: './reassignment.component.html',
-  styleUrl: './reassignment.component.css',
+  styleUrl: './reassignment.component.scss',
 })
 export class ReassignmentComponent implements OnInit {
   private readonly store = inject(Store);
@@ -52,12 +52,7 @@ export class ReassignmentComponent implements OnInit {
   protected readonly loading$ = combineLatest([
     this.store.select(selectReportsListStatus),
     this.store.select(selectAdminUsersLoading),
-  ]).pipe(
-    map(
-      ([reportsStatus, usersLoading]) =>
-        reportsStatus === 'init' || usersLoading,
-    ),
-  );
+  ]).pipe(map(([reportsStatus, usersLoading]) => reportsStatus === 'init' || usersLoading));
   protected readonly error$ = combineLatest([
     this.store.select(selectReportsListError),
     this.store.select(selectAdminUsersError),
