@@ -1,8 +1,9 @@
 import { Component, input } from '@angular/core';
 import { roleLabel, UserRole } from '@models/user-role.model';
+import { MatCard } from '@angular/material/card';
 
 @Component({
-  imports: [],
+  imports: [MatCard],
   selector: 'app-user-role-card',
   styleUrl: 'user-role-card.component.scss',
   templateUrl: 'user-role-card.component.html',
