@@ -53,6 +53,11 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'report/:id',
+        loadComponent: () =>
+          import('@components/student/report-detail/report-detail').then((m) => m.ReportDetail),
+      },
+      {
         path: '',
         redirectTo: 'supplies',
         pathMatch: 'full',
