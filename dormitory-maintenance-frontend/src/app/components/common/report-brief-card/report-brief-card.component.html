@@ -1,0 +1,66 @@
+@let report = this.report();
+@if (report) {
+  <mat-card class="main"
+            (click)="seeDetails()"
+  >
+    <mat-card-header class="header">
+
+      <mat-card-title>{{ report.title }}</mat-card-title>
+
+      <div class="tags">
+
+        <div>
+          <app-report-severity [severity]="report.severity"
+                               class="tag"
+          ></app-report-severity>
+
+          <app-badge  class="tag">
+            {{ reportCategoryLabel(report.category) }}
+          </app-badge>
+        </div>
+
+        <app-badge  class="tag">
+          {{ reportStatusLabel(report.status) }}
+        </app-badge>
+
+      </div>
+    </mat-card-header>
+
+    <div class="content">
+
+      <mat-card class="description">
+        <p>{{ report.description }}</p>
+      </mat-card>
+
+      <mat-card>
+        <mat-card-content>
+          <mat-list class="details">
+
+            <li>
+              Location:
+              <p class="detail-info">{{ report.location ? report.location : '- - -' }}</p>
+            </li>
+
+            <li>
+              Assigned to:
+              <p class="detail-info">{{ report.janitorName ?? 'Unassigned' }}</p>
+            </li>
+
+            <li>
+              Student:
+              <p class="detail-info">{{ report.studentName }}</p>
+            </li>
+
+            <li>
+              Created:
+              <p class="detail-info">{{ report.createdAt | date:timeFormat }}</p>
+            </li>
+
+          </mat-list>
+        </mat-card-content>
+
+      </mat-card>
+    </div>
+
+  </mat-card>
+}
