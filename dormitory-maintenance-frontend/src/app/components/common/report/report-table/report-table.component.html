@@ -84,7 +84,7 @@
             class="cell"
             *matCellDef="let report"
         >
-          {{ report.createdAt | date:dateFormat() }}
+          {{ report.createdAt | date:dateFormat }}
         </td>
       </ng-container>
 
@@ -100,7 +100,7 @@
             class="cell"
             *matCellDef="let report"
         >
-          {{ report.updatedAt | date:dateFormat() }}
+          {{ report.updatedAt | date:dateFormat }}
         </td>
       </ng-container>
 

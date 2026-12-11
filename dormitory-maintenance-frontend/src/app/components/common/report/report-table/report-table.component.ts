@@ -6,9 +6,18 @@ import { Report } from '@models/report/report.model';
 import { ReportSortField, SortDirection } from '@models/report/report-query.model';
 import { MatSort, MatSortHeader, Sort } from '@angular/material/sort';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
+import { AppTimeFormat } from '@models/common/time-format.model';
+import { TimeFormatManager } from '@app/shared/util/time-format-manager';
 
 @Component({
-  imports: [...MatModules, ReportSeverityComponent, DatePipe, MatSort, MatSortHeader, MatPaginatorModule],
+  imports: [
+    ...MatModules,
+    ReportSeverityComponent,
+    DatePipe,
+    MatSort,
+    MatSortHeader,
+    MatPaginatorModule,
+  ],
   selector: 'app-report-table',
   styleUrl: 'report-table.component.scss',
   templateUrl: 'report-table.component.html',
@@ -25,7 +34,7 @@ export class ReportTableComponent {
   readonly sortDirection = input<SortDirection>('desc');
   readonly loading = input(false);
   readonly emptyMessage = input('No reports');
-  readonly dateFormat = input<string>();
+  readonly dateFormat = TimeFormatManager.format;
 
   readonly selectedReport = output<Report>();
   readonly pageChange = output<{ pageIndex: number; pageSize: number }>();
