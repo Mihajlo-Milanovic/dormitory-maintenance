@@ -1,0 +1,27 @@
+@let report = this.report();
+
+@if (report) {
+  <mat-card-header class="header">
+
+    <mat-card-title>{{ report.title }}</mat-card-title>
+
+    <div class="tags">
+
+      <div>
+        <app-report-severity [severity]="report.severity"
+                             class="tag"
+        ></app-report-severity>
+
+        <app-badge class="tag">
+          {{ reportCategoryLabel(report.category) }}
+        </app-badge>
+      </div>
+
+      <app-badge class="tag">
+        {{ reportStatusLabel(report.status) }}
+      </app-badge>
+
+    </div>
+
+  </mat-card-header>
+}

@@ -1,0 +1,22 @@
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 1cqh;
+  padding: 1cqh 1cqw;
+  //width: max(fit-content, auto);
+
+  .title {
+    //font: var(--mat-sys-headline-medium);
+  }
+
+  .tags {
+    display: inherit;
+    gap: 1cqw;
+    justify-content: space-between;
+
+    div {
+      display: flex;
+      gap: 1cqw;
+    }
+  }
+}
