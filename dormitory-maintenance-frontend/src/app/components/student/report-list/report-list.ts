@@ -14,7 +14,7 @@ import {
   selectReportsTotal,
 } from '@store/reports/reports.selectors';
 import { MatModules } from '@app/core/ui/material-modules';
-import { ReportTableComponent } from '@components/common/report-table/report-table.component';
+import { ReportTableComponent } from '@components/common/report/report-table/report-table.component';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Report } from '@models/report/report.model';
 import { ReportSortField, SortDirection } from '@models/report/report-query.model';
@@ -39,14 +39,15 @@ export class ReportList implements OnInit {
   private readonly query = this.store.selectSignal(selectReportsQuery);
 
   protected readonly loading = toSignal(
-    this.store.select(selectReportsListStatus).pipe(map((status) => status === 'init' || status === 'loading')),
+    this.store
+      .select(selectReportsListStatus)
+      .pipe(map((status) => status === 'init' || status === 'loading')),
     { initialValue: true },
   );
   protected readonly error = toSignal(this.store.select(selectReportsListError), {
     initialValue: null,
   });
 
-  timeFormat = 'dd.MM.yyyy HH:mm';
   pageSizeOptions = [10, 20, 50];
 
   constructor() {
@@ -57,7 +58,9 @@ export class ReportList implements OnInit {
       const pageSize = this.pageSize();
       const lastPage = Math.max(1, Math.ceil(total / pageSize));
       if (total > 0 && page > lastPage) {
-        this.store.dispatch(ReportsActions.loadReports({ query: { ...this.query(), page: lastPage } }));
+        this.store.dispatch(
+          ReportsActions.loadReports({ query: { ...this.query(), page: lastPage } }),
+        );
       }
     });
   }
