@@ -26,13 +26,25 @@ import {
   selectAdminUsersLoading,
 } from '@store/admin-users/admin-users.selectors';
 import { ReportSeverity } from '@models/report/report-severity.model';
+import { ErrorContainerComponent } from '@components/common/error/error-container.component';
+import { InfoContainerComponent } from '@components/common/info/info-container.component';
+import { ReportBriefCard } from '@components/common/report/report-brief-card/report-brief-card.component';
+import { MatButton } from '@angular/material/button';
+import { MatIcon } from '@angular/material/icon';
 
 @Component({
   selector: 'app-reassignment',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatPaginatorModule],
-  templateUrl: './reassignment.component.html',
-  styleUrl: './reassignment.component.scss',
+  imports: [
+    CommonModule,
+    FormsModule,
+    MatPaginatorModule,
+    ErrorContainerComponent,
+    InfoContainerComponent,
+    ReportBriefCard,
+  ],
+  templateUrl: 'reassignment.component.html',
+  styleUrl: 'reassignment.component.scss',
 })
 export class ReassignmentComponent implements OnInit {
   private readonly store = inject(Store);
@@ -186,4 +198,6 @@ export class ReassignmentComponent implements OnInit {
     if (matchingJanitors.length > 0) return matchingJanitors[0];
     return this.janitors[0];
   }
+
+  protected readonly MatIcon = MatIcon;
 }
