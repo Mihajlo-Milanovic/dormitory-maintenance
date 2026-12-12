@@ -55,8 +55,8 @@ export const routes: Routes = [
       {
         path: 'report/:id',
         loadComponent: () =>
-          import('@components/common/report/report-detail/report-detail').then(
-            (m) => m.ReportDetail,
+          import('@components/common/report/report-detail/report-detail.component').then(
+            (m) => m.ReportDetailComponent,
           ),
       },
       {
@@ -79,8 +79,8 @@ export const routes: Routes = [
       {
         path: ':id',
         loadComponent: () =>
-          import('@components/common/report/report-detail/report-detail').then(
-            (m) => m.ReportDetail,
+          import('@components/common/report/report-detail/report-detail.component').then(
+            (m) => m.ReportDetailComponent,
           ),
       },
       {

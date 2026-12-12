@@ -9,15 +9,26 @@ import {
   selectReportsDetailStatus,
 } from '@store/reports/reports.selectors';
 import { map, switchMap } from 'rxjs';
+import { MatCard, MatCardContent } from '@angular/material/card';
+import { ReportHeaderComponent } from '@components/common/report/report-header/report-header.component';
+import { TimeFormatManager } from '@app/shared/util/time-format-manager';
+import { BadgeComponent } from '@components/common/badge/badge.component';
 
 @Component({
   selector: 'app-report-detail',
   standalone: true,
-  imports: [CommonModule, RouterLink],
-  styleUrl: 'report-detail.css',
-  templateUrl: 'report-detail.html',
+  imports: [
+    CommonModule,
+    RouterLink,
+    MatCard,
+    ReportHeaderComponent,
+    MatCardContent,
+    BadgeComponent,
+  ],
+  styleUrl: 'report-detail.component.scss',
+  templateUrl: 'report-detail.component.html',
 })
-export class ReportDetail implements OnInit {
+export class ReportDetailComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly store = inject(Store);
 
@@ -44,4 +55,6 @@ export class ReportDetail implements OnInit {
       this.store.dispatch(ReportsActions.cancelReport({ id }));
     }
   }
+
+  protected readonly timeFormat = TimeFormatManager.format;
 }

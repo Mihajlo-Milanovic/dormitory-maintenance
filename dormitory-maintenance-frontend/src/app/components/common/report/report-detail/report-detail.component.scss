@@ -1,1 +1,84 @@
-/* Report detail styles */
+.main {
+  padding: 1cqh 1cqw;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  mat-card {
+    width: 75cqw;
+    padding: 1cqh 1cqw;
+  }
+}
+
+.content {
+  padding: 1cqh 1cqw;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5cqh;
+
+  & > div {
+    display: flex;
+    gap: 0.5%;
+  }
+
+  & mat-card {
+    background-color: var(--mat-sys-surface-container-high);
+  }
+
+  .event-list-container {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5%;
+  }
+}
+
+.details-container {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5%;
+
+  & > * {
+    display: inherit;
+    flex-direction: column;
+
+    .info {
+      align-self: flex-end;
+    }
+  }
+}
+
+.event-list {
+  display: flex;
+  flex-direction: column;
+  list-style-type: circle;
+  gap: 5cqh;
+
+  li {
+    display: grid;
+    grid-template-rows: 1fr;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+
+    ::marker {
+      color: red;
+    }
+
+    div {
+      //width: fit-content;
+    }
+
+    .event-status-container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+
+      app-badge {
+        width: 50%;
+        text-align: center;
+      }
+    }
+  }
+}
+

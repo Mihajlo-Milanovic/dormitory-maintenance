@@ -1,7 +1,84 @@
+@let report = (report$ | async) ?? null;
+
+<div class="main">
+  @if (report) {
+    <mat-card>
+      <app-report-header [report]="report"/>
+
+      <mat-card-content class="content">
+
+        <div>
+          <mat-card class="details-container">
+
+            <div class="details">
+              <span>Location: </span>
+              <span class="info">{{ report.location ? report.location : "- - -" }}</span>
+            </div>
+
+            <div class="details">
+              <span>Assigned to: </span>
+              <span class="info">{{ report.janitorName }}</span>
+            </div>
+
+            <div class="details">
+              <span>Time estimate: </span>
+              <span class="info">{{ report.timeEstimateMinutes ? report.timeEstimateMinutes : "- - -" }} m</span>
+            </div>
+
+            <!--                <div class="details">-->
+            <!--                  <span>Last edit: </span>-->
+            <!--                  <span class="info">{{ report. }}</span>-->
+            <!--                </div>-->
+
+            <div class="details">
+              <span>Created: </span>
+              <span class="info">{{ report.createdAt | date:this.timeFormat }}</span>
+            </div>
+
+            <div class="details">
+              <span>Last edit: </span>
+              <span class="info">{{ report.updatedAt | date:this.timeFormat }}</span>
+            </div>
+
+          </mat-card>
+
+          <mat-card class="description">
+            <p>{{ report.description }}</p>
+          </mat-card>
+        </div>
+
+        <mat-card class="event-list-container">
+          <ul class="event-list">
+            @for (event of report.events; track event.id; let last = $last) {
+              <li>
+                <div class="event-info">
+                  <p>{{ event.comment }}</p>
+                  <p>By {{ event.authorName }}</p>
+                </div>
+
+                <div class="event-status-container">
+
+                  {{ event.createdAt | date:this.timeFormat }}
+
+                  <app-badge>{{ event.status }}</app-badge>
+
+                </div>
+              </li>
+            }
+          </ul>
+        </mat-card>
+
+      </mat-card-content>
+    </mat-card>
+  }
+</div>
+
+
 <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
   <div class="mb-6 flex justify-between items-center">
     <div>
-      <a routerLink="/student" class="text-sm font-medium text-indigo-600 hover:text-indigo-900">&larr; Back to My Reports</a>
+      <a routerLink="/student" class="text-sm font-medium text-indigo-600 hover:text-indigo-900">&larr; Back to My
+        Reports</a>
       <h1 class="text-2xl font-bold text-gray-900 mt-2">Report Details</h1>
     </div>
     @if (report$ | async; as report) {
@@ -26,7 +103,8 @@
         <div class="flex justify-between items-start mb-4">
           <div>
             <h2 class="text-xl font-bold text-gray-900">{{ report.title }}</h2>
-            <p class="text-xs text-gray-500 capitalize mt-0.5">Category: {{ report.category }} &bull; Location: {{ report.location }}</p>
+            <p class="text-xs text-gray-500 capitalize mt-0.5">Category: {{ report.category }} &bull;
+              Location: {{ report.location }}</p>
           </div>
           <span
             class="px-3 py-1 inline-flex text-xs font-semibold rounded-full"
@@ -72,7 +150,8 @@
         @if (report.photoUrl) {
           <div class="border-t border-gray-100 pt-4 mt-4">
             <h3 class="text-sm font-medium text-gray-700 mb-2">Photo Attachment</h3>
-            <img [src]="report.photoUrl" alt="Report photo" class="max-h-64 rounded-lg border border-gray-200 object-cover" />
+            <img [src]="report.photoUrl" alt="Report photo"
+                 class="max-h-64 rounded-lg border border-gray-200 object-cover"/>
           </div>
         }
       </div>
@@ -90,13 +169,15 @@
                   }
                   <div class="relative flex space-x-3">
                     <div>
-                      <span class="h-8 w-8 rounded-full bg-indigo-500 flex items-center justify-center ring-8 ring-white text-white text-xs font-bold">
+                      <span
+                        class="h-8 w-8 rounded-full bg-indigo-500 flex items-center justify-center ring-8 ring-white text-white text-xs font-bold">
                         &bull;
                       </span>
                     </div>
                     <div class="min-w-0 flex-1 pt-1.5 flex justify-between space-x-4">
                       <div>
-                        <p class="text-sm font-medium text-gray-900">Status changed to <span class="font-bold">{{ event.status }}</span></p>
+                        <p class="text-sm font-medium text-gray-900">Status changed to <span
+                          class="font-bold">{{ event.status }}</span></p>
                         @if (event.comment) {
                           <p class="text-xs text-gray-500 mt-1">{{ event.comment }}</p>
                         }
