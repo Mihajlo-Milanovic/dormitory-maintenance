@@ -1,5 +1,5 @@
 import { Component, input, output } from '@angular/core';
-import { ReportSeverityComponent } from '@components/common/report-severity/report-severity.component';
+import { ReportSeverityComponent } from '@components/common/report/report-severity/report-severity.component';
 import { MatModules } from '@app/core/ui/material-modules';
 import { DatePipe } from '@angular/common';
 import { Report } from '@models/report/report.model';
