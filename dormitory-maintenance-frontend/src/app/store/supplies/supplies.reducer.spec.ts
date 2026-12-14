@@ -10,8 +10,7 @@ function supply(overrides: Partial<SupplyRequest> = {}): SupplyRequest {
     jobId: 'j1',
     janitorId: 'jan-1',
     janitorName: 'Janitor One',
-    item: 'Copper pipe',
-    quantity: 2,
+    items: [{ id: 'i1', item: 'Copper pipe', quantity: 2 }],
     justification: 'Broken joint',
     status: 'Requested',
     createdAt: '2026-01-01T00:00:00.000Z',
@@ -47,8 +46,7 @@ describe('suppliesReducer', () => {
       initialSuppliesState,
       SuppliesActions.requestSupplies({
         reportId: 'r1',
-        item: 'Copper pipe',
-        quantity: 2,
+        items: [{ item: 'Copper pipe', quantity: 2 }],
       }),
     );
     expect(started.requestingReportIds).toEqual(['r1']);

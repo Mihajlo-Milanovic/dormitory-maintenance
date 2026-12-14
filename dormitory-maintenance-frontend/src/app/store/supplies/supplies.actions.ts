@@ -10,8 +10,7 @@ export const SuppliesActions = createActionGroup({
 
     'Request Supplies': props<{
       reportId: string;
-      item: string;
-      quantity: number;
+      items: { item: string; quantity: number; unit?: string }[];
       justification?: string;
     }>(),
     'Request Supplies Success': props<{ supplyRequest: SupplyRequest }>(),

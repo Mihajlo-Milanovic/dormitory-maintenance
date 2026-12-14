@@ -36,7 +36,7 @@ export class SuppliesEffects {
   requestSupplies$ = createEffect(() =>
     this.actions$.pipe(
       ofType(SuppliesActions.requestSupplies),
-      concatMap(({ reportId, item, quantity, justification }) =>
+      concatMap(({ reportId, items, justification }) =>
         this.store.select(selectReportById(reportId)).pipe(
           take(1),
           switchMap((report) => {
@@ -50,7 +50,7 @@ export class SuppliesEffects {
             }
 
             return this.suppliesService
-              .requestSupplies(report.activeJobId, { item, quantity, justification })
+              .requestSupplies(report.activeJobId, { items, justification })
               .pipe(
                 map((created) =>
                   SuppliesActions.requestSuppliesSuccess({

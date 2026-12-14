@@ -10,8 +10,7 @@ function rawSupply(overrides: Record<string, unknown> = {}): Record<string, unkn
     id: 'sr1',
     jobId: 'j1',
     janitorId: 'jan-1',
-    item: 'Copper pipe',
-    quantity: 2,
+    items: [{ id: 'i1', item: 'Copper pipe', quantity: 2 }],
     justification: 'Broken joint',
     status: 'requested',
     createdAt: '2026-01-01T00:00:00.000Z',
@@ -46,16 +45,14 @@ describe('SuppliesService', () => {
   it('creates a supply request through the job endpoint', async () => {
     const resultPromise = firstValueFrom(
       service.requestSupplies('j1', {
-        item: 'Copper pipe',
-        quantity: 2,
+        items: [{ item: 'Copper pipe', quantity: 2 }],
         justification: 'Broken joint',
       }),
     );
     const request = http.expectOne('/api/v1/jobs/j1/supply-requests');
     expect(request.request.method).toBe('POST');
     expect(request.request.body).toEqual({
-      item: 'Copper pipe',
-      quantity: 2,
+      items: [{ item: 'Copper pipe', quantity: 2 }],
       justification: 'Broken joint',
     });
     request.flush(rawSupply({ job: undefined, jobId: 'j1' }));

@@ -38,8 +38,7 @@ function supply(overrides: Partial<SupplyRequest> = {}): SupplyRequest {
     id: 'sr1',
     reportId: '',
     janitorId: 'jan-1',
-    item: 'Copper pipe',
-    quantity: 2,
+    items: [{ id: 'i1', item: 'Copper pipe', quantity: 2 }],
     status: 'Requested',
     createdAt: '2026-01-01T00:00:00.000Z',
     ...overrides,
@@ -118,15 +117,13 @@ describe('SuppliesEffects', () => {
     actions$.next(
       SuppliesActions.requestSupplies({
         reportId: 'r1',
-        item: 'Copper pipe',
-        quantity: 2,
+        items: [{ item: 'Copper pipe', quantity: 2 }],
         justification: 'Broken joint',
       }),
     );
 
     expect(suppliesService['requestSupplies']).toHaveBeenCalledWith('j1', {
-      item: 'Copper pipe',
-      quantity: 2,
+      items: [{ item: 'Copper pipe', quantity: 2 }],
       justification: 'Broken joint',
     });
     expect(results).toEqual([
@@ -143,8 +140,7 @@ describe('SuppliesEffects', () => {
     actions$.next(
       SuppliesActions.requestSupplies({
         reportId: 'r1',
-        item: 'Copper pipe',
-        quantity: 2,
+        items: [{ item: 'Copper pipe', quantity: 2 }],
       }),
     );
 
@@ -201,8 +197,7 @@ describe('SuppliesEffects', () => {
     actions$.next(
       SuppliesActions.requestSupplies({
         reportId: 'r1',
-        item: 'Copper pipe',
-        quantity: 2,
+        items: [{ item: 'Copper pipe', quantity: 2 }],
       }),
     );
 

@@ -8,9 +8,14 @@ import {
   toApiSupplyStatus,
 } from '@models/supply.mapper';
 
-export interface CreateSupplyPayload {
+export interface CreateSupplyItemPayload {
   item: string;
   quantity: number;
+  unit?: string;
+}
+
+export interface CreateSupplyPayload {
+  items: CreateSupplyItemPayload[];
   justification?: string;
 }
 
