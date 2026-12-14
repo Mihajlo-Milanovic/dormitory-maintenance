@@ -64,13 +64,23 @@
                 <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold capitalize {{ req.status === 'Requested' ? 'bg-yellow-100 text-yellow-800' : req.status === 'Ordered' ? 'bg-blue-100 text-blue-800' : 'bg-green-100 text-green-800' }}">
                   {{ req.status }}
                 </span>
-                <span class="text-xs text-gray-500">Quantity: <strong class="text-gray-700">{{ req.quantity }}</strong></span>
+                <span class="text-xs text-gray-500">Items: <strong class="text-gray-700">{{ req.items.length }}</strong></span>
                 <span class="text-xs text-gray-500">Requested: <strong class="text-gray-700">{{ req.createdAt | date:'medium' }}</strong></span>
               </div>
 
               <div>
-                <h3 class="text-lg font-semibold text-gray-900">{{ req.item }}</h3>
-                <p class="text-sm text-gray-600 mt-1"><span class="font-medium text-gray-700">Justification:</span> {{ req.justification }}</p>
+                <h3 class="text-lg font-semibold text-gray-900">Supply request</h3>
+                <ul class="mt-2 space-y-1">
+                  @for (item of req.items; track item.id) {
+                    <li class="text-sm text-gray-700">
+                      <span class="font-medium">{{ item.item }}</span>
+                      <span class="text-gray-500"> x{{ item.quantity }}</span>
+                    </li>
+                  }
+                </ul>
+                @if (req.justification) {
+                  <p class="text-sm text-gray-600 mt-2"><span class="font-medium text-gray-700">Justification:</span> {{ req.justification }}</p>
+                }
               </div>
 
               <div class="flex flex-wrap gap-x-6 gap-y-1 text-xs text-gray-500 pt-1">

@@ -52,7 +52,8 @@
 .event-list {
   display: flex;
   flex-direction: column;
-  list-style-type: circle;
+  list-style-type: disc;
+  padding-left: 1.25rem;
   gap: 5cqh;
 
   li {

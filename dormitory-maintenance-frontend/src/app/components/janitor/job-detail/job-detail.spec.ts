@@ -92,8 +92,10 @@ describe('JobDetailComponent', () => {
 
   it('dispatches supply requests against the report aggregate', () => {
     const dispatch = vi.spyOn(store, 'dispatch');
-    (component as any).supplyItem = 'Copper pipe';
-    (component as any).supplyQuantity = 2;
+    (component as any).supplyItems = [
+      { item: 'Copper pipe', quantity: 2 },
+      { item: 'Tape', quantity: 1 },
+    ];
     (component as any).supplyJustification = 'Broken joint';
 
     component.onSubmitSupplyRequest();
@@ -101,8 +103,10 @@ describe('JobDetailComponent', () => {
     expect(dispatch).toHaveBeenCalledWith(
       SuppliesActions.requestSupplies({
         reportId: 'r1',
-        item: 'Copper pipe',
-        quantity: 2,
+        items: [
+          { item: 'Copper pipe', quantity: 2 },
+          { item: 'Tape', quantity: 1 },
+        ],
         justification: 'Broken joint',
       }),
     );

@@ -52,16 +52,21 @@
             @for (event of report.events; track event.id; let last = $last) {
               <li>
                 <div class="event-info">
-                  <p>{{ event.comment }}</p>
+                  <p>{{ event.title }}</p>
+                  @if (event.comment) {
+                    <p>{{ event.comment }}</p>
+                  }
                   <p>By {{ event.authorName }}</p>
                 </div>
 
                 <div class="event-status-container">
-
                   {{ event.createdAt | date:this.timeFormat }}
-
-                  <app-badge>{{ event.status }}</app-badge>
-
+                  @if (event.status) {
+                    <app-badge>{{ event.status }}</app-badge>
+                  }
+                  @if (event.severity) {
+                    <app-badge>{{ event.severity }}</app-badge>
+                  }
                 </div>
               </li>
             }
@@ -176,8 +181,13 @@
                     </div>
                     <div class="min-w-0 flex-1 pt-1.5 flex justify-between space-x-4">
                       <div>
-                        <p class="text-sm font-medium text-gray-900">Status changed to <span
-                          class="font-bold">{{ event.status }}</span></p>
+                        <p class="text-sm font-medium text-gray-900">{{ event.title }}</p>
+                        @if (event.status) {
+                          <p class="text-xs text-gray-500 mt-1">Status: <span class="font-bold">{{ event.status }}</span></p>
+                        }
+                        @if (event.severity) {
+                          <p class="text-xs text-gray-500 mt-1">Severity: <span class="font-bold">{{ event.severity }}</span></p>
+                        }
                         @if (event.comment) {
                           <p class="text-xs text-gray-500 mt-1">{{ event.comment }}</p>
                         }

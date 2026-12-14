@@ -37,8 +37,9 @@ export class JobDetailComponent implements OnInit {
   protected statusComment: string = '';
 
   protected showSupplyModal: boolean = false;
-  protected supplyItem: string = '';
-  protected supplyQuantity: number = 1;
+  protected supplyItems: { item: string; quantity: number; unit?: string }[] = [
+    { item: '', quantity: 1 },
+  ];
   protected supplyJustification: string = '';
 
   ngOnInit(): void {
@@ -76,20 +77,38 @@ export class JobDetailComponent implements OnInit {
     this.statusComment = '';
   }
 
-  onSubmitSupplyRequest(): void {
-    if (this.supplyItem && this.supplyQuantity > 0) {
-      this.store.dispatch(
-        SuppliesActions.requestSupplies({
-          reportId: this.jobId,
-          item: this.supplyItem,
-          quantity: this.supplyQuantity,
-          justification: this.supplyJustification,
-        }),
-      );
-      this.showSupplyModal = false;
-      this.supplyItem = '';
-      this.supplyQuantity = 1;
-      this.supplyJustification = '';
+  addSupplyItem(): void {
+    this.supplyItems = [...this.supplyItems, { item: '', quantity: 1 }];
+  }
+
+  removeSupplyItem(index: number): void {
+    if (this.supplyItems.length === 1) {
+      this.supplyItems = [{ item: '', quantity: 1 }];
+      return;
     }
+    this.supplyItems = this.supplyItems.filter((_, i) => i !== index);
+  }
+
+  onSubmitSupplyRequest(): void {
+    const items = this.supplyItems
+      .map((entry) => ({
+        item: entry.item.trim(),
+        quantity: entry.quantity,
+        unit: entry.unit?.trim() || undefined,
+      }))
+      .filter((entry) => entry.item && entry.quantity > 0);
+
+    if (items.length === 0) return;
+
+    this.store.dispatch(
+      SuppliesActions.requestSupplies({
+        reportId: this.jobId,
+        items,
+        justification: this.supplyJustification.trim() || undefined,
+      }),
+    );
+    this.showSupplyModal = false;
+    this.supplyItems = [{ item: '', quantity: 1 }];
+    this.supplyJustification = '';
   }
 }
