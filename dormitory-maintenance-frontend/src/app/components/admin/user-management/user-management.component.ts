@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { Store } from '@ngrx/store';
 import { Actions, ofType } from '@ngrx/effects';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { User } from '@models/user.model';
+import { User } from '@models/user/user.model';
 import { AdminUsersActions } from '@store/admin-users/admin-users.actions';
 import {
   selectAdminUsersError,

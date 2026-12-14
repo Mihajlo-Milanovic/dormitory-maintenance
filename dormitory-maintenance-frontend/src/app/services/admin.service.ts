@@ -1,10 +1,10 @@
 import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 import { ApiService } from '@services/api.service';
-import { ApiUser } from '@models/api-user.model';
-import { User } from '@models/user.model';
+import { ApiUser } from '@models/user/api-user.model';
+import { User } from '@models/user/user.model';
 import { CsvImportResult } from '@models/csv-import-result.model';
-import { mapApiUser, toCreateUserPayload, toUpdateUserPayload } from '@models/user.mapper';
+import { mapApiUser, toCreateUserPayload, toUpdateUserPayload } from '@models/user/user.mapper';
 
 export interface InviteUserResult {
   message: string;

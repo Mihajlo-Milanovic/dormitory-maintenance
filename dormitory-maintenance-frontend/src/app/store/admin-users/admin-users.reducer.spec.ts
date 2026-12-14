@@ -1,7 +1,7 @@
 import { adminUsersReducer } from './admin-users.reducer';
 import { AdminUsersActions } from './admin-users.actions';
 import { initialAdminUsersState } from './admin-users.state';
-import { User } from '@models/user.model';
+import { User } from '@models/user/user.model';
 
 describe('adminUsersReducer', () => {
   const user = (overrides: Partial<User> = {}): User =>

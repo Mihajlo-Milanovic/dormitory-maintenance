@@ -7,7 +7,7 @@ import { AuthEffects } from './auth.effects';
 import { AuthActions } from './auth.actions';
 import { AuthService } from '@services/auth.service';
 import { selectIsAuthenticated } from './auth.selectors';
-import { User } from '@models/user.model';
+import { User } from '@models/user/user.model';
 import { ReportsActions } from '@store/reports/reports.actions';
 import { SuppliesActions } from '@store/supplies/supplies.actions';
 

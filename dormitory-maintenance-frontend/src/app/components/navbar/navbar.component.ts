@@ -14,7 +14,7 @@ import {
   selectNotifications,
   selectUnreadNotificationCount,
 } from '@store/notifications/notifications.selectors';
-import { UserRole } from '@models/user-role.model';
+import { UserRole } from '@models/user/user-role.model';
 import { Screen } from '@models/nav/screen.model';
 import { NotificationsActions } from '@store/notifications/notifications.actions';
 import { AuthActions } from '@store/auth/auth.actions';

@@ -1,4 +1,4 @@
-import { UserRole } from '@models/user-role.model';
+import { UserRole } from '@models/user/user-role.model';
 
 export const JanitorSpecializations = [
   'plumbing',

@@ -2,9 +2,9 @@ import { Component, DestroyRef, inject, input, OnInit, signal } from '@angular/c
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Actions, ofType } from '@ngrx/effects';
 import { MatModules } from '@app/core/ui/material-modules';
-import { roleLabel } from '@models/user-role.model';
+import { roleLabel } from '@models/user/user-role.model';
 import { specializationLabel } from '@models/janitor-specialication.model';
-import { User } from '@models/user.model';
+import { User } from '@models/user/user.model';
 import { Store } from '@ngrx/store';
 import { AdminUsersActions } from '@store/admin-users/admin-users.actions';
 import { MatCard, MatCardContent, MatCardHeader } from '@angular/material/card';

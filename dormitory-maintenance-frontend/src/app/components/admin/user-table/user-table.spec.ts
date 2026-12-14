@@ -3,7 +3,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { provideStore } from '@ngrx/store';
 import { Store } from '@ngrx/store';
 import { Subject } from 'rxjs';
-import { User } from '@models/user.model';
+import { User } from '@models/user/user.model';
 import { AdminUsersActions } from '@store/admin-users/admin-users.actions';
 import { UserTable } from './user-table';
 

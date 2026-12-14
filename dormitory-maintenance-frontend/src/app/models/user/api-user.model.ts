@@ -1,5 +1,5 @@
 import { JanitorSpecialization } from '@models/janitor-specialication.model';
-import { UserRole } from '@models/user-role.model';
+import { UserRole } from '@models/user/user-role.model';
 
 /** Raw user shape returned by the backend (`active` / `specializations[]`). */
 export interface ApiUser {

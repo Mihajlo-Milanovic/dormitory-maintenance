@@ -3,7 +3,7 @@ import { CanActivateFn, Router } from '@angular/router';
 import { Store } from '@ngrx/store';
 import { filter, map, switchMap, take } from 'rxjs';
 import { selectAuthInitialized, selectUserRole } from '@store/auth/auth.selectors';
-import { UserRole } from '@models/user-role.model';
+import { UserRole } from '@models/user/user-role.model';
 
 export const roleGuard = (allowedRoles: UserRole[]): CanActivateFn => {
   return () => {

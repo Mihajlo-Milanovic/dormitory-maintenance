@@ -1,7 +1,7 @@
 import { authReducer } from './auth.reducer';
 import { AuthActions } from './auth.actions';
 import { initialAuthState } from './auth.state';
-import { User } from '@models/user.model';
+import { User } from '@models/user/user.model';
 
 describe('authReducer session lifecycle', () => {
   const user: User = {

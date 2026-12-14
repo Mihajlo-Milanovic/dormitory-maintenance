@@ -1,6 +1,6 @@
 import { Component, input } from '@angular/core';
 import { UserRoleCardComponent } from '@components/common/user-role-card/user-role-card.component';
-import { User } from '@models/user.model';
+import { User } from '@models/user/user.model';
 
 @Component({
   imports: [UserRoleCardComponent],

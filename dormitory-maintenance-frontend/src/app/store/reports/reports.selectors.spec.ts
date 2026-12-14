@@ -1,6 +1,6 @@
 import { Report } from '@models/report/report.model';
 import { ReportStatus } from '@models/report/report-status.model';
-import { User } from '@models/user.model';
+import { User } from '@models/user/user.model';
 import {
   selectActiveJob,
   selectAllReports,

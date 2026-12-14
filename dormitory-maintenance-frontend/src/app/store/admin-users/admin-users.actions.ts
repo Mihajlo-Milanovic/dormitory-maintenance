@@ -1,5 +1,5 @@
 import { createActionGroup, emptyProps, props } from '@ngrx/store';
-import { User } from '@models/user.model';
+import { User } from '@models/user/user.model';
 import { CsvImportResult } from '@models/csv-import-result.model';
 
 export const AdminUsersActions = createActionGroup({

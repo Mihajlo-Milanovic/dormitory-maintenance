@@ -1,5 +1,5 @@
 import { Component, input } from '@angular/core';
-import { roleLabel, UserRole } from '@models/user-role.model';
+import { roleLabel, UserRole } from '@models/user/user-role.model';
 import { MatCard } from '@angular/material/card';
 
 @Component({

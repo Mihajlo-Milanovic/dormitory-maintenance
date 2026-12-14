@@ -3,7 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AdminService } from '@services/admin.service';
-import { ApiUser } from '@models/api-user.model';
+import { ApiUser } from '@models/user/api-user.model';
 
 const rawUser: ApiUser = {
   id: 'u1',

@@ -8,7 +8,7 @@ import {
   LoginResponse,
   RefreshTokenResponse,
 } from '@models/auth.model';
-import { User } from '@models/user.model';
+import { User } from '@models/user/user.model';
 
 export type AuthSessionEvent = 'login' | 'logout';
 

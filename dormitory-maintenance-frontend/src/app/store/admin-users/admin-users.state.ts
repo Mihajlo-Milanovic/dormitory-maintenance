@@ -1,4 +1,4 @@
-import { User } from '@models/user.model';
+import { User } from '@models/user/user.model';
 import { CsvImportResult } from '@models/csv-import-result.model';
 
 export interface AdminUsersState {

@@ -6,7 +6,7 @@ import { Actions, ofType } from '@ngrx/effects';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { combineLatest, map } from 'rxjs';
 import { Report } from '@models/report/report.model';
-import { User } from '@models/user.model';
+import { User } from '@models/user/user.model';
 import { JanitorSpecialization, specializationLabel } from '@models/janitor-specialication.model';
 import { ReportsActions } from '@store/reports/reports.actions';
 import {

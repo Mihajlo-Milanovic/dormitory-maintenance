@@ -4,7 +4,7 @@ import { Observable, Subject, of, throwError } from 'rxjs';
 import { AdminUsersEffects } from './admin-users.effects';
 import { AdminUsersActions } from './admin-users.actions';
 import { AdminService } from '@services/admin.service';
-import { User } from '@models/user.model';
+import { User } from '@models/user/user.model';
 import { CsvImportResult } from '@models/csv-import-result.model';
 import { getHttpErrorMessage } from '@app/shared/util/http-error-message';
 

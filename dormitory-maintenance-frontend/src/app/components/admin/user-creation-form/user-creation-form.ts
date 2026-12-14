@@ -5,12 +5,12 @@ import {
   JanitorSpecializations,
   specializationLabel,
 } from '@models/janitor-specialication.model';
-import { roleLabel, UserRole, UserRoles } from '@models/user-role.model';
+import { roleLabel, UserRole, UserRoles } from '@models/user/user-role.model';
 import { Actions, ofType } from '@ngrx/effects';
 import { AdminUsersActions } from '@store/admin-users/admin-users.actions';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { User } from '@models/user.model';
+import { User } from '@models/user/user.model';
 import { Store } from '@ngrx/store';
 import { ErrorContainerComponent } from '@components/common/error/error-container.component';
 

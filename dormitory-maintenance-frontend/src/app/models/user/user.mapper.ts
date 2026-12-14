@@ -1,6 +1,6 @@
-import { ApiCreateUserPayload, ApiUpdateUserPayload, ApiUser } from '@models/api-user.model';
+import { ApiCreateUserPayload, ApiUpdateUserPayload, ApiUser } from '@models/user/api-user.model';
 import { JanitorSpecialization } from '@models/janitor-specialication.model';
-import { User } from '@models/user.model';
+import { User } from '@models/user/user.model';
 
 /** Backend users use `active` and a specialization list; the UI keeps the full list. */
 export function mapApiUser(raw: ApiUser): User {

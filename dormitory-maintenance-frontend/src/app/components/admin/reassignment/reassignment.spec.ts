@@ -4,7 +4,7 @@ import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { Subject } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { Report } from '@models/report/report.model';
-import { User } from '@models/user.model';
+import { User } from '@models/user/user.model';
 import { AdminUsersActions } from '@store/admin-users/admin-users.actions';
 import { ReportsActions } from '@store/reports/reports.actions';
 import { ReassignmentComponent } from './reassignment.component';

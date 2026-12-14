@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { ApiUser } from '@models/api-user.model';
-import { mapApiUser, toCreateUserPayload, toUpdateUserPayload } from '@models/user.mapper';
+import { ApiUser } from '@models/user/api-user.model';
+import { mapApiUser, toCreateUserPayload, toUpdateUserPayload } from '@models/user/user.mapper';
 
 const raw: ApiUser = {
   id: 'u1',

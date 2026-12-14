@@ -1,6 +1,6 @@
 import { createActionGroup, emptyProps, props } from '@ngrx/store';
 import { ActivateAccountRequest, LoginRequest } from '@models/auth.model';
-import { User } from '@models/user.model';
+import { User } from '@models/user/user.model';
 
 export type AuthSessionEvent = 'login' | 'logout';
 
