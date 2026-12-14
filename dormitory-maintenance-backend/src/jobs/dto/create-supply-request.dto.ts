@@ -1,6 +1,17 @@
-import { IsInt, IsNotEmpty, IsOptional, IsString, Min } from 'class-validator';
+import { Type } from 'class-transformer';
+import {
+  ArrayMaxSize,
+  ArrayMinSize,
+  IsArray,
+  IsInt,
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+  Min,
+  ValidateNested,
+} from 'class-validator';
 
-export class CreateSupplyRequestDto {
+export class CreateSupplyItemDto {
   @IsString()
   @IsNotEmpty()
   item: string;
@@ -8,6 +19,19 @@ export class CreateSupplyRequestDto {
   @IsInt()
   @Min(1)
   quantity: number;
+
+  @IsOptional()
+  @IsString()
+  unit?: string;
+}
+
+export class CreateSupplyRequestDto {
+  @IsArray()
+  @ArrayMinSize(1)
+  @ArrayMaxSize(50)
+  @ValidateNested({ each: true })
+  @Type(() => CreateSupplyItemDto)
+  items: CreateSupplyItemDto[];
 
   @IsOptional()
   @IsString()

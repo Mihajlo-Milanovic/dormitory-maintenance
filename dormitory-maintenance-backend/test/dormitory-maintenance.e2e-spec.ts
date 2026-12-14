@@ -206,14 +206,17 @@ describe('Dormitory Maintenance System (e2e)', () => {
       .post(`/api/v1/jobs/${jobId}/supply-requests`)
       .set('Authorization', `Bearer ${janitorToken}`)
       .send({
-        item: 'Rubber Washer',
-        quantity: 2,
+        items: [
+          { item: 'Rubber Washer', quantity: 2 },
+          { item: 'Pipe tape', quantity: 1 },
+        ],
         justification: 'Worn out faucet washer needs replacement',
       })
       .expect(201);
 
     expect(supplyRes.body).toHaveProperty('id');
-    expect(supplyRes.body.item).toBe('Rubber Washer');
+    expect(supplyRes.body.items).toHaveLength(2);
+    expect(supplyRes.body.items[0].item).toBe('Rubber Washer');
     supplyRequestId = supplyRes.body.id;
   });
 

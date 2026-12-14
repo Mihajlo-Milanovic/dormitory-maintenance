@@ -8,7 +8,8 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import { NotificationsService } from '../notifications/notifications.service.js';
 import { UpdateJobDto } from './dto/update-job.dto.js';
 import { CreateSupplyRequestDto } from './dto/create-supply-request.dto.js';
-import { ReportStatus, EventType } from '@prisma/client';
+import { ReportStatus } from '@prisma/client';
+import { ReportEventType, reportEventData } from '../reports/report-event.types.js';
 
 @Injectable()
 export class JobsService {
@@ -35,6 +36,16 @@ export class JobsService {
       const updateData: any = {};
       if (dto.estimateMinutes !== undefined) {
         updateData.estimateMinutes = dto.estimateMinutes;
+        if (dto.estimateMinutes !== job.estimateMinutes) {
+          await tx.reportEvent.create({
+            data: reportEventData({
+              reportId: job.reportId,
+              actorId: janitorId,
+              type: ReportEventType.time_estimate_updated,
+              comment: dto.comment,
+            }),
+          });
+        }
       }
 
       if (dto.status && dto.status !== job.report.status) {
@@ -55,15 +66,22 @@ export class JobsService {
           updateData.finishedAt = new Date();
         }
 
+        const type =
+          dto.status === ReportStatus.Repair_in_progress
+            ? ReportEventType.job_started
+            : dto.status === ReportStatus.Finished
+              ? ReportEventType.job_finished
+              : ReportEventType.status_change;
+
         await tx.reportEvent.create({
-          data: {
+          data: reportEventData({
             reportId: job.reportId,
             actorId: janitorId,
-            eventType: EventType.status_change,
+            type,
             fromStatus: job.report.status,
             toStatus: dto.status,
-            comment: dto.comment || `Job status updated to ${dto.status}`,
-          },
+            comment: dto.comment,
+          }),
         });
       }
 
@@ -72,7 +90,7 @@ export class JobsService {
         data: updateData,
         include: {
           report: { include: { attachments: true } },
-          supplyRequests: true,
+          supplyRequests: { include: { items: true } },
         },
       });
 
@@ -116,26 +134,39 @@ export class JobsService {
         data: {
           jobId,
           janitorId,
-          item: dto.item,
-          quantity: dto.quantity,
           justification: dto.justification,
+          items: {
+            create: dto.items.map((item) => ({
+              item: item.item,
+              quantity: item.quantity,
+              unit: item.unit,
+            })),
+          },
+        },
+        include: {
+          items: true,
+          job: { include: { report: true } },
+          janitor: { select: { id: true, name: true, email: true } },
         },
       });
 
-      await tx.report.update({
-        where: { id: job.reportId },
-        data: { status: ReportStatus.Waiting_for_supplies },
-      });
+      const statusChanged = job.report.status !== ReportStatus.Waiting_for_supplies;
+      if (statusChanged) {
+        await tx.report.update({
+          where: { id: job.reportId },
+          data: { status: ReportStatus.Waiting_for_supplies },
+        });
+      }
 
       await tx.reportEvent.create({
-        data: {
+        data: reportEventData({
           reportId: job.reportId,
           actorId: janitorId,
-          eventType: EventType.status_change,
-          fromStatus: job.report.status,
-          toStatus: ReportStatus.Waiting_for_supplies,
-          comment: `Supply requested: ${dto.item} (x${dto.quantity})`,
-        },
+          type: ReportEventType.supply_requested,
+          fromStatus: statusChanged ? job.report.status : undefined,
+          toStatus: statusChanged ? ReportStatus.Waiting_for_supplies : undefined,
+          comment: dto.justification,
+        }),
       });
 
       return sr;

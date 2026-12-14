@@ -1,4 +1,4 @@
-import { IsEnum, IsOptional, IsISO8601 } from 'class-validator';
+import { IsEnum, IsISO8601, IsOptional, IsString } from 'class-validator';
 import { SupplyStatus } from '@prisma/client';
 
 export class UpdateSupplyRequestDto {
@@ -9,4 +9,8 @@ export class UpdateSupplyRequestDto {
   @IsOptional()
   @IsISO8601()
   arrivalAt?: string;
+
+  @IsOptional()
+  @IsString()
+  comment?: string;
 }

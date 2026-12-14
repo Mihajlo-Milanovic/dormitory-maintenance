@@ -15,7 +15,8 @@ import {
   ReportSortField,
   ReportSortDirection,
 } from './dto/list-reports-query.dto.js';
-import { Role, ReportStatus, EventType, Prisma } from '@prisma/client';
+import { Role, ReportStatus, Prisma } from '@prisma/client';
+import { ReportEventType, reportEventData } from './report-event.types.js';
 
 const REPORT_SORT_ORDER: Record<
   ReportSortField,
@@ -64,13 +65,12 @@ export class ReportsService {
       });
 
       await tx.reportEvent.create({
-        data: {
+        data: reportEventData({
           reportId: newReport.id,
           actorId: studentId,
-          eventType: EventType.status_change,
+          type: ReportEventType.report_created,
           toStatus: ReportStatus.Waiting,
-          comment: 'Report created',
-        },
+        }),
       });
 
       return newReport;
@@ -212,7 +212,7 @@ export class ReportsService {
         jobs: {
           include: {
             janitor: { select: { id: true, name: true, email: true } },
-            supplyRequests: true,
+            supplyRequests: { include: { items: true } },
           },
         },
         events: {
@@ -246,15 +246,35 @@ export class ReportsService {
           'Cannot edit report after it has been accepted or processed',
         );
       }
-      const updated = await this.prisma.report.update({
-        where: { id },
-        data: {
-          category: dto.category,
-          title: dto.title,
-          description: dto.description,
-          location: dto.location,
-        },
-        include: { attachments: true },
+      const updated = await this.prisma.$transaction(async (tx) => {
+        const up = await tx.report.update({
+          where: { id },
+          data: {
+            category: dto.category,
+            title: dto.title,
+            description: dto.description,
+            location: dto.location,
+          },
+          include: { attachments: true },
+        });
+
+        const changed =
+          (dto.category !== undefined && dto.category !== report.category) ||
+          (dto.title !== undefined && dto.title !== report.title) ||
+          (dto.description !== undefined && dto.description !== report.description) ||
+          (dto.location !== undefined && dto.location !== report.location);
+
+        if (changed) {
+          await tx.reportEvent.create({
+            data: reportEventData({
+              reportId: id,
+              actorId: user.id,
+              type: ReportEventType.report_updated,
+            }),
+          });
+        }
+
+        return up;
       });
       void this.notifications.broadcastToRole(
         'admin',
@@ -266,31 +286,35 @@ export class ReportsService {
 
     if (user.role === Role.admin) {
       const updated = await this.prisma.$transaction(async (tx) => {
-        const updateData: any = {};
-        let eventData: any = null;
+        const updateData: Prisma.ReportUpdateInput = {};
+        const events: Prisma.ReportEventUncheckedCreateInput[] = [];
 
         if (dto.severity && dto.severity !== report.severity) {
           updateData.severity = dto.severity;
-          eventData = {
-            reportId: id,
-            actorId: user.id,
-            eventType: EventType.severity_change,
-            fromSeverity: report.severity,
-            toSeverity: dto.severity,
-            comment: dto.comment || 'Severity adjusted by Administrator',
-          };
+          events.push(
+            reportEventData({
+              reportId: id,
+              actorId: user.id,
+              type: ReportEventType.severity_change,
+              fromSeverity: report.severity,
+              toSeverity: dto.severity,
+              comment: dto.comment,
+            }),
+          );
         }
 
         if (dto.status && dto.status !== report.status) {
           updateData.status = dto.status;
-          eventData = {
-            reportId: id,
-            actorId: user.id,
-            eventType: EventType.status_change,
-            fromStatus: report.status,
-            toStatus: dto.status,
-            comment: dto.comment || 'Status adjusted by Administrator',
-          };
+          events.push(
+            reportEventData({
+              reportId: id,
+              actorId: user.id,
+              type: ReportEventType.status_change,
+              fromStatus: report.status,
+              toStatus: dto.status,
+              comment: dto.comment,
+            }),
+          );
         }
 
         const up = await tx.report.update({
@@ -299,8 +323,8 @@ export class ReportsService {
           include: { attachments: true, jobs: true },
         });
 
-        if (eventData) {
-          await tx.reportEvent.create({ data: eventData });
+        if (events.length) {
+          await tx.reportEvent.createMany({ data: events });
         }
 
         return up;
@@ -338,14 +362,13 @@ export class ReportsService {
       });
 
       await tx.reportEvent.create({
-        data: {
+        data: reportEventData({
           reportId: id,
           actorId: studentId,
-          eventType: EventType.status_change,
+          type: ReportEventType.report_cancelled,
           fromStatus: ReportStatus.Waiting,
           toStatus: ReportStatus.Cancelled,
-          comment: 'Report cancelled by student',
-        },
+        }),
       });
 
       return up;
@@ -372,7 +395,6 @@ export class ReportsService {
       });
 
       let newStatus: ReportStatus = ReportStatus.Waiting;
-      let comment = dto.comment || 'Report reassigned by Administrator';
 
       if (dto.newJanitorId) {
         const janitor = await tx.user.findUnique({
@@ -390,7 +412,6 @@ export class ReportsService {
           },
         });
         newStatus = ReportStatus.Accepted;
-        comment = `Report reassigned to janitor ${janitor.name}`;
       }
 
       const up = await tx.report.update({
@@ -400,14 +421,14 @@ export class ReportsService {
       });
 
       await tx.reportEvent.create({
-        data: {
+        data: reportEventData({
           reportId,
           actorId: adminId,
-          eventType: EventType.status_change,
+          type: ReportEventType.job_reassigned,
           fromStatus: report.status,
           toStatus: newStatus,
-          comment,
-        },
+          comment: dto.comment,
+        }),
       });
 
       await tx.auditLog.create({
@@ -479,14 +500,13 @@ export class ReportsService {
       });
 
       await tx.reportEvent.create({
-        data: {
+        data: reportEventData({
           reportId,
           actorId: janitorId,
-          eventType: EventType.status_change,
+          type: ReportEventType.job_accepted,
           fromStatus: ReportStatus.Waiting,
           toStatus: ReportStatus.Accepted,
-          comment: 'Job accepted by janitor',
-        },
+        }),
       });
 
       return j;
