@@ -4,12 +4,16 @@
   display: flex;
   gap: 1cqw;
   padding: 1cqh 1cqw;
+  justify-content: start;
+  align-items: center;
+
   box-shadow: var(--mat-sys-level5);
   border-radius: var(--mat-sys-corner-medium);
   background-color: var(--mat-sys-primary);
   color: var(--mat-sys-on-primary);
 
-  button {
+  .icon {
+    cursor: pointer;
     color: var(--mat-sys-on-primary-fixed-dim);
   }
 }

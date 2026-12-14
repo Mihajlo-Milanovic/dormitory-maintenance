@@ -3,7 +3,7 @@ import { MatIcon } from '@angular/material/icon';
 import { MatIconButton } from '@angular/material/button';
 
 @Component({
-  imports: [MatIcon, MatIconButton],
+  imports: [MatIcon],
   selector: 'app-info-container',
   styleUrl: 'info-container.component.scss',
   templateUrl: 'info-container.component.html',
