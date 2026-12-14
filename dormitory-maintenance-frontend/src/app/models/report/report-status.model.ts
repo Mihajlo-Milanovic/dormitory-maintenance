@@ -1,4 +1,4 @@
-export const ReportStatus = [
+export const reportStatuses = [
   'Waiting',
   'Accepted',
   'Repair in progress',
@@ -7,7 +7,7 @@ export const ReportStatus = [
   'Cancelled',
 ] as const;
 
-export type ReportStatus = (typeof ReportStatus)[number];
+export type ReportStatus = (typeof reportStatuses)[number];
 
 const REPORT_STATUS_LABELS: Record<ReportStatus, { display: string; weight: number }> = {
   Waiting: { display: 'Waiting', weight: 0 },

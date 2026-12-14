@@ -1,6 +1,6 @@
-export const ReportSeverity = ['Low', 'Medium', 'High', 'Critical'] as const;
+export const reportSeverities = ['Low', 'Medium', 'High', 'Critical'] as const;
 
-export type ReportSeverity = (typeof ReportSeverity)[number];
+export type ReportSeverity = (typeof reportSeverities)[number];
 
 const REPORT_SEVERITY_LABELS: Record<ReportSeverity, string> = {
   Low: 'Low',

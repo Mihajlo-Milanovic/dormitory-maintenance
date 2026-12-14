@@ -1,11 +1,9 @@
-import {
-  CreateReportRequest,
-} from '@models/report/create-report-request.model';
+import { CreateReportRequest } from '@models/report/create-report-request.model';
 import { Paginated } from '@models/common/paginated.model';
 import { ReportQuery } from '@models/report/report-query.model';
-import { ReportCategory } from '@models/report/report-category.model';
+import { reportCategories, ReportCategory } from '@models/report/report-category.model';
 import { ReportEvent, ReportEventType } from '@models/report/report-event.model';
-import { ReportSeverity } from '@models/report/report-severity.model';
+import { reportSeverities, ReportSeverity } from '@models/report/report-severity.model';
 import { ReportStatus } from '@models/report/report-status.model';
 import { Report, ReportJob } from '@models/report/report.model';
 
@@ -60,11 +58,11 @@ export function toApiReportStatus(status: ReportStatus): string {
 }
 
 function mapCategory(value: unknown): ReportCategory | undefined {
-  return oneOf(ReportCategory, value);
+  return oneOf(reportCategories, value);
 }
 
 function mapSeverity(value: unknown): ReportSeverity | undefined {
-  return oneOf(ReportSeverity, value);
+  return oneOf(reportSeverities, value);
 }
 
 function mapEventType(value: unknown): ReportEventType {
@@ -121,7 +119,11 @@ function latest(jobs: ReportJob[], unfinishedOnly: boolean): ReportJob | undefin
 function mapAttachments(raw: unknown): string[] {
   return array(raw)
     .map((attachment) =>
-      typeof attachment === 'string' ? attachment : record(attachment) ? text(attachment['url']) : undefined,
+      typeof attachment === 'string'
+        ? attachment
+        : record(attachment)
+          ? text(attachment['url'])
+          : undefined,
     )
     .filter((url): url is string => !!url);
 }
@@ -167,9 +169,7 @@ export function mapApiReport(raw: unknown): Report {
       .filter((event): event is ReportEvent => event !== null),
     createdAt: timestamp(raw['createdAt']) ?? new Date(0).toISOString(),
     updatedAt:
-      timestamp(raw['updatedAt']) ??
-      timestamp(raw['createdAt']) ??
-      new Date(0).toISOString(),
+      timestamp(raw['updatedAt']) ?? timestamp(raw['createdAt']) ?? new Date(0).toISOString(),
   };
 }
 
@@ -212,9 +212,7 @@ export function toApiReportQuery(query: ReportQuery): Record<string, unknown> {
 }
 
 /** Converts the UI create form model to the backend DTO. */
-export function toApiCreateReportPayload(
-  request: CreateReportRequest,
-): Record<string, unknown> {
+export function toApiCreateReportPayload(request: CreateReportRequest): Record<string, unknown> {
   return {
     title: request.title,
     description: request.description,
