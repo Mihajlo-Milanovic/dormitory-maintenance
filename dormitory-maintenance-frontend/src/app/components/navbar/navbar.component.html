@@ -27,7 +27,6 @@
           <mat-nav-list class="menu-nav-button-list">
             @for (screen of screens[currentUser.role]; track screen.name) {
               <a mat-list-item
-                 // [matButton]="rlaSupply.isActive ? 'outlined' : 'tonal'"
                  routerLinkActive
                  #rlaSupply="routerLinkActive"
                  [activated]="rlaSupply.isActive"
@@ -42,7 +41,26 @@
                 </div>
               </a>
             }
+
           </mat-nav-list>
+
+          <mat-nav-list class="menu-nav-button-list settings">
+            <a mat-list-item
+               routerLinkActive
+               #rlaSupply="routerLinkActive"
+               [activated]="rlaSupply.isActive"
+               [routerLink]="currentUser.role + '/settings'"
+               [routerLinkActiveOptions]="{exact:true}"
+               class="menu-nav-button settings-button"
+            >
+              <div>
+                <mat-icon>SETTINGS</mat-icon>
+                <span>Settings</span>
+                <div></div>
+              </div>
+            </a>
+          </mat-nav-list>
+
         }
 
         <div class="user">
