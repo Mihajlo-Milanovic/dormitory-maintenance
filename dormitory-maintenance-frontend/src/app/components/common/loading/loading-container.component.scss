@@ -1,0 +1,12 @@
+.loading-main {
+  display: flex;
+  gap: 4cqw;
+  padding: 4cqh 4cqw;
+  justify-content: center;
+  align-items: center;
+
+  box-shadow: var(--mat-sys-level5);
+  border-radius: var(--mat-sys-corner-medium);
+  background-color: var(--mat-sys-surface-container-high);
+  color: var(--mat-sys-on-surface);
+}
