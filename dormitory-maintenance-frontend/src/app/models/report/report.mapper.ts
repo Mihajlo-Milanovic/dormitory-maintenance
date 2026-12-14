@@ -2,7 +2,12 @@ import { CreateReportRequest } from '@models/report/create-report-request.model'
 import { Paginated } from '@models/common/paginated.model';
 import { ReportQuery } from '@models/report/report-query.model';
 import { reportCategories, ReportCategory } from '@models/report/report-category.model';
-import { ReportEvent, ReportEventType } from '@models/report/report-event.model';
+import {
+  ReportEvent,
+  ReportEventType,
+  reportEventTitles,
+  reportEventTypes,
+} from '@models/report/report-event.model';
 import { reportSeverities, ReportSeverity } from '@models/report/report-severity.model';
 import { ReportStatus } from '@models/report/report-status.model';
 import { Report, ReportJob } from '@models/report/report.model';
@@ -66,9 +71,14 @@ function mapSeverity(value: unknown): ReportSeverity | undefined {
 }
 
 function mapEventType(value: unknown): ReportEventType {
-  return value === 'severity_change' || value === 'severity change'
-    ? 'severity_change'
-    : 'status_change';
+  if (typeof value !== 'string') return 'status_change';
+  const normalized = value.trim().toLowerCase().replace(/[\s-]+/g, '_');
+  if ((reportEventTypes as readonly string[]).includes(normalized)) {
+    return normalized as ReportEventType;
+  }
+  if (normalized === 'statuschange') return 'status_change';
+  if (normalized === 'severitychange') return 'severity_change';
+  return 'status_change';
 }
 
 export function mapReportEvent(raw: unknown, fallbackId = 'event'): ReportEvent | null {
@@ -78,9 +88,11 @@ export function mapReportEvent(raw: unknown, fallbackId = 'event'): ReportEvent 
   if (!createdAt) return null;
 
   const actor = record(raw['actor']) ? raw['actor'] : undefined;
+  const type = mapEventType(raw['eventType'] ?? raw['type']);
   return {
     id: text(raw['id']) ?? fallbackId,
-    type: mapEventType(raw['eventType'] ?? raw['type']),
+    type,
+    title: text(raw['title']) ?? reportEventTitles[type],
     status: mapReportStatus(raw['toStatus']) ?? mapReportStatus(raw['status']),
     previousStatus: mapReportStatus(raw['fromStatus']),
     severity: mapSeverity(raw['toSeverity']) ?? mapSeverity(raw['severity']),

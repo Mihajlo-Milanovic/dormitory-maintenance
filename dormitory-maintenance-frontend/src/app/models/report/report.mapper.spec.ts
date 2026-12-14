@@ -97,6 +97,7 @@ describe('report mapper', () => {
       {
         id: 'e1',
         type: 'status_change',
+        title: 'Status changed',
         status: 'Repair in progress',
         previousStatus: 'Accepted',
         severity: undefined,

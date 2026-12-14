@@ -6,8 +6,7 @@ function rawSupply(overrides: Record<string, unknown> = {}): Record<string, unkn
     id: 'sr1',
     jobId: 'j1',
     janitorId: 'jan-1',
-    item: 'Copper pipe',
-    quantity: 2,
+    items: [{ id: 'i1', item: 'Copper pipe', quantity: 2 }],
     justification: 'Broken joint',
     status: 'requested',
     createdAt: '2026-01-01T00:00:00.000Z',
@@ -37,13 +36,14 @@ describe('supply mapper', () => {
       jobId: 'j1',
       janitorId: 'jan-1',
       janitorName: 'Janitor One',
-      item: 'Copper pipe',
-      quantity: 2,
       justification: 'Broken joint',
       status: 'Requested',
       createdAt: '2026-01-01T00:00:00.000Z',
       updatedAt: '2026-01-02T00:00:00.000Z',
     });
+    expect(supply.items).toEqual([
+      { id: 'i1', item: 'Copper pipe', quantity: 2, unit: undefined },
+    ]);
   });
 
   it('uses a top-level report id and arrival time when present', () => {
@@ -70,5 +70,18 @@ describe('supply mapper', () => {
   it('maps supply lists', () => {
     expect(mapApiSupplyList([rawSupply()])).toHaveLength(1);
     expect(mapApiSupplyList(null)).toEqual([]);
+  });
+
+  it('falls back to legacy single-item payloads', () => {
+    const supply = mapApiSupply({
+      ...rawSupply(),
+      items: undefined,
+      item: 'Old valve',
+      quantity: 3,
+    });
+
+    expect(supply.items).toEqual([
+      { id: 'sr1-item-0', item: 'Old valve', quantity: 3 },
+    ]);
   });
 });

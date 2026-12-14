@@ -1,13 +1,19 @@
 export type SupplyStatus = 'Requested' | 'Ordered' | 'Delivered';
 
+export interface SupplyRequestItem {
+  id: string;
+  item: string;
+  quantity: number;
+  unit?: string;
+}
+
 export interface SupplyRequest {
   id: string;
   reportId: string;
   jobId?: string;
   janitorId: string;
   janitorName?: string;
-  item: string;
-  quantity: number;
+  items: SupplyRequestItem[];
   justification?: string;
   status: SupplyStatus;
   arrivalAt?: string;
@@ -17,7 +23,6 @@ export interface SupplyRequest {
 
 export interface CreateSupplyRequestDto {
   reportId: string;
-  item: string;
-  quantity: number;
+  items: { item: string; quantity: number; unit?: string }[];
   justification?: string;
 }

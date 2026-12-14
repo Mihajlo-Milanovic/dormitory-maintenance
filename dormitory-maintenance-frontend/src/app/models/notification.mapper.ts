@@ -46,7 +46,12 @@ export function mapNotification(value: unknown): AppNotification | null {
     'job.reassigned': { title: 'Job reassigned', message: `${label} was assigned to you.` },
     'supply.updated': {
       title: 'Supply request updated',
-      message: `${text(payload['item']) ?? 'Supply request'}: ${text(payload['status'])?.replaceAll('_', ' ') ?? 'updated'}.`,
+      message: (() => {
+        const items = Array.isArray(payload['items']) ? payload['items'] : [];
+        const first = text((items[0] as Record<string, unknown> | undefined)?.['item']) ?? text(payload['item']) ?? 'Supply request';
+        const extra = items.length > 1 ? ` +${items.length - 1} more` : '';
+        return `${first}${extra}: ${text(payload['status'])?.replaceAll('_', ' ') ?? 'updated'}.`;
+      })(),
     },
   };
 

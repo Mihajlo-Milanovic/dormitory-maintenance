@@ -1,4 +1,4 @@
-import { SupplyRequest, SupplyStatus } from '@models/supply.model';
+import { SupplyRequest, SupplyRequestItem, SupplyStatus } from '@models/supply.model';
 
 function record(value: unknown): value is Record<string, unknown> {
   return !!value && typeof value === 'object' && !Array.isArray(value);
@@ -39,6 +39,18 @@ export function toApiSupplyStatus(status: SupplyStatus): string {
   return status.toLowerCase();
 }
 
+function mapSupplyItem(raw: unknown, fallbackId: string): SupplyRequestItem | null {
+  if (!record(raw)) return null;
+  const item = text(raw['item']);
+  if (!item) return null;
+  return {
+    id: text(raw['id']) ?? fallbackId,
+    item,
+    quantity: number(raw['quantity']) ?? 1,
+    unit: text(raw['unit']),
+  };
+}
+
 export function mapApiSupply(raw: unknown): SupplyRequest {
   if (!record(raw)) {
     throw new Error('Invalid supply request payload');
@@ -55,14 +67,26 @@ export function mapApiSupply(raw: unknown): SupplyRequest {
   const reportId =
     text(raw['reportId']) ?? text(job?.['reportId']) ?? text(report?.['id']) ?? '';
 
+  const items = array(raw['items'])
+    .map((item, index) => mapSupplyItem(item, `${id}-item-${index}`))
+    .filter((item): item is SupplyRequestItem => item !== null);
+
+  // Legacy fallback: single item/quantity on the request.
+  if (items.length === 0 && text(raw['item'])) {
+    items.push({
+      id: `${id}-item-0`,
+      item: text(raw['item']) ?? '',
+      quantity: number(raw['quantity']) ?? 1,
+    });
+  }
+
   return {
     id,
     reportId,
     jobId: text(raw['jobId']) ?? text(job?.['id']),
     janitorId: text(raw['janitorId']) ?? text(janitor?.['id']) ?? '',
     janitorName: text(raw['janitorName']) ?? text(janitor?.['name']),
-    item: text(raw['item']) ?? '',
-    quantity: number(raw['quantity']) ?? 1,
+    items,
     justification: text(raw['justification']),
     status: mapSupplyStatus(raw['status']) ?? 'Requested',
     arrivalAt: timestamp(raw['arrivalAt']),
