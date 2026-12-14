@@ -55,8 +55,8 @@
 .menu-container {
   display: flex;
   flex: 1 1 auto;
-  height: calc(100% - 5rem);
-  //why 5rem? well... asking to much
+  height: calc(100% - 4rem);
+  //why 4rem? well... asking to much
   flex-direction: column;
 }
 
@@ -106,8 +106,6 @@
 }
 
 .main-content {
-  display: flex;
-  flex: 1 1 auto;
-  height: calc(100cqh - 10rem);
+  height: calc(100% - 4rem);
   width: 100%;
 }
