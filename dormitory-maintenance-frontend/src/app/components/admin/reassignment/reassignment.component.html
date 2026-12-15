@@ -10,11 +10,11 @@
   <!--    </div>-->
   <!--  </div>-->
 
-  @if (loading$ | async) {
-    <div class="">
-      <p class="">Loading workload and reports...</p>
-    </div>
-  } @else if (error$ | async; as error) {
+  @if ((loading$ | async)) {
+    <app-loading-container>
+      Loading workload and reports...
+    </app-loading-container>
+  } @else if ((error$ | async); as error) {
     <app-error-container>
       {{ error }}
     </app-error-container>
@@ -22,33 +22,20 @@
 
     <!--    TODO: Add search filtering-->
 
-<!--    @if (total() > 0) {-->
-<!--      <mat-paginator-->
-<!--        [length]="total()"-->
-<!--        [pageIndex]="page() - 1"-->
-<!--        [pageSize]="pageSize()"-->
-<!--        [pageSizeOptions]="pageSizeOptions"-->
-<!--        [showFirstLastButtons]="true"-->
-<!--        [disabled]="reportsLoading()"-->
-<!--        (page)="onPageChange($event)"-->
-<!--        class=""-->
-<!--      ></mat-paginator>-->
-<!--    }-->
-
     <div class="report-list">
-      @for (report of reports(); track report.id) {
-        <div class="report-item-container">
-          <app-report-brief-card [report]="report"
-                                 class="report-item"
-          />
-        </div>
-      }
 
       @if (reports().length === 0) {
-        <app-info-container>
-          <p>No reports to reassign</p>
-          <p>There are currently no open or assigned reports</p>
+        <app-info-container class="info">
+          No reports to reassign
         </app-info-container>
+      } @else {
+        @for (report of reports(); track report.id) {
+          <div class="report-item-container">
+            <app-report-brief-card [report]="report"
+                                   class="report-item"
+            />
+          </div>
+        }
       }
     </div>
 

@@ -7,7 +7,6 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { combineLatest, map } from 'rxjs';
 import { Report } from '@models/report/report.model';
 import { User } from '@models/user/user.model';
-import { JanitorSpecialization, specializationLabel } from '@models/janitor-specialication.model';
 import { ReportsActions } from '@store/reports/reports.actions';
 import {
   selectReportPage,
@@ -29,8 +28,7 @@ import { ReportSeverity } from '@models/report/report-severity.model';
 import { ErrorContainerComponent } from '@components/common/error/error-container.component';
 import { InfoContainerComponent } from '@components/common/info/info-container.component';
 import { ReportBriefCard } from '@components/common/report/report-brief-card/report-brief-card.component';
-import { MatButton } from '@angular/material/button';
-import { MatIcon } from '@angular/material/icon';
+import { LoadingContainerComponent } from '@components/common/loading/loading-container.component';
 
 @Component({
   selector: 'app-reassignment',
@@ -42,6 +40,7 @@ import { MatIcon } from '@angular/material/icon';
     ErrorContainerComponent,
     InfoContainerComponent,
     ReportBriefCard,
+    LoadingContainerComponent,
   ],
   templateUrl: 'reassignment.component.html',
   styleUrl: 'reassignment.component.scss',
@@ -56,7 +55,7 @@ export class ReassignmentComponent implements OnInit {
   protected readonly page = this.store.selectSignal(selectReportsPage);
   protected readonly pageSize = this.store.selectSignal(selectReportsPageSize);
   protected readonly pageSizeOptions = [10, 20, 50];
-  protected readonly janitors$ = this.store.select(selectActiveJanitors);
+  // protected readonly janitors$ = this.store.select(selectActiveJanitors);
   private readonly listStatus = this.store.selectSignal(selectReportsListStatus);
   protected readonly reportsLoading = computed(
     () => this.listStatus() === 'init' || this.listStatus() === 'loading',
@@ -70,7 +69,7 @@ export class ReassignmentComponent implements OnInit {
     this.store.select(selectAdminUsersError),
   ]).pipe(map(([reportsError, usersError]) => reportsError ?? usersError));
 
-  protected janitors: User[] = [];
+  // protected janitors: User[] = [];
 
   // Severity editing state
   protected editingSeverityReportId: string | null = null;
@@ -91,9 +90,9 @@ export class ReassignmentComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.janitors$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((janitors) => {
-      this.janitors = janitors;
-    });
+    // this.janitors$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((janitors) => {
+    //   this.janitors = janitors;
+    // });
 
     this.actions$
       .pipe(ofType(ReportsActions.updateSeveritySuccess), takeUntilDestroyed(this.destroyRef))
@@ -140,64 +139,4 @@ export class ReassignmentComponent implements OnInit {
     const page = event.pageSize !== this.pageSize() ? 1 : event.pageIndex + 1;
     this.loadData(page, event.pageSize);
   }
-
-  startEditSeverity(report: Report): void {
-    this.editingSeverityReportId = report.id;
-    this.selectedSeverity = report.severity;
-    this.severityComment = '';
-  }
-
-  cancelEditSeverity(): void {
-    this.editingSeverityReportId = null;
-  }
-
-  saveSeverity(reportId: string): void {
-    this.store.dispatch(
-      ReportsActions.updateSeverity({
-        id: reportId,
-        severity: this.selectedSeverity,
-        comment: this.severityComment,
-      }),
-    );
-  }
-
-  startReassign(report: Report): void {
-    this.reassigningReportId = report.id;
-    this.selectedJanitorId = '';
-  }
-
-  cancelReassign(): void {
-    this.reassigningReportId = null;
-  }
-
-  confirmReassign(reportId: string): void {
-    if (!this.selectedJanitorId) {
-      alert('Please select a janitor.');
-      return;
-    }
-    this.store.dispatch(
-      ReportsActions.reassignReport({ id: reportId, janitorId: this.selectedJanitorId }),
-    );
-  }
-
-  protected janitorSpecializations(janitor: User): JanitorSpecialization[] {
-    return janitor.specializations?.length ? janitor.specializations : [];
-  }
-
-  protected specializationText(janitor: User): string {
-    const labels = this.janitorSpecializations(janitor).map((spec) => specializationLabel(spec));
-    return labels.length ? labels.join(', ') : 'No specialization';
-  }
-
-  // Suggest best candidate janitor for a report based on specialization and workload
-  getSuggestedJanitor(report: Report): User | undefined {
-    const matchingJanitors = this.janitors.filter((j) => {
-      const specializations = this.janitorSpecializations(j);
-      return specializations.includes(report.category) || specializations.includes('other');
-    });
-    if (matchingJanitors.length > 0) return matchingJanitors[0];
-    return this.janitors[0];
-  }
-
-  protected readonly MatIcon = MatIcon;
 }
