@@ -1,14 +1,17 @@
 import { JanitorFilters, JanitorListItem } from '@models/user/janitor.model';
+import { Report } from '@models/report/report.model';
 
 export interface JanitorsState {
-  janitors: JanitorListItem[];
+  entities: Record<string, JanitorListItem>;
+  ids: string[];
   loading: boolean;
   error: string | null;
   filters: JanitorFilters;
 }
 
 export const initialJanitorsState: JanitorsState = {
-  janitors: [],
+  entities: {},
+  ids: [],
   loading: false,
   error: null,
   filters: {},
