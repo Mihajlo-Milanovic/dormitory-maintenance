@@ -1,8 +1,10 @@
 .main {
   padding: 1cqh 1cqw;
   display: flex;
+  flex-direction: column;
   justify-content: center;
   align-items: center;
+  gap: 1cqh;
 
   mat-card {
     width: 75cqw;
@@ -22,6 +24,7 @@
   }
 
   & mat-card {
+    padding: 2cqh 1cqw;
     background-color: var(--mat-sys-surface-container-high);
   }
 
@@ -29,7 +32,7 @@
     width: 100%;
     display: flex;
     flex-direction: column;
-    gap: 0.5%;
+    gap: 1.5%;
   }
 }
 
@@ -59,15 +62,24 @@
   li {
     display: grid;
     grid-template-rows: 1fr;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 0.1fr 1fr 1fr;
     align-items: center;
 
-    ::marker {
-      color: red;
-    }
+    .event-info {
+      justify-self: start;
+      display: flex;
+      flex-direction: column;
+      width: 10rem;
 
-    div {
-      //width: fit-content;
+      .event-title {
+        font: var(--mat-sys-title-medium);
+        font-weight: bold;
+        justify-self: start;
+      }
+
+      .event-actor {
+        font: var(--mat-sys-title-small);
+      }
     }
 
     .event-status-container {
@@ -83,3 +95,19 @@
   }
 }
 
+.actions-container {
+  display: flex;
+  flex-wrap: wrap;
+  padding: 1cqh 1cqw;
+  justify-content: flex-end;
+  gap: 1cqw;
+
+  button {
+    align-items: center;
+    gap: 1cqw;
+  }
+}
+
+.severity-form {
+  width: 75cqw;
+}
