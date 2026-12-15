@@ -15,6 +15,7 @@ import { CreateUserDto } from './dto/create-user.dto.js';
 import { UpdateUserDto } from './dto/update-user.dto.js';
 import { ImportUsersDto } from './dto/import-users.dto.js';
 import type { CsvImportResult } from './dto/import-users.dto.js';
+import { ListJanitorsQueryDto } from './dto/list-janitors-query.dto.js';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
 import { RolesGuard } from '../auth/guards/roles.guard.js';
 import { Roles } from '../auth/decorators/roles.decorator.js';
@@ -30,6 +31,11 @@ export class UsersController {
   @Get()
   findAll(@Query('role') role?: Role) {
     return this.usersService.findAll(role);
+  }
+
+  @Get('janitors')
+  findJanitors(@Query() query: ListJanitorsQueryDto) {
+    return this.usersService.findJanitors(query);
   }
 
   @Get(':id')

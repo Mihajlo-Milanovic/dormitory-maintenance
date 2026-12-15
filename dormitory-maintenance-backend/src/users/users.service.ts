@@ -7,7 +7,7 @@ import {
 import { PrismaService } from '../prisma/prisma.service.js';
 import { CreateUserDto } from './dto/create-user.dto.js';
 import { UpdateUserDto } from './dto/update-user.dto.js';
-import { Prisma, Role, Category } from '@prisma/client';
+import { Prisma, Role, Category, Severity } from '@prisma/client';
 import { isEmail } from 'class-validator';
 import * as argon2 from 'argon2';
 import * as crypto from 'crypto';
@@ -51,6 +51,66 @@ export class UsersService {
       select: publicUserSelect,
       orderBy: { createdAt: 'desc' },
     });
+  }
+
+  async findJanitors(query: { specialization?: Category; available?: string; currentJobSeverity?: Severity }) {
+    const where: Prisma.UserWhereInput = { role: Role.janitor };
+
+    if (query.specialization) {
+      where.specializations = { some: { category: query.specialization } };
+    }
+
+    const activeJobSome: Prisma.JobWhereInput = { finishedAt: null };
+
+    if (query.currentJobSeverity) {
+      activeJobSome.report = { severity: query.currentJobSeverity };
+    }
+
+    if (query.available === 'true') {
+      // Filter flag: when requested, return only janitors who can take a job now.
+      where.active = true;
+      where.jobs = { none: { finishedAt: null } };
+    } else if (query.currentJobSeverity) {
+      // Severity filter implies an active job; keep it additive.
+      where.jobs = { some: activeJobSome };
+    }
+    // When available is not 'true' (omitted/false), do not restrict availability so
+    // unavailable janitors can still be selected (e.g. reassignment to higher-severity job).
+
+    const janitors = await this.prisma.user.findMany({
+      where,
+      select: {
+        ...publicUserSelect,
+        jobs: {
+          where: { finishedAt: null },
+          orderBy: { startedAt: 'desc' },
+          take: 1,
+          select: {
+            id: true,
+            reportId: true,
+            startedAt: true,
+            estimateMinutes: true,
+            report: {
+              select: {
+                id: true,
+                title: true,
+                severity: true,
+                status: true,
+                category: true,
+                location: true,
+              },
+            },
+          },
+        },
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+
+    return janitors.map(({ jobs, ...user }) => ({
+      ...user,
+      isAvailable: user.active && jobs.length === 0,
+      currentJob: jobs[0] ?? null,
+    }));
   }
 
   async findOne(id: string) {
