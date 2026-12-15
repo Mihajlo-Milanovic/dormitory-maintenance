@@ -1,7 +1,5 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { JanitorsState } from './janitors.state';
-import { selectReportEntities, selectReportIds, selectReportsState } from '@store/reports/reports.selectors';
-import { Report } from '@models/report/report.model';
 import { JanitorListItem } from '@models/user/janitor.model';
 
 export const selectJanitorsState = createFeatureSelector<JanitorsState>('janitors');
@@ -20,5 +18,5 @@ export const selectJanitorsFilters = createSelector(selectJanitorsState, (state)
 export const selectAvailableJanitors = createSelector(
   selectJanitorEntities,
   selectJanitorIds,
-  (entities, ids) => ids.map((id) => entities[id]).filter((janitor): janitor is JanitorListItem => !!janitor && janitor.isAvailable),
+  (entities, ids) => ids.map((id) => entities[id]).filter((janitor): janitor is JanitorListItem => janitor?.isAvailable),
 );
