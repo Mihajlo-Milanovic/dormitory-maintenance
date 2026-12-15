@@ -1,0 +1,60 @@
+@let report = this.report();
+
+@if (report) {
+
+  <mat-card class="reassign-form-container">
+    <mat-card-header>
+      <mat-card-title>
+        Pick new severity
+      </mat-card-title>
+    </mat-card-header>
+
+    <mat-card-content>
+
+      <mat-form-field appearance="outline"
+                      class="severity-comment"
+      >
+        <mat-label>Comment</mat-label>
+        <textarea matInput
+                  // [(ngModel)]="this.severityEditComment"
+        ></textarea>
+      </mat-form-field>
+
+      <mat-form-field
+        // appearance="outline"
+      >
+        <mat-label>Assignee</mat-label>
+        <input matInput
+               [formControl]="formControl"
+               [matAutocomplete]="auto"
+        >
+        <mat-autocomplete #auto="matAutocomplete"
+                          [displayWith]="displayFn">
+          @for (janitor of janitors(); track janitor.id) {
+            <mat-option [value]="janitor.id">
+              {{ janitor.name }}@if (!janitor.isAvailable) { (unavailable) }
+            </mat-option>
+          }
+        </mat-autocomplete>
+      </mat-form-field>
+
+    </mat-card-content>
+
+    <mat-card-actions class="actions-container">
+      <button matButton
+              (click)="cancel.emit()"
+      >
+        Cancel
+      </button>
+
+      @let selected = selectedJanitor();
+      <button matButton="filled"
+              [disabled]="selected == null || selected.id == report.janitorId"
+              (click)="saveChange(report.id, selected!!.id, reassignmentComment())"
+      >
+        Save
+      </button>
+    </mat-card-actions>
+
+  </mat-card>
+}
