@@ -23,6 +23,8 @@ import { reportsReducer } from '@store/reports/reports.reducer';
 import { ReportsEffects } from '@store/reports/reports.effects';
 import { suppliesReducer } from '@store/supplies/supplies.reducer';
 import { SuppliesEffects } from '@store/supplies/supplies.effects';
+import { janitorsReducer } from '@store/janitors/janitors.reducer';
+import { JanitorsEffects } from '@store/janitors/janitors.effects';
 import { AuthActions } from '@store/auth/auth.actions';
 import { selectAuthInitialized } from '@store/auth/auth.selectors';
 
@@ -42,6 +44,7 @@ export const appConfig: ApplicationConfig = {
       adminUsers: adminUsersReducer,
       reports: reportsReducer,
       supplies: suppliesReducer,
+      janitors: janitorsReducer,
     }),
     provideEffects([
       AuthEffects,
@@ -49,6 +52,7 @@ export const appConfig: ApplicationConfig = {
       AdminUsersEffects,
       ReportsEffects,
       SuppliesEffects,
+      JanitorsEffects,
     ]),
   ],
 };
