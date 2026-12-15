@@ -1,0 +1,31 @@
+.edit-severity-container {
+  padding: 1cqh 1cqw;
+
+  mat-card-content {
+    display: flex;
+    flex-wrap: wrap;
+    padding: 1cqh 1cqw;
+    gap: 1cqh 1cqw;
+    justify-content: center;
+
+    .severity-comment {
+      height: fit-content;
+      width: 80%;
+    }
+
+    .severity-picker {
+      height: fit-content;
+    }
+  }
+
+  mat-card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 1cqw;
+    button {
+      width: 16%;
+    }
+  }
+
+}
