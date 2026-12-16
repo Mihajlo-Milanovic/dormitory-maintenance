@@ -112,6 +112,13 @@
               {{ report.janitorId ? 'Reassign job' : 'Assign job' }}
             </button>
           }
+          @case ('student'){
+            <button matButton="text"
+                    (click)="this.onCancelReport(report.id)"
+            >
+              Cancel
+            </button>
+          }
         }
       </mat-card-actions>
     </mat-card>
@@ -120,15 +127,15 @@
       <app-adjust-severity-form [report]="report"
                                 (cancel)="this.closeEditSeverityDialog()"
                                 (save)="this.saveSeverity($event.reportId, $event.newSeverity, $event.comment)"
-                                class="severity-form"
+                                class="form"
       />
     }
 
     @if (this.showReassign()) {
       <app-reassign-form [report]="report"
-                         (cancel)="this.closeEditSeverityDialog()"
+                         (cancel)="this.closeReassignDialog()"
                          (save)="this.saveReAssignment($event.reportId, $event.janitorId, $event.comment)"
-                         class="reassign-form"
+                         class="form"
       />
     }
   }

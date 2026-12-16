@@ -135,6 +135,4 @@ export class ReportDetailComponent {
       }),
     );
   }
-
-  protected readonly event = event;
 }
