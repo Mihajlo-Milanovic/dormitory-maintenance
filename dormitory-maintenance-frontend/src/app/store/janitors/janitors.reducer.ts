@@ -11,11 +11,20 @@ export const janitorsReducer = createReducer(
     filters: filters ?? state.filters,
   })),
   on(JanitorsActions.loadJanitorsSuccess, (state, { janitors }) => {
-    janitors.forEach((j) => (state.entities[j.id] = j));
+    const newEntities = { ...state.entities };
+    const newIds = [...state.ids];
+
+    for (const janitor of janitors) {
+      if (!newEntities[janitor.id]) {
+        newIds.push(janitor.id);
+      }
+      newEntities[janitor.id] = janitor;
+    }
+
     return {
       ...state,
-      entities: { ...state.entities },
-      ids: [...janitors.filter((j) => state.ids.includes(j.id)).map((j) => j.id), ...state.ids],
+      entities: newEntities,
+      ids: newIds,
       loading: false,
     };
   }),
