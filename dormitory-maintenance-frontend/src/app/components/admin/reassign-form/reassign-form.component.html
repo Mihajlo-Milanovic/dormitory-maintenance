@@ -5,23 +5,23 @@
   <mat-card class="reassign-form-container">
     <mat-card-header>
       <mat-card-title>
-        Pick new severity
+        {{ report.janitorId ? "Reassign a janitor" : "Assign a janitor" }}
       </mat-card-title>
     </mat-card-header>
 
     <mat-card-content>
 
       <mat-form-field appearance="outline"
-                      class="severity-comment"
+                      class="reassign-comment"
       >
         <mat-label>Comment</mat-label>
         <textarea matInput
-                  // [(ngModel)]="this.severityEditComment"
+                  [(ngModel)]="this.reassignmentComment"
         ></textarea>
       </mat-form-field>
 
-      <mat-form-field
-        // appearance="outline"
+      <mat-form-field appearance="outline"
+                      class="assignee-picker"
       >
         <mat-label>Assignee</mat-label>
         <input matInput
@@ -29,14 +29,22 @@
                [matAutocomplete]="auto"
         >
         <mat-autocomplete #auto="matAutocomplete"
-                          [displayWith]="displayFn">
+                          [displayWith]="displayFn"
+                          (optionSelected)="this.selectedJanitor.set($event.option.value)"
+                          class="assignee-picker-autocomplete"
+        >
           @for (janitor of janitors(); track janitor.id) {
-            <mat-option [value]="janitor.id">
-              {{ janitor.name }}@if (!janitor.isAvailable) { (unavailable) }
+            <mat-option [value]="janitor">
+              {{ janitor.name }}
+              {{ janitor.email }}
+              @if (!janitor.isAvailable) {
+                (unavailable)
+              }
             </mat-option>
           }
         </mat-autocomplete>
       </mat-form-field>
+
 
     </mat-card-content>
 

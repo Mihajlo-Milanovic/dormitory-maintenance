@@ -57,17 +57,14 @@ export class ReassignFormComponent {
   formControl = new FormControl<JanitorListItem | string>('', { nonNullable: true });
   filteredOptions: Observable<JanitorListItem[]>;
 
-  // protected readonly janitorsById = computed(
-  //   () => new Map(this.janitors().map((janitor) => [janitor.id, janitor])),
-  // );
-
-  displayFn = (id: string | null): string => {
-    if (!id) return '';
-    return this.store.selectSignal(selectJanitorById(id))().name ?? "";
+  displayFn = (janitor: JanitorListItem | string | null): string => {
+    if (!janitor) return '';
+    if (typeof janitor === 'string') return janitor;
+    return `${janitor.name} ${janitor.email}`;
   };
 
   constructor() {
-    this.store.dispatch(JanitorsActions.loadJanitors({filters: {available: true}}));
+    this.store.dispatch(JanitorsActions.loadJanitors({}));
 
     this.filteredOptions = this.formControl.valueChanges.pipe(
       startWith(''),
@@ -76,8 +73,6 @@ export class ReassignFormComponent {
         return name ? this._filter(name as string) : this.janitors().slice();
       }),
     );
-    // this.store.dispatch(JanitorsActions.loadJanitors({}));
-    // this.formControl.valueChanges.subscribe((value) => this.selectedJanitorId.set(value));
   }
 
   private _filter(name: string): JanitorListItem[] {
@@ -90,23 +85,4 @@ export class ReassignFormComponent {
       this.save.emit({ reportId, janitorId, comment });
     }
   };
-
-  // protected janitorSpecializations(janitor: User): JanitorSpecialization[] {
-  //   return janitor.specializations?.length ? janitor.specializations : [];
-  // }
-
-  // protected specializationText(janitor: User): string {
-  //   const labels = this.janitorSpecializations(janitor).map((spec) => specializationLabel(spec));
-  //   return labels.length ? labels.join(', ') : 'No specialization';
-  // }
-
-  // // Suggest the best candidate janitor for a report based on specialization and workload
-  // getSuggestedJanitor(report: Report): User | undefined {
-  //   const matchingJanitors = this.janitors.filter((j) => {
-  //     const specializations = this.janitorSpecializations(j);
-  //     return specializations.includes(report.category) || specializations.includes('other');
-  //   });
-  //   if (matchingJanitors.length > 0) return matchingJanitors[0];
-  //   return this.janitors[0];
-  // }
 }
