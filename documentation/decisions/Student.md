@@ -3,11 +3,12 @@ Student {
 	firstName: string,
 	lastName: string,
 	email: string,
-	room: string,
 }
 
 Student lives in a dorm and inside the app has the following cappabilites:
- * Request room exchange
- * Book laundry resources (washers and dryers independently by volume (kilograms of laundry) for a period of time)
- * Book vacuum cleaner
- * [[Accident report|Report an Accident]]
+ * Request a move to a free bed or a swap with another student, see [[Room exchange]]
+ * Book washers and dryers for a period of time, see [[Booking]]
+ * Book the vacuum cleaner, see [[Booking]]
+ * [[Incident report|Report an incident]]
+
+The room a student lives in is kept as a room assignment, see [[Room]]. Monthly costs are described in [[Pricing]].

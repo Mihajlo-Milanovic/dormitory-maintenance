@@ -4,5 +4,5 @@ Janitor {
 	lastName: string,
 	email: string,
 	specializations: Specialization\[\], // array of enums
-	avtiveJobs: Job\[\],
+	activeJobs: Job\[\],
 }

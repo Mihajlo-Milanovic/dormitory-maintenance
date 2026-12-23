@@ -4,6 +4,6 @@ Actors are:
  * [[Student]]
  * [[Dorm manager]]
  * [[Janitor supervisor]]
- * Janitor
+ * [[Janitor]]
  * [[Porter]]
  * Administrator
