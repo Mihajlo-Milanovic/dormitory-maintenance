@@ -2,7 +2,7 @@
 
 **Status:** Accepted
 
-Covers the "Security and order" category of [[Incident report]]: noise, fights, theft, unknown people in the building and similar. Maintenance reports keep their own flow with janitors.
+Covers breaches of law and order in the dorm: noise, fights, theft, unknown people in the building and similar. It is independent from a [[Maintenance report]], which is handled by janitors.
 
 ## Who does what
 
@@ -21,13 +21,20 @@ SecurityReport {
 	description: string,
 	location: string,
 	reporterId: string, // student or porter
-	involvedStudentIds: string[], // set by the porter, can be empty
 	handledById: string | null, // porter
 	status: SecurityReportStatus, // enum: open, in progress, resolved
-	outcome: Outcome | null, // enum: confirmed, unfounded
+	outcome: SecurityReportOutcome | null, // enum: confirmed, unfounded
 	resolutionNote: string | null,
 	createdAt: Date,
-	lastUpdated: Date,
+	updatedAt: Date,
+}
+
+SecurityReportEvent {
+	id: string,
+	securityReportId: string,
+	actorId: string, // who did it: student or porter
+	eventType: SecurityReportEventType, // enum: created, taken over, resolved
+	at: Date,
 }
 ```
 
@@ -39,11 +46,13 @@ SecurityReport {
 2. A porter takes it over, and it becomes `In progress`.
 3. The porter resolves it with a short note and an outcome: `confirmed` or `unfounded`.
 
-A student can name the people involved in the description, but only the porter links a report to a student account, after checking what happened.
+Each step is recorded as a `SecurityReportEvent`.
+
+A report describes an event, not a person, so it is not linked to the accounts of the students involved. People can be named in the description. The full database schema is in [[Report schema]].
 
 ## When a student needs to be disciplined
 
-The porter writes a separate [[Discipline report]] for the dorm manager. To help decide, the porter can see earlier confirmed reports linked to the same student. Unfounded reports are not shown there.
+The porter writes a separate [[Discipline report]] for the dorm manager. The two reports are not linked in the app, because the dorm manager must not learn that a security report exists.
 
 ## Privacy
 

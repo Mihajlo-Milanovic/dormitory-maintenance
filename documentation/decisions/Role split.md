@@ -19,6 +19,8 @@ Each user has exactly one role, as now.
 | [[Dorm manager]] | Student accounts, rooms, approval of moves to a free bed, prices and rent, decisions on discipline reports, announcements |
 | Administrator | Accounts of dorm managers, janitor supervisors, porters and other administrators |
 
+In addition, every role can create a [[Maintenance report]] and follow their own.
+
 ## What moves away from `admin`
 
 | Action | New owner |

@@ -12,7 +12,7 @@ DisciplineReport {
 	studentId: string, // the student to be disciplined
 	porterId: string,
 	description: string, // what happened, in the porter's words
-	status: DisciplineStatus, // enum: open, decided
+	status: DisciplineReportStatus, // enum: open, closed
 	decision: string | null, // written by the dorm manager
 	createdAt: Date,
 	decidedAt: Date | null,
@@ -32,6 +32,7 @@ DisciplineReport {
 - One report concerns one student.
 - The student sees only the decision, not the porter's description.
 - The porter should not name the student who reported the problem.
+- A porter sees only the discipline reports they wrote.
 - The dorm manager can see all earlier discipline reports for the same student.
 
 ## Left out
