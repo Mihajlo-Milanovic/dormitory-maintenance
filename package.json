@@ -1,0 +1,35 @@
+{
+  "name": "dormitory",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "workspaces": [
+    "shared",
+    "backend",
+    "frontend"
+  ],
+  "scripts": {
+    "dev": "npm run build -w shared && concurrently -k -n shared,backend,frontend \"npm run dev -w shared\" \"npm run dev -w backend\" \"npm run dev -w frontend\"",
+    "build": "npm run build -w shared && npm run build -w backend && npm run build -w frontend",
+    "lint": "npm run build -w shared && npm run generate -w backend && eslint . && npm run format:check",
+    "format": "prettier --write \"*.{js,json}\" \"{shared,backend,frontend}/**/*.{ts,js,json,html,scss}\"",
+    "format:check": "prettier --check \"*.{js,json}\" \"{shared,backend,frontend}/**/*.{ts,js,json,html,scss}\"",
+    "test": "npm run build -w shared && npm run test --workspaces",
+    "test:api": "npm run build -w shared && npm run test:api -w backend",
+    "test:e2e": "npm run build && npm run db:prepare-e2e -w backend && npm run test:e2e -w frontend",
+    "check": "npm run build && npm run lint && npm run test && npm run test:api",
+    "db:reset": "npm run db:reset -w backend",
+    "db:seed": "npm run build -w shared && npm run build -w backend && npm run db:seed -w backend"
+  },
+  "devDependencies": {
+    "angular-eslint": "^22.9.0",
+    "concurrently": "^10.1.0",
+    "eslint": "^10.17.0",
+    "prettier": "^3.10.3",
+    "typescript": "~6.0",
+    "typescript-eslint": "^8.77.0",
+    "vitest": "^5.1.2"
+  }
+}
