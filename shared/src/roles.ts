@@ -18,3 +18,8 @@ export const MANAGED_ROLES: Readonly<Record<Role, readonly Role[]>> = {
   dorm_manager: ['student'],
   admin: ['admin', 'dorm_manager', 'janitor_supervisor', 'porter'],
 };
+
+/** The roles that manage any accounts. */
+export const MANAGER_ROLES: readonly Role[] = ROLES.filter(
+  (role) => MANAGED_ROLES[role].length > 0,
+);
