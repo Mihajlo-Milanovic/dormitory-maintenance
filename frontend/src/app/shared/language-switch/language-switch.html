@@ -1,0 +1,12 @@
+<mat-button-toggle-group
+  hideSingleSelectionIndicator
+  [attr.aria-label]="'language.label' | transloco"
+  [value]="language.current()"
+  (change)="select($event.value)"
+>
+  @for (option of options; track option.locale) {
+    <mat-button-toggle [value]="option.locale">
+      <span [lang]="option.tag">{{ option.name }}</span>
+    </mat-button-toggle>
+  }
+</mat-button-toggle-group>
