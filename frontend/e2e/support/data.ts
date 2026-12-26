@@ -53,6 +53,12 @@ export async function createAccount(options: {
      FROM "User" seeded WHERE seeded.email = 'student@dorm.test'`,
     [account.id, account.firstName, account.email, role, state],
   );
+  if (role === 'janitor') {
+    await query(
+      `INSERT INTO "JanitorSpecialization" ("janitorId", category) VALUES ($1, 'plumbing')`,
+      [account.id],
+    );
+  }
   return account;
 }
 

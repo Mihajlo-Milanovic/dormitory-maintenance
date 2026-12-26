@@ -1,4 +1,4 @@
-import { ROLES, type Role } from '@dormitory/shared';
+import { MANAGER_ROLES, ROLES, type Role } from '@dormitory/shared';
 
 export interface MenuItem {
   path: string;
@@ -9,6 +9,7 @@ export interface MenuItem {
 
 const MENU: readonly MenuItem[] = [
   { path: '/', label: 'menu.home', roles: ROLES },
+  { path: '/accounts', label: 'menu.accounts', roles: MANAGER_ROLES },
   { path: '/settings', label: 'menu.settings', roles: ROLES },
 ];
 

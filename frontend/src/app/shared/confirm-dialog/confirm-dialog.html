@@ -1,0 +1,10 @@
+<h2 mat-dialog-title>{{ texts.title | transloco }}</h2>
+<mat-dialog-content>{{ texts.text | transloco: texts.params }}</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button matButton type="button" [mat-dialog-close]="false">
+    {{ 'common.cancel' | transloco }}
+  </button>
+  <button matButton="filled" type="button" [mat-dialog-close]="true">
+    {{ texts.confirm | transloco }}
+  </button>
+</mat-dialog-actions>

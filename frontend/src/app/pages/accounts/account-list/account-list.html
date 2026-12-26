@@ -1,0 +1,124 @@
+<div class="heading">
+  <h1>{{ 'accounts.title' | transloco }}</h1>
+  @if (canCreate()) {
+    <a matButton="filled" routerLink="/accounts/new">{{ 'accounts.new' | transloco }}</a>
+  }
+</div>
+
+<div class="filters">
+  <mat-form-field class="search" subscriptSizing="dynamic">
+    <mat-label>{{ 'accounts.search' | transloco }}</mat-label>
+    <input
+      #text
+      matInput
+      type="search"
+      autocomplete="off"
+      [value]="searchText()"
+      (input)="search.next(text.value)"
+    />
+  </mat-form-field>
+
+  @if (roles().length > 1) {
+    <mat-form-field subscriptSizing="dynamic">
+      <mat-label>{{ 'accounts.role' | transloco }}</mat-label>
+      <mat-select
+        [value]="query().role ?? ''"
+        (valueChange)="change({ role: $event || undefined })"
+      >
+        <mat-option value="">{{ 'accounts.all' | transloco }}</mat-option>
+        @for (role of roles(); track role) {
+          <mat-option [value]="role">{{ 'roles.' + role | transloco }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  }
+
+  <mat-form-field subscriptSizing="dynamic">
+    <mat-label>{{ 'accounts.status' | transloco }}</mat-label>
+    <mat-select
+      [value]="query().status ?? ''"
+      (valueChange)="change({ status: $event || undefined })"
+    >
+      <mat-option value="">{{ 'accounts.all' | transloco }}</mat-option>
+      @for (status of statuses; track status) {
+        <mat-option [value]="status">{{ 'accounts.statuses.' + status | transloco }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <mat-checkbox
+    [checked]="query().emailNotSent === true"
+    (change)="change({ emailNotSent: $event.checked || undefined })"
+    >{{ 'accounts.onlyNotSent' | transloco }}</mat-checkbox
+  >
+</div>
+
+<div class="progress">
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate" [attr.aria-label]="'accounts.title' | transloco" />
+  }
+</div>
+
+<div aria-live="polite">
+  @if (error(); as error) {
+    <p class="error-text">{{ error.key | transloco: error.params }}</p>
+  } @else if (list()?.total === 0) {
+    <p>{{ 'accounts.empty' | transloco }}</p>
+  }
+</div>
+
+@if (list(); as list) {
+  @if (narrow()) {
+    <ul class="cards">
+      @for (account of list.items; track account.id) {
+        <li>
+          <a [routerLink]="['/accounts', account.id]"
+            >{{ account.firstName }} {{ account.lastName }}</a
+          >
+          @if (roles().length > 1) {
+            <span>{{ 'roles.' + account.role | transloco }}</span>
+          }
+          <span>{{ account.email }}</span>
+          <app-account-status [account]="account" />
+        </li>
+      }
+    </ul>
+  } @else if (list.items.length > 0) {
+    <table mat-table [dataSource]="list.items">
+      <ng-container matColumnDef="name">
+        <th *matHeaderCellDef mat-header-cell>{{ 'accounts.name' | transloco }}</th>
+        <td *matCellDef="let account" mat-cell>
+          <a [routerLink]="['/accounts', account.id]"
+            >{{ account.firstName }} {{ account.lastName }}</a
+          >
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="email">
+        <th *matHeaderCellDef mat-header-cell>{{ 'accounts.email' | transloco }}</th>
+        <td *matCellDef="let account" mat-cell>{{ account.email }}</td>
+      </ng-container>
+      <ng-container matColumnDef="role">
+        <th *matHeaderCellDef mat-header-cell>{{ 'accounts.role' | transloco }}</th>
+        <td *matCellDef="let account" mat-cell>{{ 'roles.' + account.role | transloco }}</td>
+      </ng-container>
+      <ng-container matColumnDef="status">
+        <th *matHeaderCellDef mat-header-cell>{{ 'accounts.status' | transloco }}</th>
+        <td *matCellDef="let account" mat-cell><app-account-status [account]="account" /></td>
+      </ng-container>
+
+      <tr *matHeaderRowDef="columns()" mat-header-row></tr>
+      <tr *matRowDef="let account; columns: columns()" mat-row></tr>
+    </table>
+  }
+
+  @if (list.total > 0) {
+    <mat-paginator
+      [length]="list.total"
+      [pageIndex]="query().page - 1"
+      [pageSize]="query().pageSize"
+      [pageSizeOptions]="pageSizes"
+      [hidePageSize]="narrow()"
+      (page)="change({ page: $event.pageIndex + 1, pageSize: $event.pageSize })"
+    />
+  }
+}

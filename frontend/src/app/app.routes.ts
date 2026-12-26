@@ -1,4 +1,5 @@
 import type { Routes } from '@angular/router';
+import { MANAGER_ROLES } from '@dormitory/shared';
 import { loggedIn, visitorOnly } from './core/session.guard';
 
 export const routes: Routes = [
@@ -36,6 +37,12 @@ export const routes: Routes = [
         path: '',
         pathMatch: 'full',
         loadComponent: () => import('./pages/home/home').then((file) => file.Home),
+      },
+      {
+        path: 'accounts',
+        canActivate: [loggedIn(MANAGER_ROLES)],
+        loadChildren: () =>
+          import('./pages/accounts/accounts.routes').then((file) => file.accountsRoutes),
       },
       {
         path: 'settings',
