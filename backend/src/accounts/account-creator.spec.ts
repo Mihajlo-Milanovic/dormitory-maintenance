@@ -22,6 +22,19 @@ test('saves the account and its activation link in the same transaction', async 
   expect(createLink).toHaveBeenCalledExactlyOnceWith(tx, 'user', 'activation');
 });
 
+test('saves the specializations of a janitor with the account', async () => {
+  createUser.mockResolvedValue({ id: 'user' });
+  await creator.create(tx, { ...account, role: 'janitor', specializations: ['heating', 'other'] });
+
+  expect(createUser).toHaveBeenLastCalledWith({
+    data: {
+      ...account,
+      role: 'janitor',
+      specializations: { create: [{ category: 'heating' }, { category: 'other' }] },
+    },
+  });
+});
+
 test('an email that is already used has its own code', async () => {
   createUser.mockRejectedValue(
     new Prisma.PrismaClientKnownRequestError('Unique', { code: 'P2002', clientVersion: '7' }),

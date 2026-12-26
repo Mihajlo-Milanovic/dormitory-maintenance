@@ -1,0 +1,66 @@
+<a matButton class="back" routerLink="/accounts">{{ 'accounts.back' | transloco }}</a>
+
+<div aria-live="polite">
+  @if (error(); as error) {
+    <p class="error-text">{{ error.key | transloco: error.params }}</p>
+  }
+</div>
+
+@if (account(); as account) {
+  <h1>{{ account.firstName }} {{ account.lastName }}</h1>
+  <app-account-status [account]="account" />
+  @if (account.emailNotSent) {
+    <p>{{ 'accounts.emailNotSentText' | transloco: { name: account.firstName } }}</p>
+  }
+
+  <dl>
+    <div>
+      <dt>{{ 'accounts.role' | transloco }}</dt>
+      <dd>{{ 'roles.' + account.role | transloco }}</dd>
+    </div>
+    <div>
+      <dt>{{ 'accounts.email' | transloco }}</dt>
+      <dd>{{ account.email }}</dd>
+    </div>
+    @if (account.specializations; as specializations) {
+      <div>
+        <dt>{{ 'accounts.specializations' | transloco }}</dt>
+        <dd>
+          @for (category of specializations; track category) {
+            {{ 'categories.' + category | transloco }}{{ $last ? '' : ', ' }}
+          }
+        </dd>
+      </div>
+    }
+    <div>
+      <dt>{{ 'accounts.created' | transloco }}</dt>
+      <dd>{{ created() }}</dd>
+    </div>
+  </dl>
+
+  <div class="buttons">
+    <a matButton="filled" [routerLink]="['/accounts', account.id, 'edit']">{{
+      'accounts.editButton' | transloco
+    }}</a>
+    @if (canDeactivate()) {
+      <button
+        matButton="outlined"
+        type="button"
+        [disabled]="changing()"
+        (click)="deactivate(account)"
+      >
+        {{ 'accounts.deactivate' | transloco }}
+      </button>
+    }
+    @if (canReactivate()) {
+      <button
+        matButton="outlined"
+        type="button"
+        [disabled]="changing()"
+        (click)="reactivate(account)"
+      >
+        {{ 'accounts.reactivate' | transloco }}
+      </button>
+    }
+  </div>
+}

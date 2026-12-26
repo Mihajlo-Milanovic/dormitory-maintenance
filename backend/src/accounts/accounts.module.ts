@@ -1,6 +1,15 @@
 import { Module } from '@nestjs/common';
 import { AuthModule } from '../auth/auth.module.js';
+import { MailModule } from '../mail/mail.module.js';
+import { AccountCreator } from './account-creator.js';
+import { AccountsController } from './accounts.controller.js';
+import { AccountsService } from './accounts.service.js';
+import { DeactivationService } from './deactivation.service.js';
 import { MeController } from './me.controller.js';
 
-@Module({ imports: [AuthModule], controllers: [MeController] })
+@Module({
+  imports: [AuthModule, MailModule],
+  controllers: [AccountsController, MeController],
+  providers: [AccountCreator, AccountsService, DeactivationService],
+})
 export class AccountsModule {}

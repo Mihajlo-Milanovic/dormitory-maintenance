@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { ERROR_CODES, type ApiError } from '@dormitory/shared';
+import { ERROR_CODES, type ApiError, type FieldError } from '@dormitory/shared';
 
 export interface ErrorText {
   /** Key of a text in the language files. */
@@ -19,6 +19,21 @@ export function errorText(error: unknown): ErrorText {
   return {
     key: `errors.${body.code}`,
     params: body.code === 'TOO_MANY_ATTEMPTS' ? { ...body.details } : {},
+  };
+}
+
+/** An error as plain values, so that it can be part of an NgRx action. */
+export interface ServerError {
+  text: ErrorText;
+  /** Errors of single fields. */
+  fields: FieldError[];
+}
+
+export function serverError(error: unknown): ServerError {
+  const body = apiError(error);
+  return {
+    text: errorText(error),
+    fields: body?.code === 'VALIDATION_FAILED' ? body.details : [],
   };
 }
 

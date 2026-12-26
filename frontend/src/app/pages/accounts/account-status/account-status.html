@@ -1,0 +1,4 @@
+<span [class]="account().status">{{ 'accounts.statuses.' + account().status | transloco }}</span>
+@if (account().emailNotSent) {
+  <span class="not-sent">{{ 'accounts.emailNotSent' | transloco }}</span>
+}

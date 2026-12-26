@@ -9,7 +9,7 @@ datasource db {
   provider = "postgresql"
 }
 
-// The lists of roles and languages must be the same as in shared. The build checks this.
+// The lists of roles, languages and categories must be the same as in shared. The build checks this.
 enum Role {
   student
   janitor
@@ -22,6 +22,14 @@ enum Role {
 enum Locale {
   en
   sr
+}
+
+enum Category {
+  plumbing
+  electrical
+  furniture
+  heating
+  other
 }
 
 enum EmailTokenPurpose {
@@ -43,10 +51,20 @@ model User {
   createdAt       DateTime  @default(now()) @db.Timestamptz(3)
   updatedAt       DateTime  @updatedAt @db.Timestamptz(3)
 
-  emailTokens EmailToken[]
-  sessions    Session[]
+  emailTokens     EmailToken[]
+  sessions        Session[]
+  specializations JanitorSpecialization[]
 
   @@index([role, lastName, firstName])
+}
+
+// Which kinds of repairs a janitor takes
+model JanitorSpecialization {
+  janitorId String   @db.Uuid
+  janitor   User     @relation(fields: [janitorId], references: [id])
+  category  Category
+
+  @@id([janitorId, category])
 }
 
 // A link sent by email

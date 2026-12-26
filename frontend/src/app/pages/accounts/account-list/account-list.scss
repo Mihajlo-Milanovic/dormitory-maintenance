@@ -1,0 +1,73 @@
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+h1 {
+  margin: 8px 0;
+  font: var(--mat-sys-headline-medium);
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  margin-top: 16px;
+
+  mat-form-field {
+    flex: 1 1 160px;
+  }
+
+  .search {
+    flex: 2 1 280px;
+  }
+
+  mat-checkbox {
+    flex: 1 0 100%;
+  }
+}
+
+// The space is always there, so that the list does not move while loading.
+.progress {
+  height: 4px;
+  margin: 8px 0;
+}
+
+table a,
+.cards a {
+  color: var(--mat-sys-primary);
+  font-weight: 500;
+}
+
+td {
+  overflow-wrap: anywhere; // long names and emails
+}
+
+.cards {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: grid;
+    gap: 6px;
+    padding: 16px;
+    border-radius: 12px;
+    background: var(--mat-sys-surface-container-low);
+    overflow-wrap: anywhere;
+  }
+
+  span {
+    color: var(--mat-sys-on-surface-variant);
+  }
+}
+
+mat-paginator {
+  background: transparent;
+}

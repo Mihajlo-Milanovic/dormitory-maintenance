@@ -2,6 +2,9 @@
   "app": {
     "name": "Studentski dom"
   },
+  "common": {
+    "cancel": "Otkaži"
+  },
   "language": {
     "label": "Jezik"
   },
@@ -24,6 +27,7 @@
   "menu": {
     "label": "Glavni meni",
     "home": "Početna",
+    "accounts": "Nalozi",
     "logOut": "Odjavi se",
     "settings": "Podešavanja"
   },
@@ -37,6 +41,13 @@
     "porter": "Portir",
     "dorm_manager": "Upravnik doma",
     "admin": "Administrator"
+  },
+  "categories": {
+    "plumbing": "Vodovod",
+    "electrical": "Elektrika",
+    "furniture": "Nameštaj",
+    "heating": "Grejanje",
+    "other": "Ostalo"
   },
   "login": {
     "title": "Prijava",
@@ -92,6 +103,43 @@
     "submit": "Pošalji link",
     "linkSent": "Poslali smo link na {email}. Važi 1 sat. Adresa se menja kada otvorite link i unesete lozinku.",
     "linkNotSent": "Link nije mogao da se pošalje na {email}. Pokušajte ponovo kasnije."
+  },
+  "accounts": {
+    "title": "Nalozi",
+    "new": "Novi nalog",
+    "edit": "Izmena naloga",
+    "all": "Svi",
+    "search": "Pretraga po imenu ili imejlu",
+    "onlyNotSent": "Samo nalozi kojima imejl za aktivaciju nije poslat",
+    "empty": "Nije pronađen nijedan nalog.",
+    "back": "Svi nalozi",
+    "name": "Ime i prezime",
+    "firstName": "Ime",
+    "lastName": "Prezime",
+    "email": "Imejl",
+    "role": "Uloga",
+    "status": "Status",
+    "specializations": "Specijalizacije",
+    "created": "Napravljen",
+    "emailHint": "Na ovu adresu se šalje link za aktivaciju.",
+    "emailLocked": "Imejl aktiviranog naloga može da promeni samo njegov vlasnik.",
+    "statuses": {
+      "active": "Aktivan",
+      "not_activated": "Nije aktiviran",
+      "deactivated": "Deaktiviran"
+    },
+    "emailNotSent": "Imejl nije poslat",
+    "emailNotSentText": "Imejl za aktivaciju još nije poslat. Slanje može da potraje nekoliko minuta. Ako ne stigne, {name} može da zatraži novi link pokušajem prijave.",
+    "create": "Napravi nalog",
+    "save": "Sačuvaj",
+    "editButton": "Izmeni",
+    "deactivate": "Deaktiviraj",
+    "reactivate": "Ponovo aktiviraj",
+    "deactivateTitle": "Deaktivirati ovaj nalog?",
+    "deactivateText": "Korisnik {name} će odmah biti odjavljen i neće moći da se prijavi. Nalog kasnije možete ponovo da aktivirate.",
+    "changed": "Izmene su sačuvane.",
+    "linkSent": "Izmene su sačuvane, a link za aktivaciju je poslat na {email}.",
+    "linkNotSent": "Izmene su sačuvane, ali link za aktivaciju nije mogao da se pošalje na {email}. Novi link može da se zatraži pokušajem prijave."
   },
   "errors": {
     "UNKNOWN": "Došlo je do greške. Pokušajte ponovo.",

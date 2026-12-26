@@ -46,6 +46,19 @@ try {
     data: [...activated, notActivated],
     skipDuplicates: true, // accounts that already exist stay as they are
   });
+
+  const janitor = await prisma.user.findUnique({
+    where: { email: 'janitor@dorm.test' },
+    include: { specializations: true },
+  });
+  if (janitor?.specializations.length === 0) {
+    await prisma.janitorSpecialization.createMany({
+      data: (['plumbing', 'heating'] as const).map((category) => ({
+        janitorId: janitor.id,
+        category,
+      })),
+    });
+  }
   console.log(`${count} test accounts were added.`);
 } finally {
   await prisma.$disconnect();

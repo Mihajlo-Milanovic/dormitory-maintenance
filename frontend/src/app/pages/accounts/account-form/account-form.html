@@ -1,0 +1,65 @@
+<h1>{{ (id === null ? 'accounts.new' : 'accounts.edit') | transloco }}</h1>
+
+<div aria-live="polite">
+  @if (loadError() ?? error(); as error) {
+    <p class="error-text">{{ error.key | transloco: error.params }}</p>
+  }
+</div>
+
+@if (id === null || account()) {
+  <form [formRoot]="form">
+    @if (id === null && roles().length > 1) {
+      <mat-form-field>
+        <mat-label>{{ 'accounts.role' | transloco }}</mat-label>
+        <mat-select [formField]="form.role">
+          @for (role of roles(); track role) {
+            <mat-option [value]="role">{{ 'roles.' + role | transloco }}</mat-option>
+          }
+        </mat-select>
+        <mat-error>{{ fieldErrorKey(form.role()) | transloco }}</mat-error>
+      </mat-form-field>
+    }
+
+    <mat-form-field>
+      <mat-label>{{ 'accounts.firstName' | transloco }}</mat-label>
+      <input matInput autocomplete="off" [formField]="form.firstName" />
+      <mat-error>{{ fieldErrorKey(form.firstName()) | transloco }}</mat-error>
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>{{ 'accounts.lastName' | transloco }}</mat-label>
+      <input matInput autocomplete="off" [formField]="form.lastName" />
+      <mat-error>{{ fieldErrorKey(form.lastName()) | transloco }}</mat-error>
+    </mat-form-field>
+
+    <mat-form-field subscriptSizing="dynamic">
+      <mat-label>{{ 'accounts.email' | transloco }}</mat-label>
+      <input matInput type="email" autocomplete="off" [formField]="form.email" />
+      <mat-hint>{{
+        (account()?.activated ? 'accounts.emailLocked' : 'accounts.emailHint') | transloco
+      }}</mat-hint>
+      <mat-error>{{ fieldErrorKey(form.email()) | transloco }}</mat-error>
+    </mat-form-field>
+
+    @if (form.role().value() === 'janitor') {
+      <mat-form-field>
+        <mat-label>{{ 'accounts.specializations' | transloco }}</mat-label>
+        <mat-select multiple [formField]="form.specializations">
+          @for (category of categories; track category) {
+            <mat-option [value]="category">{{ 'categories.' + category | transloco }}</mat-option>
+          }
+        </mat-select>
+        <mat-error>{{ fieldErrorKey(form.specializations()) | transloco }}</mat-error>
+      </mat-form-field>
+    }
+
+    <div class="buttons">
+      <button matButton="filled" type="submit" [disabled]="form().submitting()">
+        {{ (id === null ? 'accounts.create' : 'accounts.save') | transloco }}
+      </button>
+      <a matButton [routerLink]="id === null ? '/accounts' : ['/accounts', id]">{{
+        'common.cancel' | transloco
+      }}</a>
+    </div>
+  </form>
+}

@@ -7,7 +7,6 @@ import {
   provideBrowserGlobalErrorListeners,
   type ApplicationConfig,
 } from '@angular/core';
-import { MatPaginatorIntl } from '@angular/material/paginator';
 import { provideRouter } from '@angular/router';
 import { DEFAULT_LOCALE, LOCALES } from '@dormitory/shared';
 import { provideTransloco, type Translation, type TranslocoLoader } from '@jsverse/transloco';
@@ -17,7 +16,6 @@ import { provideStore } from '@ngrx/store';
 import { routes } from './app.routes';
 import { apiInterceptor } from './core/api.interceptor';
 import { LanguageService } from './core/language.service';
-import { MaterialLabels } from './core/material-labels';
 import * as sessionEffects from './core/session/session.effects';
 import { clearWhenEnded, sessionReducer } from './core/session/session.reducer';
 
@@ -48,6 +46,5 @@ export const appConfig: ApplicationConfig = {
     }),
     provideTranslocoMessageformat(),
     provideAppInitializer(() => inject(LanguageService).start()),
-    { provide: MatPaginatorIntl, useClass: MaterialLabels },
   ],
 };

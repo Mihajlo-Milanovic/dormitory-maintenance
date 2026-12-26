@@ -1,0 +1,16 @@
+h1 {
+  margin: 8px 0 16px;
+  font: var(--mat-sys-headline-medium);
+}
+
+form {
+  display: grid;
+  gap: 12px;
+  max-width: 480px;
+}
+
+.buttons {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}

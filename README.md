@@ -68,6 +68,8 @@ npm run create-admin -w backend -- --first-name Ana --last-name Anić --email an
 
 The command prints a link for choosing the password, valid for 72 hours. It sends no email, so it works before email is set up. Run it again to get a new link, or with another email if nobody has access to an administrator account any more.
 
+The administrator adds the dorm manager, the janitor supervisor and the porters under **Accounts**. The janitor supervisor adds the janitors in the same place.
+
 ## Commands
 
 Run them in the root folder.

@@ -1,3 +1,4 @@
+import type { Role } from '@dormitory/shared';
 import { randomUUID } from 'node:crypto';
 import { AccountCreator } from '../../src/accounts/account-creator.js';
 import { EmailTokenService } from '../../src/auth/email-token.service.js';
@@ -42,6 +43,23 @@ export async function createNewUser(
       creator.create(tx, { firstName: 'Novak', lastName: 'Nović', email, role: 'student' }),
     );
   return { user, token: link.url.split('#token=')[1] ?? '' };
+}
+
+/** Creates an activated account with a role and logs in. */
+export async function createCaller(
+  app: TestApp,
+  role: Role,
+): Promise<{ user: User; headers: { Cookie: string } }> {
+  const user = await createUser(app, { role });
+  return { user, headers: { Cookie: await logIn(app, user.email) } };
+}
+
+/** Reads an answer together with its HTTP status. */
+export async function readAnswer<Body = Record<string, unknown>>(
+  response: Response,
+): Promise<Body & { http: number }> {
+  const text = await response.text();
+  return { ...(text ? (JSON.parse(text) as Body) : ({} as Body)), http: response.status };
 }
 
 /** Logs in and returns the cookie for the next requests. */

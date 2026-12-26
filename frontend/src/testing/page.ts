@@ -1,24 +1,31 @@
+import type { HarnessLoader } from '@angular/cdk/testing';
+import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import type { EnvironmentProviders, Provider, Type } from '@angular/core';
+import type { EnvironmentProviders, Provider, ProviderToken, Type } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import type { Locale, Me } from '@dormitory/shared';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
+import type { MockInstance } from 'vitest';
 import { LanguageService } from '../app/core/language.service';
 import { provideTestTranslations } from './translations';
 
 /** A page opened by a visitor or a user, in English, with a server that the test answers for. */
 export class TestPage<Page> {
   readonly http = TestBed.inject(HttpTestingController);
-  readonly dispatch = vi.spyOn(TestBed.inject(MockStore), 'dispatch');
 
-  private constructor(private readonly fixture: ComponentFixture<Page>) {}
+  private constructor(
+    private readonly fixture: ComponentFixture<Page>,
+    /** Also has the actions sent while the page was opening. */
+    readonly dispatch: MockInstance<MockStore['dispatch']>,
+  ) {}
 
   static async open<Page>(
     page: Type<Page>,
     providers: (Provider | EnvironmentProviders)[] = [],
     user: Me | null = null,
+    state: object = {},
   ): Promise<TestPage<Page>> {
     TestBed.configureTestingModule({
       providers: [
@@ -26,14 +33,15 @@ export class TestPage<Page> {
         provideHttpClientTesting(),
         provideRouter([]),
         provideTestTranslations(),
-        provideMockStore({ initialState: { session: { user, status: 'ready' } } }),
+        provideMockStore({ initialState: { session: { user, status: 'ready' }, ...state } }),
         ...providers,
       ],
     });
     await TestBed.inject(LanguageService).use('en');
+    const dispatch = vi.spyOn(TestBed.inject(MockStore), 'dispatch');
     const fixture = TestBed.createComponent(page);
     await fixture.whenStable();
-    return new TestPage(fixture);
+    return new TestPage(fixture, dispatch);
   }
 
   get text(): string {
@@ -70,6 +78,27 @@ export class TestPage<Page> {
     await this.settle();
   }
 
+  /** The texts of all links and buttons. */
+  get controls(): string[] {
+    return [...this.element.querySelectorAll('a, button')].map(
+      (element) => element.textContent?.trim() ?? '',
+    );
+  }
+
+  /** How many elements there are. */
+  count(selector: string): number {
+    return this.element.querySelectorAll(selector).length;
+  }
+
+  inject<Service>(token: ProviderToken<Service>): Service {
+    return TestBed.inject(token);
+  }
+
+  /** For the test tools of Angular Material. */
+  get loader(): HarnessLoader {
+    return TestbedHarnessEnvironment.loader(this.fixture);
+  }
+
   /** Answers the only open request and returns its body. */
   async answer(url: string, body: object | null, status = 200): Promise<unknown> {
     const test = this.http.expectOne({ url, method: 'POST' });
@@ -78,7 +107,7 @@ export class TestPage<Page> {
     return test.request.body;
   }
 
-  private async settle(): Promise<void> {
+  async settle(): Promise<void> {
     await new Promise((resolve) => setTimeout(resolve));
     this.fixture.detectChanges();
   }

@@ -2,6 +2,9 @@
   "app": {
     "name": "Dormitory"
   },
+  "common": {
+    "cancel": "Cancel"
+  },
   "language": {
     "label": "Language"
   },
@@ -24,6 +27,7 @@
   "menu": {
     "label": "Main menu",
     "home": "Home",
+    "accounts": "Accounts",
     "logOut": "Log out",
     "settings": "Settings"
   },
@@ -37,6 +41,13 @@
     "porter": "Porter",
     "dorm_manager": "Dorm manager",
     "admin": "Administrator"
+  },
+  "categories": {
+    "plumbing": "Plumbing",
+    "electrical": "Electrical",
+    "furniture": "Furniture",
+    "heating": "Heating",
+    "other": "Other"
   },
   "login": {
     "title": "Log in",
@@ -92,6 +103,43 @@
     "submit": "Send the link",
     "linkSent": "We sent a link to {email}. It is valid for 1 hour. The address changes when you open the link and enter your password.",
     "linkNotSent": "The link could not be sent to {email}. Please try again later."
+  },
+  "accounts": {
+    "title": "Accounts",
+    "new": "New account",
+    "edit": "Edit account",
+    "all": "All",
+    "search": "Search by name or email",
+    "onlyNotSent": "Only accounts whose activation email was not sent",
+    "empty": "No accounts were found.",
+    "back": "All accounts",
+    "name": "Name",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "email": "Email",
+    "role": "Role",
+    "status": "Status",
+    "specializations": "Specializations",
+    "created": "Created",
+    "emailHint": "The activation link is sent to this address.",
+    "emailLocked": "Only the owner can change the email of an activated account.",
+    "statuses": {
+      "active": "Active",
+      "not_activated": "Not activated",
+      "deactivated": "Deactivated"
+    },
+    "emailNotSent": "Email not sent",
+    "emailNotSentText": "The activation email has not been sent yet. Sending can take a few minutes. If it does not arrive, {name} can request a new link by trying to log in.",
+    "create": "Create account",
+    "save": "Save",
+    "editButton": "Edit",
+    "deactivate": "Deactivate",
+    "reactivate": "Reactivate",
+    "deactivateTitle": "Deactivate this account?",
+    "deactivateText": "{name} will be logged out immediately and will not be able to log in. You can reactivate the account later.",
+    "changed": "The changes were saved.",
+    "linkSent": "The changes were saved, and an activation link was sent to {email}.",
+    "linkNotSent": "The changes were saved, but the activation link could not be sent to {email}. A new one can be requested by trying to log in."
   },
   "errors": {
     "UNKNOWN": "Something went wrong. Please try again.",

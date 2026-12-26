@@ -1,0 +1,35 @@
+.back {
+  margin-left: -12px; // the text is in line with the rest of the page
+}
+
+h1 {
+  margin: 8px 0;
+  font: var(--mat-sys-headline-medium);
+  overflow-wrap: anywhere;
+}
+
+p {
+  max-width: 600px;
+}
+
+dl {
+  display: grid;
+  gap: 16px;
+  margin: 24px 0;
+}
+
+dt {
+  color: var(--mat-sys-on-surface-variant);
+  font: var(--mat-sys-label-large);
+}
+
+dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

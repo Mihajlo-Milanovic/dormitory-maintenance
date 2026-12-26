@@ -2,17 +2,20 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { provideTestTranslations } from '../../../testing/translations';
-import { testUser } from '../../../testing/users';
+import { testManager, testUser } from '../../../testing/users';
 import { LanguageService } from '../../core/language.service';
 import { SessionActions } from '../../core/session/session.actions';
 import { Shell } from './shell';
 
-test('shows the menu and logs out', async () => {
+test.each([
+  [testUser, ['Home', 'Settings']],
+  [testManager, ['Home', 'Accounts', 'Settings']],
+])('shows the menu of the role and logs out', async (user, menu) => {
   TestBed.configureTestingModule({
     providers: [
       provideTestTranslations(),
       provideRouter([]),
-      provideMockStore({ initialState: { session: { user: testUser, status: 'ready' } } }),
+      provideMockStore({ initialState: { session: { user, status: 'ready' } } }),
     ],
   });
   await TestBed.inject(LanguageService).use('en');
@@ -22,7 +25,7 @@ test('shows the menu and logs out', async () => {
   const element = fixture.nativeElement as HTMLElement;
 
   const links = [...element.querySelectorAll('nav a')];
-  expect(links.map((link) => link.textContent?.trim())).toEqual(['Home', 'Settings']);
+  expect(links.map((link) => link.textContent?.trim())).toEqual(menu);
 
   const button = element.querySelector('button');
   expect(button?.textContent).toContain('Log out');

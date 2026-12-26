@@ -5,7 +5,7 @@ import {
   type ValidationError,
 } from '@angular/forms/signals';
 import { toFieldErrorCode } from '@dormitory/shared';
-import { apiError, errorText, type ErrorText } from './api-error';
+import { serverError, type ErrorText, type ServerError } from './api-error';
 
 /** Key of the text for the first error of a field. Rules and the server use the same codes. */
 export function fieldErrorKey(field: Pick<FieldState<unknown>, 'errors'>): string {
@@ -24,18 +24,18 @@ export interface FormErrors {
 
 /** Divides an error from the server between the fields and the rest of the form. */
 export function formErrors<Model>(form: FieldTree<Model>, error: unknown): FormErrors {
-  const body = apiError(error);
-  if (body?.code !== 'VALIDATION_FAILED') {
-    return { fields: [], text: errorText(error) };
-  }
+  return showErrors(form, serverError(error));
+}
 
+/** The same for an error that was already read, for example in an NgRx effect. */
+export function showErrors<Model>(form: FieldTree<Model>, error: ServerError): FormErrors {
   const tree = form as unknown as Readonly<Record<string, FieldTree<unknown> | undefined>>;
-  const fields = body.details.flatMap(({ field, code }) => {
+  const fields = error.fields.flatMap(({ field, code }) => {
     const fieldTree = tree[field];
     return fieldTree ? [{ kind: 'server', message: code, fieldTree }] : [];
   });
-  const allShown = fields.length > 0 && fields.length === body.details.length;
-  return { fields, text: allShown ? undefined : errorText(error) };
+  const allShown = fields.length > 0 && fields.length === error.fields.length;
+  return { fields, text: allShown ? undefined : error.text };
 }
 
 /** Moves to the first field with an error, so that it is seen on a phone and read aloud. */

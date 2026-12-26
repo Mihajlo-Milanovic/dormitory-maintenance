@@ -34,6 +34,27 @@ test('a user changes their email address', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Hello, Test' })).toBeVisible();
 });
 
+test('whoever manages an account cannot change its email after activation', async ({
+  page,
+  baseURL,
+}) => {
+  const supervisor = await createAccount({ role: 'janitor_supervisor' });
+  const janitor = await createAccount({ role: 'janitor' });
+  await logIn(page, supervisor.email);
+  await expect(page).toHaveURL('/');
+
+  await page.goto(`/accounts/${janitor.id}/edit`);
+  await expect(page.getByLabel('Email')).toHaveValue(janitor.email);
+  await expect(page.getByLabel('Email')).toBeDisabled();
+
+  const response = await page.request.patch(`/api/accounts/${janitor.id}`, {
+    headers: { Origin: baseURL ?? '' },
+    data: { email: supervisor.email.replace('@', '-other@') },
+  });
+  expect(response.status()).toBe(409);
+  expect(await response.json()).toEqual({ code: 'ACCOUNT_ALREADY_ACTIVATED' });
+});
+
 test('an email change that is not confirmed changes nothing', async ({ page }) => {
   const account = await createAccount({ role: 'student' });
   await logIn(page, account.email);

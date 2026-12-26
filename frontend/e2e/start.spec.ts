@@ -94,4 +94,17 @@ test('pages fit the width of the screen', async ({ page }) => {
   await page.goto('/settings');
   await expect(page.getByLabel('New email address')).toBeVisible();
   await expectToFit();
+
+  await page.goto('/accounts');
+  await expect(page.getByText('dragan', { exact: false }).first()).toBeVisible();
+  await expectToFit();
+  await page.getByRole('link', { name: 'Dragan Domarić' }).click();
+  await expect(page.getByRole('heading', { name: 'Dragan Domarić' })).toBeVisible();
+  await expectToFit();
+  await page.getByRole('link', { name: 'Edit' }).click();
+  await expect(page.getByLabel('First name')).toHaveValue('Dragan');
+  await expectToFit();
+  await page.goto('/accounts/new');
+  await expect(page.getByLabel('Specializations')).toBeVisible();
+  await expectToFit();
 });
