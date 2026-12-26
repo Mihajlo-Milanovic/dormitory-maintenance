@@ -1,0 +1,54 @@
+import { randomUUID } from 'node:crypto';
+import { AccountCreator } from '../../src/accounts/account-creator.js';
+import { EmailTokenService } from '../../src/auth/email-token.service.js';
+import { PasswordService } from '../../src/auth/password.service.js';
+import type { Prisma, User } from '../../src/generated/prisma/client.js';
+import { PrismaService } from '../../src/prisma/prisma.service.js';
+import type { TestApp } from './app.js';
+
+export const PASSWORD = 'correct password';
+
+// Hashing is slow on purpose, so all test accounts share one hash.
+let passwordHash: Promise<string> | undefined;
+
+/** An activated account, unless the data says otherwise. */
+export async function createUser(
+  app: TestApp,
+  data: Partial<Prisma.UserCreateInput> = {},
+): Promise<User> {
+  passwordHash ??= new PasswordService().hash(PASSWORD);
+  return app.nest.get(PrismaService).user.create({
+    data: {
+      firstName: 'Ana',
+      lastName: 'Ilić',
+      email: `${randomUUID()}@dorm.test`,
+      role: 'student',
+      passwordHash: await passwordHash,
+      activatedAt: new Date(),
+      ...data,
+    },
+  });
+}
+
+/** An account that is not activated, and the token of its link. */
+export async function createNewUser(
+  app: TestApp,
+  email = 'new@dorm.test',
+): Promise<{ user: User; token: string }> {
+  const creator = new AccountCreator(app.nest.get(EmailTokenService));
+  const { user, link } = await app.nest
+    .get(PrismaService)
+    .$transaction((tx) =>
+      creator.create(tx, { firstName: 'Novak', lastName: 'Nović', email, role: 'student' }),
+    );
+  return { user, token: link.url.split('#token=')[1] ?? '' };
+}
+
+/** Logs in and returns the cookie for the next requests. */
+export async function logIn(app: TestApp, email: string, password = PASSWORD): Promise<string> {
+  const response = await app.post('/auth/login', { email, password });
+  if (response.status !== 200) {
+    throw new Error(`Login answered ${response.status}: ${await response.text()}`);
+  }
+  return response.headers.getSetCookie()[0]?.split(';')[0] ?? '';
+}

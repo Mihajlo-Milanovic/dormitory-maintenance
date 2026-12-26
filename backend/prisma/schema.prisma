@@ -8,3 +8,70 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+// The lists of roles and languages must be the same as in shared. The build checks this.
+enum Role {
+  student
+  janitor
+  janitor_supervisor
+  porter
+  dorm_manager
+  admin
+}
+
+enum Locale {
+  en
+  sr
+}
+
+enum EmailTokenPurpose {
+  activation
+  password_reset
+  email_change
+}
+
+model User {
+  id              String    @id @default(uuid()) @db.Uuid
+  firstName       String
+  lastName        String
+  email           String    @unique // trimmed and in lower case
+  preferredLocale Locale    @default(en)
+  role            Role
+  passwordHash    String? // null until the account is activated
+  activatedAt     DateTime? @db.Timestamptz(3)
+  deactivatedAt   DateTime? @db.Timestamptz(3)
+  createdAt       DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime  @updatedAt @db.Timestamptz(3)
+
+  emailTokens EmailToken[]
+  sessions    Session[]
+
+  @@index([role, lastName, firstName])
+}
+
+// A link sent by email
+model EmailToken {
+  id        String            @id @default(uuid()) @db.Uuid
+  userId    String            @db.Uuid
+  user      User              @relation(fields: [userId], references: [id])
+  purpose   EmailTokenPurpose
+  newEmail  String? // email_change only
+  tokenHash String            @unique
+  expiresAt DateTime          @db.Timestamptz(3)
+  usedAt    DateTime?         @db.Timestamptz(3) // also set when the link is invalidated
+  sentAt    DateTime?         @db.Timestamptz(3) // set when the mail server accepts the email
+  createdAt DateTime          @default(now()) @db.Timestamptz(3)
+
+  @@index([userId, purpose])
+}
+
+model Session {
+  id         String   @id @default(uuid()) @db.Uuid
+  userId     String   @db.Uuid
+  user       User     @relation(fields: [userId], references: [id])
+  tokenHash  String   @unique
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+  lastUsedAt DateTime @db.Timestamptz(3)
+
+  @@index([userId])
+}

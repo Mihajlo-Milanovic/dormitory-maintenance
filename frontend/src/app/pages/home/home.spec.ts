@@ -1,19 +1,24 @@
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { provideMockStore } from '@ngrx/store/testing';
 import { provideTestTranslations } from '../../../testing/translations';
+import { testUser } from '../../../testing/users';
 import { LanguageService } from '../../core/language.service';
 import { Home } from './home';
 
-test('shows the name of the application in the selected language', async () => {
-  TestBed.configureTestingModule({ providers: [provideTestTranslations()] });
-  const language = TestBed.inject(LanguageService);
-  await language.use('en');
+test('greets the user by name and shows the role', async () => {
+  TestBed.configureTestingModule({
+    providers: [
+      provideTestTranslations(),
+      provideRouter([]),
+      provideMockStore({ initialState: { session: { user: testUser, status: 'ready' } } }),
+    ],
+  });
+  await TestBed.inject(LanguageService).use('sr');
   const fixture = TestBed.createComponent(Home);
-  const title = () => (fixture.nativeElement as HTMLElement).querySelector('h1')?.textContent;
-
   await fixture.whenStable();
-  expect(title()).toBe('Dormitory');
+  const element = fixture.nativeElement as HTMLElement;
 
-  await language.use('sr');
-  await fixture.whenStable();
-  expect(title()).toBe('Studentski dom');
+  expect(element.querySelector('h1')?.textContent).toBe('Zdravo, Ana');
+  expect(element.querySelector('p')?.textContent).toBe('Student');
 });

@@ -3,11 +3,14 @@ import { Test } from '@nestjs/testing';
 import { afterAll, beforeAll, beforeEach } from 'vitest';
 import { AppModule } from '../../src/app.module.js';
 import { setupApp } from '../../src/app.setup.js';
+import { AttemptLimiter } from '../../src/auth/attempt-limiter.js';
 import { Clock } from '../../src/common/clock.js';
 import { readServerConfig, type ServerConfig } from '../../src/config/config.js';
 import { loadEnv } from '../../src/config/load-env.js';
+import { DIRECT_MAIL, MailService, POOLED_MAIL } from '../../src/mail/mail.service.js';
 import { PrismaService } from '../../src/prisma/prisma.service.js';
 import { emptyTables, testDatabaseUrl } from './database.js';
+import { TestMail } from './mail.js';
 
 /** Shows the real time until a test moves it. */
 export class TestClock extends Clock {
@@ -30,8 +33,11 @@ export interface TestApp {
   nest: NestExpressApplication;
   config: ServerConfig;
   clock: TestClock;
+  mail: TestMail;
   /** Sends a request to an address under /api. */
   request(path: string, init?: RequestInit): Promise<Response>;
+  /** Sends JSON as the pages of the application do. `headers` can add a cookie or replace Origin. */
+  post(path: string, body?: unknown, headers?: Record<string, string>): Promise<Response>;
 }
 
 export async function startTestApp(settings: Record<string, string> = {}): Promise<TestApp> {
@@ -47,34 +53,51 @@ export async function startTestApp(settings: Record<string, string> = {}): Promi
     ...settings,
   });
   const clock = new TestClock();
+  const mail = new TestMail();
 
   const module = await Test.createTestingModule({ imports: [AppModule.register(config)] })
     .overrideProvider(Clock)
     .useValue(clock)
+    .overrideProvider(DIRECT_MAIL)
+    .useValue(mail)
+    .overrideProvider(POOLED_MAIL)
+    .useValue(mail)
     .compile();
   const nest = module.createNestApplication<NestExpressApplication>({ logger: false });
   setupApp(nest, config);
   await nest.listen(0, '127.0.0.1');
   const address = await nest.getUrl();
+  const request: TestApp['request'] = (path, init) => fetch(`${address}/api${path}`, init);
 
   return {
     nest,
     config,
     clock,
-    request: (path, init) => fetch(`${address}/api${path}`, init),
+    mail,
+    request,
+    post: (path, body, headers) =>
+      request(path, {
+        method: 'POST',
+        headers: { Origin: config.APP_URL, 'Content-Type': 'application/json', ...headers },
+        body: JSON.stringify(body ?? {}),
+      }),
   };
 }
 
-/** Starts the application once for a test file and empties the tables before each test. */
-export function useTestApp(): () => TestApp {
+/** Starts the application once, and before each test removes everything the last one left. */
+export function useTestApp(settings?: Record<string, string>): () => TestApp {
   let app: TestApp | undefined;
 
   beforeAll(async () => {
-    app = await startTestApp();
+    app = await startTestApp(settings);
   });
   beforeEach(async () => {
-    app?.clock.reset();
-    await emptyTables(current().nest.get(PrismaService));
+    const { nest, clock, mail } = current();
+    await nest.get(MailService).finishBackground();
+    clock.reset();
+    mail.reset();
+    nest.get(AttemptLimiter).reset();
+    await emptyTables(nest.get(PrismaService));
   });
   afterAll(async () => {
     await app?.nest.close();

@@ -1,0 +1,38 @@
+import type { Role } from '@dormitory/shared';
+import { Injectable } from '@nestjs/common';
+import { EmailTokenService, type CreatedLink } from '../auth/email-token.service.js';
+import { AppError } from '../common/app-error.js';
+import { Prisma, type User } from '../generated/prisma/client.js';
+
+export interface NewAccount {
+  firstName: string;
+  lastName: string;
+  email: string;
+  role: Role;
+}
+
+/** Saves an account together with its activation link. Sending the link is up to the caller. */
+@Injectable()
+export class AccountCreator {
+  constructor(private readonly tokens: EmailTokenService) {}
+
+  async create(
+    tx: Prisma.TransactionClient,
+    account: NewAccount,
+  ): Promise<{ user: User; link: CreatedLink }> {
+    const user = await this.save(tx, account);
+    return { user, link: await this.tokens.create(tx, user.id, 'activation') };
+  }
+
+  private async save(tx: Prisma.TransactionClient, account: NewAccount): Promise<User> {
+    try {
+      return await tx.user.create({ data: account });
+    } catch (error) {
+      // The email is the only unique value here.
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+        throw new AppError('EMAIL_IN_USE');
+      }
+      throw error;
+    }
+  }
+}

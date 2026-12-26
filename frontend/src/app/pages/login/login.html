@@ -1,0 +1,42 @@
+<main class="small-page">
+  <h1>{{ 'login.title' | transloco }}</h1>
+
+  <form [formRoot]="form">
+    <mat-form-field>
+      <mat-label>{{ 'login.email' | transloco }}</mat-label>
+      <input matInput type="email" autocomplete="username" [formField]="form.email" />
+      <mat-error>{{ fieldErrorKey(form.email()) | transloco }}</mat-error>
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>{{ 'login.password' | transloco }}</mat-label>
+      <input matInput type="password" autocomplete="current-password" [formField]="form.password" />
+      <mat-error>{{ fieldErrorKey(form.password()) | transloco }}</mat-error>
+    </mat-form-field>
+
+    <div aria-live="polite">
+      @if (error(); as error) {
+        <p class="error-text">{{ error.key | transloco: error.params }}</p>
+      }
+      @if (linkSentTo(); as email) {
+        <p>{{ 'login.linkSent' | transloco: { email } }}</p>
+      }
+    </div>
+    @if (notActivated(); as email) {
+      <button
+        matButton="outlined"
+        type="button"
+        [disabled]="sendingLink()"
+        (click)="sendLink(email)"
+      >
+        {{ 'login.sendLink' | transloco }}
+      </button>
+    }
+
+    <button matButton="filled" type="submit" [disabled]="form().submitting()">
+      {{ 'login.submit' | transloco }}
+    </button>
+  </form>
+
+  <app-language-switch />
+</main>

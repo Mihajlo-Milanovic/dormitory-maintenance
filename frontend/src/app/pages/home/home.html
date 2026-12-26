@@ -1,4 +1,14 @@
-<main>
-  <h1>{{ 'app.name' | transloco }}</h1>
-  <app-language-switch />
-</main>
+@if (user(); as user) {
+  <h1>{{ 'home.greeting' | transloco: { name: user.firstName } }}</h1>
+  <p>{{ 'roles.' + user.role | transloco }}</p>
+
+  @if (links().length > 0) {
+    <ul>
+      @for (link of links(); track link.path) {
+        <li>
+          <a matButton="outlined" [routerLink]="link.path">{{ link.label | transloco }}</a>
+        </li>
+      }
+    </ul>
+  }
+}

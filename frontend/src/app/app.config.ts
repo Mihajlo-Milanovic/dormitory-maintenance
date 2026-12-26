@@ -1,4 +1,4 @@
-import { HttpClient, provideHttpClient } from '@angular/common/http';
+import { HttpClient, provideHttpClient, withInterceptors } from '@angular/common/http';
 import {
   inject,
   Injectable,
@@ -12,9 +12,14 @@ import { provideRouter } from '@angular/router';
 import { DEFAULT_LOCALE, LOCALES } from '@dormitory/shared';
 import { provideTransloco, type Translation, type TranslocoLoader } from '@jsverse/transloco';
 import { provideTranslocoMessageformat } from '@jsverse/transloco-messageformat';
+import { provideEffects } from '@ngrx/effects';
+import { provideStore } from '@ngrx/store';
 import { routes } from './app.routes';
+import { apiInterceptor } from './core/api.interceptor';
 import { LanguageService } from './core/language.service';
 import { MaterialLabels } from './core/material-labels';
+import * as sessionEffects from './core/session/session.effects';
+import { clearWhenEnded, sessionReducer } from './core/session/session.reducer';
 
 @Injectable({ providedIn: 'root' })
 class TranslationLoader implements TranslocoLoader {
@@ -29,7 +34,9 @@ export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes),
-    provideHttpClient(),
+    provideHttpClient(withInterceptors([apiInterceptor])),
+    provideStore({ session: sessionReducer }, { metaReducers: [clearWhenEnded] }),
+    provideEffects(sessionEffects),
     provideTransloco({
       config: {
         availableLangs: [...LOCALES],
