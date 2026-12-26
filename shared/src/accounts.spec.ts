@@ -1,10 +1,5 @@
 import { expect, test } from 'vitest';
-import {
-  accountQuerySchema,
-  canAdd,
-  createAccountSchema,
-  updateAccountSchema,
-} from './accounts.js';
+import { accountQuerySchema, createAccountSchema, updateAccountSchema } from './accounts.js';
 import { MANAGER_ROLES } from './roles.js';
 import type { z } from './validation.js';
 
@@ -78,10 +73,20 @@ test.each([
   expect(errors(accountQuerySchema, query)).toEqual([error]);
 });
 
-test('students cannot be added yet, and nobody adds roles of others', () => {
+test('a student needs a room, and nobody else can have one', () => {
+  const roomId = '0b8f6a52-6a3c-4e0c-9a5e-3f0f5b1c2d3e';
+  const student = { ...person, role: 'student' };
+
+  expect(createAccountSchema.parse({ ...student, roomId })).toMatchObject({ roomId });
+  expect(errors(createAccountSchema, student)).toEqual(['roomId: REQUIRED']);
+  expect(errors(createAccountSchema, { ...student, roomId: '204' })).toEqual([
+    'roomId: INVALID_VALUE',
+  ]);
+  expect(errors(createAccountSchema, { ...person, role: 'porter', roomId })).toEqual([
+    'roomId: INVALID_VALUE',
+  ]);
+});
+
+test('three roles manage accounts', () => {
   expect(MANAGER_ROLES).toEqual(['janitor_supervisor', 'dorm_manager', 'admin']);
-  expect(canAdd('admin', 'porter')).toBe(true);
-  expect(canAdd('admin', 'janitor')).toBe(false);
-  expect(canAdd('janitor_supervisor', 'janitor')).toBe(true);
-  expect(canAdd('dorm_manager', 'student')).toBe(false);
 });
