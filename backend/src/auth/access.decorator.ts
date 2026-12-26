@@ -1,7 +1,7 @@
 import type { Role } from '@dormitory/shared';
 import { SetMetadata } from '@nestjs/common';
 
-export type AccessRule = 'public' | 'logged-in' | readonly [Role, ...Role[]];
+export type AccessRule = 'public' | 'logged-in' | readonly Role[];
 
 export const ACCESS_RULE = 'access-rule';
 

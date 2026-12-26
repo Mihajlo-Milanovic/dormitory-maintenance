@@ -1,4 +1,4 @@
-import type { Role } from '@dormitory/shared';
+import type { Category, Role } from '@dormitory/shared';
 import { Injectable } from '@nestjs/common';
 import { EmailTokenService, type CreatedLink } from '../auth/email-token.service.js';
 import { AppError } from '../common/app-error.js';
@@ -10,6 +10,8 @@ export interface NewAccount {
   lastName: string;
   email: string;
   role: Role;
+  /** Only for janitors. */
+  specializations?: readonly Category[];
 }
 
 /** Saves an account together with its activation link. Sending the link is up to the caller. */
@@ -26,8 +28,14 @@ export class AccountCreator {
   }
 
   private async save(tx: Prisma.TransactionClient, account: NewAccount): Promise<User> {
+    const { specializations = [], ...data } = account;
     try {
-      return await tx.user.create({ data: account });
+      return await tx.user.create({
+        data: {
+          ...data,
+          specializations: { create: specializations.map((category) => ({ category })) },
+        },
+      });
     } catch (error) {
       // The email is the only unique value here.
       if (isUniqueViolation(error)) {
