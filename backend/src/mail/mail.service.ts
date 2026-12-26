@@ -4,7 +4,7 @@ import type { SendMailOptions } from 'nodemailer';
 import { Clock } from '../common/clock.js';
 import { CONFIG, type ServerConfig } from '../config/config.js';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { render, TEMPLATES, type TemplateName } from './templates/index.js';
+import { render, TEMPLATES, type MailContent, type MailTemplates } from './templates/index.js';
 
 /** A connection to the mail server. The tests replace it. */
 export interface MailConnection {
@@ -19,10 +19,13 @@ export const POOLED_MAIL = Symbol('POOLED_MAIL');
 export const DIRECT_TIMEOUT_MS = 10_000;
 
 export interface OutgoingMail {
-  user: { id: string; firstName: string; preferredLocale: Locale };
+  /** Whose account the email is about. It is written in their language. */
+  user: { id: string; preferredLocale: Locale };
   to: string;
-  template: TemplateName;
-  link: { id: string; url: string };
+  /** Selects the email, for example `(templates) => templates.activation({ firstName, url })`. */
+  content: (templates: MailTemplates) => MailContent;
+  /** The link in the email. The time of sending is saved with it. */
+  linkId?: string;
 }
 
 @Injectable()
@@ -88,18 +91,14 @@ export class MailService implements BeforeApplicationShutdown {
   }
 
   private async send(connection: MailConnection, mail: OutgoingMail): Promise<boolean> {
-    const { user, to, template, link } = mail;
-    const content = TEMPLATES[user.preferredLocale][template]({
-      firstName: user.firstName,
-      url: link.url,
-    });
+    const { user, to, content, linkId } = mail;
 
     try {
       await connection.sendMail({
         from: this.config.MAIL_FROM,
         // As an object, so that no part of the address is read as another recipient.
         to: { name: '', address: to },
-        ...render(content, user.preferredLocale),
+        ...render(content(TEMPLATES[user.preferredLocale]), user.preferredLocale),
       });
     } catch (error) {
       this.logger.error(`Email for account ${user.id} was not sent: ${messageOf(error)}`);
@@ -107,10 +106,12 @@ export class MailService implements BeforeApplicationShutdown {
     }
 
     try {
-      await this.prisma.emailToken.update({
-        where: { id: link.id },
-        data: { sentAt: this.clock.now() },
-      });
+      if (linkId) {
+        await this.prisma.emailToken.update({
+          where: { id: linkId },
+          data: { sentAt: this.clock.now() },
+        });
+      }
     } catch (error) {
       // The email is already on its way, so this is not a failure for the user.
       this.logger.error(`Email for account ${user.id} was sent, not saved: ${messageOf(error)}`);

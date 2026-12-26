@@ -2,20 +2,35 @@ import { expect } from '@playwright/test';
 
 const MAILPIT_URL = process.env['MAILPIT_URL'] ?? 'http://localhost:8025';
 
+interface Mail {
+  Subject: string;
+  Text: string;
+}
+
 /** Waits for the newest email to an address and returns the link in it. */
 export async function newestLink(address: string): Promise<string> {
-  let link: string | undefined;
+  const { Text } = await newestMail(address);
+  const link = /https?:\/\/\S+/.exec(Text)?.[0];
+  if (!link) {
+    throw new Error(`The newest email to ${address} has no link.`);
+  }
+  return link;
+}
+
+/** Waits for the newest email to an address and returns its subject. */
+export async function newestSubject(address: string): Promise<string> {
+  return (await newestMail(address)).Subject;
+}
+
+async function newestMail(address: string): Promise<Mail> {
+  let id: string | undefined;
   await expect(async () => {
     const query = encodeURIComponent(`to:"${address}"`);
     const list = await get<{ messages: { ID: string }[] }>(`search?query=${query}&limit=1`);
-    const id = list.messages[0]?.ID;
+    id = list.messages[0]?.ID;
     expect(id, `an email to ${address}`).toBeDefined();
-
-    const { Text } = await get<{ Text: string }>(`message/${id}`);
-    link = /https?:\/\/\S+/.exec(Text)?.[0];
-    expect(link, 'a link in the email').toBeDefined();
   }).toPass({ timeout: 10_000 });
-  return link!;
+  return get<Mail>(`message/${id}`);
 }
 
 async function get<Body>(path: string): Promise<Body> {

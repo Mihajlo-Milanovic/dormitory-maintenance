@@ -7,7 +7,10 @@ export interface MenuItem {
   roles: readonly Role[];
 }
 
-const MENU: readonly MenuItem[] = [{ path: '/', label: 'menu.home', roles: ROLES }];
+const MENU: readonly MenuItem[] = [
+  { path: '/', label: 'menu.home', roles: ROLES },
+  { path: '/settings', label: 'menu.settings', roles: ROLES },
+];
 
 /** The pages for a role. The menu and the home page show the same ones. */
 export function menuFor(role: Role): MenuItem[] {

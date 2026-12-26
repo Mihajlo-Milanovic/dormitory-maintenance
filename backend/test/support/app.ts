@@ -38,6 +38,7 @@ export interface TestApp {
   request(path: string, init?: RequestInit): Promise<Response>;
   /** Sends JSON as the pages of the application do. `headers` can add a cookie or replace Origin. */
   post(path: string, body?: unknown, headers?: Record<string, string>): Promise<Response>;
+  patch(path: string, body?: unknown, headers?: Record<string, string>): Promise<Response>;
 }
 
 export async function startTestApp(settings: Record<string, string> = {}): Promise<TestApp> {
@@ -68,6 +69,14 @@ export async function startTestApp(settings: Record<string, string> = {}): Promi
   await nest.listen(0, '127.0.0.1');
   const address = await nest.getUrl();
   const request: TestApp['request'] = (path, init) => fetch(`${address}/api${path}`, init);
+  const send =
+    (method: string): TestApp['post'] =>
+    (path, body, headers) =>
+      request(path, {
+        method,
+        headers: { Origin: config.APP_URL, 'Content-Type': 'application/json', ...headers },
+        body: JSON.stringify(body ?? {}),
+      });
 
   return {
     nest,
@@ -75,12 +84,8 @@ export async function startTestApp(settings: Record<string, string> = {}): Promi
     clock,
     mail,
     request,
-    post: (path, body, headers) =>
-      request(path, {
-        method: 'POST',
-        headers: { Origin: config.APP_URL, 'Content-Type': 'application/json', ...headers },
-        body: JSON.stringify(body ?? {}),
-      }),
+    post: send('POST'),
+    patch: send('PATCH'),
   };
 }
 

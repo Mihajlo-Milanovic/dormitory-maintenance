@@ -21,4 +21,5 @@ test('greets the user by name and shows the role', async () => {
 
   expect(element.querySelector('h1')?.textContent).toBe('Zdravo, Ana');
   expect(element.querySelector('p')?.textContent).toBe('Student');
+  expect(element.querySelector('a')?.textContent).toContain('Podešavanja');
 });

@@ -24,7 +24,8 @@
   "menu": {
     "label": "Glavni meni",
     "home": "Početna",
-    "logOut": "Odjavi se"
+    "logOut": "Odjavi se",
+    "settings": "Podešavanja"
   },
   "home": {
     "greeting": "Zdravo, {name}"
@@ -43,7 +44,8 @@
     "password": "Lozinka",
     "submit": "Prijavi se",
     "sendLink": "Pošalji novi link za aktivaciju",
-    "linkSent": "Ako nalog čeka aktivaciju, novi link stiže na {email}. Ranije poslati linkovi više ne važe."
+    "linkSent": "Ako nalog čeka aktivaciju, novi link stiže na {email}. Ranije poslati linkovi više ne važe.",
+    "forgotPassword": "Zaboravili ste lozinku?"
   },
   "activate": {
     "title": "Aktivirajte nalog",
@@ -53,6 +55,43 @@
     "done": "Vaš nalog je aktiviran. Prijavite se imejlom i novom lozinkom.",
     "newLink": "Da biste dobili novi link, pokušajte da se prijavite.",
     "toLogin": "Idi na prijavu"
+  },
+  "forgotPassword": {
+    "title": "Zaboravili ste lozinku?",
+    "text": "Unesite imejl svog naloga i poslaćemo vam link za izbor nove lozinke.",
+    "email": "Imejl",
+    "submit": "Pošalji link",
+    "done": "Ako postoji aktiviran nalog za {email}, link je na putu. Važi 1 sat.",
+    "toLogin": "Nazad na prijavu"
+  },
+  "newPassword": {
+    "title": "Izaberite novu lozinku",
+    "password": "Nova lozinka",
+    "passwordHint": "Najmanje 8 znakova",
+    "text": "Bićete odjavljeni na svim uređajima.",
+    "submit": "Sačuvaj lozinku",
+    "done": "Vaša lozinka je promenjena. Prijavite se novom lozinkom.",
+    "newLink": "Zatraži novi link"
+  },
+  "confirmEmail": {
+    "title": "Potvrdite novu imejl adresu",
+    "text": "Unesite trenutnu lozinku da biste završili promenu. Bićete odjavljeni na svim uređajima.",
+    "password": "Trenutna lozinka",
+    "submit": "Potvrdi",
+    "wrongPassword": "Lozinka nije ispravna.",
+    "done": "Vaša imejl adresa je promenjena. Prijavite se novom adresom.",
+    "newLink": "Novi link možete da zatražite u podešavanjima.",
+    "toSettings": "Idi na podešavanja"
+  },
+  "settings": {
+    "title": "Podešavanja",
+    "language": "Jezik",
+    "email": "Imejl",
+    "currentEmail": "Prijavljujete se adresom {email}.",
+    "newEmail": "Nova imejl adresa",
+    "submit": "Pošalji link",
+    "linkSent": "Poslali smo link na {email}. Važi 1 sat. Adresa se menja kada otvorite link i unesete lozinku.",
+    "linkNotSent": "Link nije mogao da se pošalje na {email}. Pokušajte ponovo kasnije."
   },
   "errors": {
     "UNKNOWN": "Došlo je do greške. Pokušajte ponovo.",

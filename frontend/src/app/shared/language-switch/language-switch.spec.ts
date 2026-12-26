@@ -1,10 +1,11 @@
 import { TestBed } from '@angular/core/testing';
+import { provideMockStore } from '@ngrx/store/testing';
 import { provideTestTranslations } from '../../../testing/translations';
 import { LanguageService } from '../../core/language.service';
 import { LanguageSwitch } from './language-switch';
 
 test('changes the language', async () => {
-  TestBed.configureTestingModule({ providers: [provideTestTranslations()] });
+  TestBed.configureTestingModule({ providers: [provideTestTranslations(), provideMockStore()] });
   const language = TestBed.inject(LanguageService);
   await language.use('en');
   const fixture = TestBed.createComponent(LanguageSwitch);

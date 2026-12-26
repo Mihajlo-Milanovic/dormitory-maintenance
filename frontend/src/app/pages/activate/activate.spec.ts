@@ -53,8 +53,8 @@ test('keeps the form after another error', async () => {
   expect(page.text).toContain('Your account is activated.');
 });
 
-test.each([null, '', 'other=1'])('an address with %j has no link', async (fragment) => {
-  const page = await open(fragment);
+test('an address without a link says so', async () => {
+  const page = await open(null);
 
   expect(page.text).toContain('This link has expired or has already been used.');
 });

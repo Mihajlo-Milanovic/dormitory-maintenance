@@ -5,10 +5,12 @@ import { Router } from '@angular/router';
 import type { Me } from '@dormitory/shared';
 import { TranslocoService } from '@jsverse/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { catchError, exhaustMap, map, of, switchMap, tap } from 'rxjs';
+import { Store } from '@ngrx/store';
+import { catchError, exhaustMap, from, map, of, switchMap, tap, withLatestFrom } from 'rxjs';
 import { apiError, errorText } from '../api-error';
 import { LanguageService } from '../language.service';
 import { SessionActions } from './session.actions';
+import { selectUser } from './session.selectors';
 
 export const load = createEffect(
   (actions = inject(Actions), http = inject(HttpClient)) =>
@@ -50,14 +52,47 @@ export const logOut = createEffect(
   { functional: true },
 );
 
-export const showLogOutError = createEffect(
+export const changeLanguage = createEffect(
+  (actions = inject(Actions), http = inject(HttpClient), language = inject(LanguageService)) =>
+    actions.pipe(
+      ofType(SessionActions.changeLanguage),
+      switchMap(({ locale }) =>
+        // The page changes first, so that the user does not wait for the server.
+        from(language.use(locale)).pipe(
+          switchMap(() => http.patch<Me>('/api/me', { preferredLocale: locale })),
+          map((user) => SessionActions.languageChanged({ user })),
+          catchError((error: unknown) =>
+            of(SessionActions.changeLanguageFailed({ error: errorText(error) })),
+          ),
+        ),
+      ),
+    ),
+  { functional: true },
+);
+
+/** The language was not saved, so the page goes back to the saved one. */
+export const restoreLanguage = createEffect(
+  (actions = inject(Actions), store = inject(Store), language = inject(LanguageService)) =>
+    actions.pipe(
+      ofType(SessionActions.changeLanguageFailed),
+      withLatestFrom(store.select(selectUser)),
+      switchMap(async ([, user]) => {
+        if (user) {
+          await language.use(user.preferredLocale);
+        }
+      }),
+    ),
+  { functional: true, dispatch: false },
+);
+
+export const showError = createEffect(
   (
     actions = inject(Actions),
     transloco = inject(TranslocoService),
     snackBar = inject(MatSnackBar),
   ) =>
     actions.pipe(
-      ofType(SessionActions.logOutFailed),
+      ofType(SessionActions.logOutFailed, SessionActions.changeLanguageFailed),
       tap(({ error }) =>
         snackBar.open(transloco.translate(error.key, error.params), undefined, { duration: 6000 }),
       ),

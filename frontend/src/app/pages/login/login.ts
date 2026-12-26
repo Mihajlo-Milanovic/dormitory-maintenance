@@ -10,6 +10,7 @@ import {
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
+import { RouterLink } from '@angular/router';
 import { loginSchema, type Me } from '@dormitory/shared';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { Store } from '@ngrx/store';
@@ -28,6 +29,7 @@ import { LanguageSwitch } from '../../shared/language-switch/language-switch';
     MatButtonModule,
     MatFormFieldModule,
     MatInputModule,
+    RouterLink,
     TranslocoPipe,
   ],
   templateUrl: './login.html',

@@ -17,10 +17,11 @@ const service = new MailService(
   { MAIL_FROM: 'dormitory@localhost' },
 );
 const mail: OutgoingMail = {
-  user: { id: 'user', firstName: 'Ana', preferredLocale: 'sr' },
+  user: { id: 'user', preferredLocale: 'sr' },
   to: 'ana@dorm.rs',
-  template: 'activation',
-  link: { id: 'link', url: 'https://dorm.example/activate#token=secret' },
+  content: ({ activation }) =>
+    activation({ firstName: 'Ana', url: 'https://dorm.example/activate#token=secret' }),
+  linkId: 'link',
 };
 
 beforeEach(() => {
@@ -81,4 +82,12 @@ test('a failure in the background does not stop the server', async () => {
   await service.finishBackground();
 
   expect(log).toHaveBeenCalledTimes(2);
+});
+
+test('an email without a link saves nothing', async () => {
+  const { user, to } = mail;
+  const content: OutgoingMail['content'] = ({ emailChanged }) => emailChanged({ firstName: 'Ana' });
+
+  expect(await service.sendNow({ user, to, content })).toBe(true);
+  expect(update).not.toHaveBeenCalled();
 });

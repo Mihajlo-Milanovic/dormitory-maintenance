@@ -46,3 +46,16 @@ export type ActivateRequest = z.infer<typeof activateSchema>;
 
 export const activationLinkSchema = z.object({ email: emailSchema });
 export type ActivationLinkRequest = z.infer<typeof activationLinkSchema>;
+
+export const passwordResetRequestSchema = z.object({ email: emailSchema });
+export type PasswordResetRequest = z.infer<typeof passwordResetRequestSchema>;
+
+export const passwordResetSchema = z.object({ token: z.string(), password: newPasswordSchema });
+export type PasswordReset = z.infer<typeof passwordResetSchema>;
+
+/** Confirms a new email address with the current password. */
+export const emailChangeConfirmSchema = z.object({
+  token: z.string(),
+  password: enteredPasswordSchema,
+});
+export type EmailChangeConfirm = z.infer<typeof emailChangeConfirmSchema>;

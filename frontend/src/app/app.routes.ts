@@ -12,6 +12,21 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/activate/activate').then((file) => file.Activate),
   },
   {
+    path: 'forgot-password',
+    loadComponent: () =>
+      import('./pages/forgot-password/forgot-password').then((file) => file.ForgotPassword),
+  },
+  {
+    path: 'new-password',
+    loadComponent: () =>
+      import('./pages/new-password/new-password').then((file) => file.NewPassword),
+  },
+  {
+    path: 'confirm-email',
+    loadComponent: () =>
+      import('./pages/confirm-email/confirm-email').then((file) => file.ConfirmEmail),
+  },
+  {
     // An address that does not match any of the children continues to the last route.
     path: '',
     canActivate: [loggedIn()],
@@ -21,6 +36,10 @@ export const routes: Routes = [
         path: '',
         pathMatch: 'full',
         loadComponent: () => import('./pages/home/home').then((file) => file.Home),
+      },
+      {
+        path: 'settings',
+        loadComponent: () => import('./pages/settings/settings').then((file) => file.Settings),
       },
     ],
   },

@@ -18,6 +18,10 @@ export const sessionReducer = createReducer<SessionState>(
     user,
     status: 'ready',
   })),
+  // The answer may arrive after the user has logged out.
+  on(SessionActions.languageChanged, (state, { user }) =>
+    state.user ? { ...state, user } : state,
+  ),
   on(SessionActions.noUser, SessionActions.ended, () => ({ user: null, status: 'ready' })),
 );
 

@@ -1,10 +1,12 @@
 import { expect, test } from 'vitest';
 import {
   activateSchema,
+  emailChangeConfirmSchema,
   emailSchema,
   enteredPasswordSchema,
   nameSchema,
   newPasswordSchema,
+  passwordResetSchema,
 } from './auth.js';
 import type { z } from './validation.js';
 
@@ -56,4 +58,11 @@ test('activation accepts only the languages of the application', () => {
   const request = { token: 'x', password: '12345678', preferredLocale: 'de' };
 
   expect(codes(activateSchema, request)).toEqual(['INVALID_VALUE']);
+});
+
+test('the minimum length applies to a password being set, not to one being checked', () => {
+  const request = { token: 'x', password: 'short' };
+
+  expect(codes(passwordResetSchema, request)).toEqual(['PASSWORD_TOO_SHORT']);
+  expect(codes(emailChangeConfirmSchema, request)).toEqual([]);
 });

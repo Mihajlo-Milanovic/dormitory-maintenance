@@ -3,12 +3,12 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import type { EnvironmentProviders, Provider, Type } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import type { Locale } from '@dormitory/shared';
+import type { Locale, Me } from '@dormitory/shared';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { LanguageService } from '../app/core/language.service';
 import { provideTestTranslations } from './translations';
 
-/** A page opened by a visitor, in English, with a server that the test answers for. */
+/** A page opened by a visitor or a user, in English, with a server that the test answers for. */
 export class TestPage<Page> {
   readonly http = TestBed.inject(HttpTestingController);
   readonly dispatch = vi.spyOn(TestBed.inject(MockStore), 'dispatch');
@@ -18,6 +18,7 @@ export class TestPage<Page> {
   static async open<Page>(
     page: Type<Page>,
     providers: (Provider | EnvironmentProviders)[] = [],
+    user: Me | null = null,
   ): Promise<TestPage<Page>> {
     TestBed.configureTestingModule({
       providers: [
@@ -25,7 +26,7 @@ export class TestPage<Page> {
         provideHttpClientTesting(),
         provideRouter([]),
         provideTestTranslations(),
-        provideMockStore({ initialState: { session: { user: null, status: 'ready' } } }),
+        provideMockStore({ initialState: { session: { user, status: 'ready' } } }),
         ...providers,
       ],
     });
