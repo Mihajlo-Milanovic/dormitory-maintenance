@@ -136,7 +136,7 @@
     "deactivate": "Deaktiviraj",
     "reactivate": "Ponovo aktiviraj",
     "deactivateTitle": "Deaktivirati ovaj nalog?",
-    "deactivateText": "{name} će odmah biti odjavljen(a) i neće moći da se prijavi. Nalog kasnije možete ponovo da aktivirate.",
+    "deactivateText": "Korisnik {name} će odmah biti odjavljen i neće moći da se prijavi. Nalog kasnije možete ponovo da aktivirate.",
     "changed": "Izmene su sačuvane.",
     "linkSent": "Izmene su sačuvane, a link za aktivaciju je poslat na {email}.",
     "linkNotSent": "Izmene su sačuvane, ali link za aktivaciju nije mogao da se pošalje na {email}. Novi link može da se zatraži pokušajem prijave."
