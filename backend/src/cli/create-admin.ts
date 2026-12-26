@@ -9,6 +9,7 @@ import { readCommandConfig } from '../config/config.js';
 import { loadEnv } from '../config/load-env.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { RoomAssignmentsService } from '../rooms/room-assignments.service.js';
 
 const USAGE =
   'npm run create-admin -w backend -- --first-name <name> --last-name <name> --email <email>';
@@ -36,10 +37,11 @@ export async function createAdmin(
   const config = readCommandConfig(env);
   const clock = new Clock();
   const tokens = new EmailTokenService(clock, config);
+  const creator = new AccountCreator(tokens, new RoomAssignmentsService(clock));
   const prisma = new PrismaService(config);
   try {
     const link = await prisma.$transaction(async (tx) => {
-      const created = await createOrRenew(tx, account, tokens);
+      const created = await createOrRenew(tx, account, creator, tokens);
       // Printing the link counts as sending it.
       await tx.emailToken.update({ where: { id: created.id }, data: { sentAt: clock.now() } });
       return created;
@@ -61,11 +63,12 @@ export async function createAdmin(
 async function createOrRenew(
   tx: Prisma.TransactionClient,
   account: NewAccount,
+  creator: AccountCreator,
   tokens: EmailTokenService,
 ): Promise<CreatedLink> {
   const existing = await tx.user.findUnique({ where: { email: account.email } });
   if (!existing) {
-    return (await new AccountCreator(tokens).create(tx, account)).link;
+    return (await creator.create(tx, account)).link;
   }
 
   const user = await lockUser(tx, existing.id);

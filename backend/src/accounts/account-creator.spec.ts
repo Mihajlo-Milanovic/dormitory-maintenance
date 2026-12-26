@@ -1,13 +1,19 @@
 import { expect, test, vi } from 'vitest';
 import type { EmailTokenService } from '../auth/email-token.service.js';
 import { Prisma } from '../generated/prisma/client.js';
+import type { RoomAssignmentsService } from '../rooms/room-assignments.service.js';
 import { AccountCreator } from './account-creator.js';
 
 const link = { id: 'link', url: 'https://dorm.example/activate#token=x' };
 const createLink = vi.fn().mockResolvedValue(link);
 const createUser = vi.fn();
 const tx = { user: { create: createUser } } as unknown as Prisma.TransactionClient;
-const creator = new AccountCreator({ create: createLink } as unknown as EmailTokenService);
+const lockFree = vi.fn();
+const assign = vi.fn();
+const creator = new AccountCreator(
+  { create: createLink } as unknown as EmailTokenService,
+  { lockFree, assign } as unknown as RoomAssignmentsService,
+);
 const account = {
   firstName: 'Ana',
   lastName: 'Ilić',
@@ -33,6 +39,19 @@ test('saves the specializations of a janitor with the account', async () => {
       specializations: { create: [{ category: 'heating' }, { category: 'other' }] },
     },
   });
+});
+
+test('locks the room of a student before saving the account', async () => {
+  createUser.mockResolvedValue({ id: 'user' });
+  await creator.create(tx, { ...account, role: 'student', roomId: 'room' });
+
+  expect(lockFree).toHaveBeenCalledExactlyOnceWith(tx, 'room');
+  expect(assign).toHaveBeenCalledExactlyOnceWith(tx, 'user', 'room');
+  const [locked, saved, assigned] = [lockFree, createUser, assign].map(
+    (mock) => mock.mock.invocationCallOrder.at(-1) ?? 0,
+  );
+  expect(locked).toBeLessThan(saved ?? 0);
+  expect(saved).toBeLessThan(assigned ?? 0);
 });
 
 test('an email that is already used has its own code', async () => {

@@ -5,6 +5,7 @@ import type { SessionService } from '../auth/session.service.js';
 import { Clock } from '../common/clock.js';
 import type { User } from '../generated/prisma/client.js';
 import type { PrismaService } from '../prisma/prisma.service.js';
+import type { RoomAssignmentsService } from '../rooms/room-assignments.service.js';
 import type { AccountsService } from './accounts.service.js';
 import { DeactivationService } from './deactivation.service.js';
 
@@ -18,6 +19,8 @@ const invalidateAll = vi.fn();
 const createLink = vi.fn();
 const endAll = vi.fn();
 const sendLink = vi.fn();
+const assign = vi.fn();
+const close = vi.fn();
 
 const tx = {
   $queryRaw: vi.fn(),
@@ -28,6 +31,7 @@ const service = new DeactivationService(
   new Clock(),
   { invalidateAll, create: createLink } as unknown as EmailTokenService,
   { endAll } as unknown as SessionService,
+  { assign, close } as unknown as RoomAssignmentsService,
   { get: vi.fn(), sendLink } as unknown as AccountsService,
 );
 
@@ -49,6 +53,7 @@ test('deactivating ends links and sessions and is logged with both ids', async (
   expect(update).toHaveBeenCalledOnce();
   expect(invalidateAll).toHaveBeenCalledExactlyOnceWith(tx, 'user');
   expect(endAll).toHaveBeenCalledExactlyOnceWith(tx, 'user');
+  expect(close).toHaveBeenCalledExactlyOnceWith(tx, 'user');
   expect(log).toHaveBeenCalledExactlyOnceWith('Account user was deactivated by caller.');
 });
 
@@ -76,6 +81,21 @@ test('only an account that was never activated gets a link when reactivated', as
   await service.reactivate(admin, 'user');
   expect(createLink).toHaveBeenCalledExactlyOnceWith(tx, 'user', 'activation');
   expect(log).toHaveBeenLastCalledWith('Account user was reactivated by caller.');
+});
+
+test('a student needs a room when reactivated, and others cannot have one', async () => {
+  await expect(service.reactivate(admin, 'user', 'room')).rejects.toMatchObject({
+    body: { details: [{ field: 'roomId', code: 'INVALID_VALUE' }] },
+  });
+
+  saved({ role: 'student', deactivatedAt: new Date() });
+  await expect(service.reactivate(admin, 'user')).rejects.toMatchObject({
+    body: { details: [{ field: 'roomId', code: 'REQUIRED' }] },
+  });
+  expect(update).not.toHaveBeenCalled();
+
+  await service.reactivate(admin, 'user', 'room');
+  expect(assign).toHaveBeenCalledExactlyOnceWith(tx, 'user', 'room');
 });
 
 test('reactivating an active account changes nothing', async () => {

@@ -1,4 +1,4 @@
-import { canAdd, type Account, type AccountResult } from '@dormitory/shared';
+import type { Account, AccountResult, Role } from '@dormitory/shared';
 import { Injectable, Logger } from '@nestjs/common';
 import { EmailTokenService } from '../auth/email-token.service.js';
 import { SessionService } from '../auth/session.service.js';
@@ -6,6 +6,7 @@ import { AppError } from '../common/app-error.js';
 import { Clock } from '../common/clock.js';
 import type { Prisma, User } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { RoomAssignmentsService } from '../rooms/room-assignments.service.js';
 import { AccountsService } from './accounts.service.js';
 import { lockManaged } from './managed-accounts.js';
 
@@ -18,6 +19,7 @@ export class DeactivationService {
     private readonly clock: Clock,
     private readonly tokens: EmailTokenService,
     private readonly sessions: SessionService,
+    private readonly assignments: RoomAssignmentsService,
     private readonly accounts: AccountsService,
   ) {}
 
@@ -37,6 +39,7 @@ export class DeactivationService {
       await tx.user.update({ where: { id }, data: { deactivatedAt: this.clock.now() } });
       await this.tokens.invalidateAll(tx, id);
       await this.sessions.endAll(tx, id);
+      await this.assignments.close(tx, id);
       return true;
     });
 
@@ -46,16 +49,18 @@ export class DeactivationService {
     return this.accounts.get(caller, id);
   }
 
-  async reactivate(caller: User, id: string): Promise<AccountResult> {
+  /** A student needs a room, because the bed was given up. */
+  async reactivate(caller: User, id: string, roomId?: string): Promise<AccountResult> {
     const { user, link, changed } = await this.prisma.$transaction(async (tx) => {
       const before = await lockManaged(tx, caller, id);
-      if (!canAdd(caller.role, before.role)) {
-        throw new AppError('FORBIDDEN');
-      }
+      checkRoom(before.role, roomId);
       if (!before.deactivatedAt) {
         return { user: before, link: undefined, changed: false };
       }
       const user = await tx.user.update({ where: { id }, data: { deactivatedAt: null } });
+      if (roomId) {
+        await this.assignments.assign(tx, id, roomId);
+      }
       // Deactivation ended the earlier link.
       const link = user.activatedAt ? undefined : await this.tokens.create(tx, id, 'activation');
       return { user, link, changed: true };
@@ -65,6 +70,14 @@ export class DeactivationService {
       this.logger.log(`Account ${id} was reactivated by ${caller.id}.`);
     }
     return this.accounts.sendLink(caller, user, link);
+  }
+}
+
+function checkRoom(role: Role, roomId: string | undefined): void {
+  const needed = role === 'student';
+  if (needed !== (roomId !== undefined)) {
+    const code = needed ? 'REQUIRED' : 'INVALID_VALUE';
+    throw new AppError('VALIDATION_FAILED', [{ field: 'roomId', code }]);
   }
 }
 

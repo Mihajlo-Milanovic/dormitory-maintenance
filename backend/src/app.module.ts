@@ -5,6 +5,7 @@ import { Clock } from './common/clock.js';
 import { CONFIG, type ServerConfig } from './config/config.js';
 import { HealthController } from './health/health.controller.js';
 import { PrismaModule } from './prisma/prisma.module.js';
+import { RoomsModule } from './rooms/rooms.module.js';
 
 @Module({})
 export class AppModule {
@@ -12,7 +13,7 @@ export class AppModule {
     return {
       module: AppModule,
       global: true, // the settings and the clock are available in every module
-      imports: [PrismaModule, AuthModule, AccountsModule],
+      imports: [PrismaModule, AuthModule, AccountsModule, RoomsModule],
       controllers: [HealthController],
       providers: [{ provide: CONFIG, useValue: config }, Clock],
       exports: [CONFIG, Clock],

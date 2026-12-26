@@ -4,6 +4,7 @@ import type { EmailTokenService } from '../auth/email-token.service.js';
 import type { User } from '../generated/prisma/client.js';
 import type { MailService } from '../mail/mail.service.js';
 import type { PrismaService } from '../prisma/prisma.service.js';
+import type { RoomAssignmentsService } from '../rooms/room-assignments.service.js';
 import type { AccountCreator } from './account-creator.js';
 import { AccountsService } from './accounts.service.js';
 
@@ -18,6 +19,7 @@ const saved = {
   createdAt: new Date(),
   specializations: [],
   emailTokens: [],
+  roomAssignments: [],
 };
 const link = { id: 'link', url: 'https://dorm.example/activate#token=secret' };
 
@@ -28,6 +30,7 @@ const invalidateAll = vi.fn();
 const createLink = vi.fn();
 const sendNow = vi.fn();
 const create = vi.fn();
+const move = vi.fn();
 
 const user = {
   findFirst: vi.fn().mockResolvedValue(saved),
@@ -42,6 +45,7 @@ const service = new AccountsService(
   } as unknown as PrismaService,
   { create } as unknown as AccountCreator,
   { invalidateAll, create: createLink } as unknown as EmailTokenService,
+  { move } as unknown as RoomAssignmentsService,
   { sendNow } as unknown as MailService,
 );
 
@@ -63,15 +67,17 @@ test('creating is logged with both ids, but never with the link', async () => {
   expect(logged()).toEqual(['Account user was created by caller.']);
 });
 
-test('roles outside the group and students are refused before anything is saved', async () => {
+test('roles outside the group are refused before anything is saved', async () => {
   const person = { firstName: 'Ana', lastName: 'Ilić', email: 'a@dorm.rs' };
   const manager = { id: 'manager', role: 'dorm_manager' } as User;
 
   await expect(service.create(manager, { ...person, role: 'porter' })).rejects.toThrow('FORBIDDEN');
-  await expect(service.create(manager, { ...person, role: 'student' })).rejects.toThrow(
-    'FORBIDDEN',
-  );
   expect(create).not.toHaveBeenCalled();
+});
+
+test('only students can be moved', async () => {
+  await expect(service.move(caller, 'user', 'room')).rejects.toThrow('NOT_FOUND');
+  expect(move).not.toHaveBeenCalled();
 });
 
 test('correcting an email replaces all links and is logged', async () => {
