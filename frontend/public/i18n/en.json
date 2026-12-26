@@ -1,0 +1,57 @@
+{
+  "app": {
+    "name": "Dormitory"
+  },
+  "language": {
+    "label": "Language"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "text": "This page does not exist or has been moved.",
+    "home": "Go to the home page"
+  },
+  "table": {
+    "itemsPerPage": "Rows per page:",
+    "firstPage": "First page",
+    "previousPage": "Previous page",
+    "nextPage": "Next page",
+    "lastPage": "Last page",
+    "range": "{start}–{end} of {total}"
+  },
+  "errors": {
+    "UNKNOWN": "Something went wrong. Please try again.",
+    "OFFLINE": "The server cannot be reached. Check your connection and try again.",
+    "VALIDATION_FAILED": "Some of the entered data is not valid.",
+    "LINK_INVALID": "This link has expired or has already been used.",
+    "IMPORT_INVALID": "The file contains errors. Nothing was imported.",
+    "NOT_LOGGED_IN": "Please log in.",
+    "INVALID_CREDENTIALS": "The email or password is wrong.",
+    "FORBIDDEN": "You do not have access to this.",
+    "INVALID_ORIGIN": "The request did not come from this application.",
+    "ACCOUNT_DEACTIVATED": "Your account is no longer valid.",
+    "ACCOUNT_NOT_ACTIVATED": "Your account is not activated.",
+    "NOT_FOUND": "This no longer exists or you do not have access to it.",
+    "ROOM_NOT_FOUND": "The room does not exist.",
+    "EMAIL_IN_USE": "Another account already uses this email address.",
+    "ACCOUNT_ALREADY_ACTIVATED": "The account is already activated, so only its owner can change the email address.",
+    "CANNOT_DEACTIVATE_SELF": "You cannot deactivate your own account.",
+    "ROOM_FULL": "The room has no free beds.",
+    "ROOM_INACTIVE": "The room is not in use.",
+    "ROOM_OCCUPIED": "Students still live in this room.",
+    "ROOM_NUMBER_IN_USE": "Another room already has this number.",
+    "CAPACITY_TOO_LOW": "More students live in the room than the new number of beds.",
+    "ALREADY_IN_ROOM": "The student already lives in this room.",
+    "STUDENT_DEACTIVATED": "The account of this student is deactivated.",
+    "TOO_MANY_ATTEMPTS": "Too many attempts. Try again in {retryAfterSeconds, plural, one {# second} other {# seconds}}.",
+    "INTERNAL_ERROR": "Something went wrong on the server. Please try again later.",
+    "DATABASE_UNAVAILABLE": "The application is not available right now. Please try again later."
+  },
+  "fieldErrors": {
+    "REQUIRED": "This field is required.",
+    "INVALID_VALUE": "This value is not valid.",
+    "TOO_LONG": "This text is too long.",
+    "EMAIL_INVALID": "Enter a valid email address.",
+    "PASSWORD_TOO_SHORT": "The password must have at least 8 characters.",
+    "OUT_OF_RANGE": "This number is too small or too large."
+  }
+}

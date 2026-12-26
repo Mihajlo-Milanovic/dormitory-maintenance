@@ -1,0 +1,57 @@
+{
+  "app": {
+    "name": "Studentski dom"
+  },
+  "language": {
+    "label": "Jezik"
+  },
+  "notFound": {
+    "title": "Stranica nije pronađena",
+    "text": "Ova stranica ne postoji ili je premeštena.",
+    "home": "Idi na početnu stranicu"
+  },
+  "table": {
+    "itemsPerPage": "Redova po stranici:",
+    "firstPage": "Prva stranica",
+    "previousPage": "Prethodna stranica",
+    "nextPage": "Sledeća stranica",
+    "lastPage": "Poslednja stranica",
+    "range": "{start}–{end} od {total}"
+  },
+  "errors": {
+    "UNKNOWN": "Došlo je do greške. Pokušajte ponovo.",
+    "OFFLINE": "Server nije dostupan. Proverite vezu i pokušajte ponovo.",
+    "VALIDATION_FAILED": "Neki od unetih podataka nisu ispravni.",
+    "LINK_INVALID": "Ovaj link je istekao ili je već iskorišćen.",
+    "IMPORT_INVALID": "Fajl sadrži greške. Ništa nije uvezeno.",
+    "NOT_LOGGED_IN": "Prijavite se.",
+    "INVALID_CREDENTIALS": "Imejl ili lozinka nisu ispravni.",
+    "FORBIDDEN": "Nemate pristup ovome.",
+    "INVALID_ORIGIN": "Zahtev nije poslat iz ove aplikacije.",
+    "ACCOUNT_DEACTIVATED": "Vaš nalog više nije važeći.",
+    "ACCOUNT_NOT_ACTIVATED": "Vaš nalog nije aktiviran.",
+    "NOT_FOUND": "Ovo više ne postoji ili nemate pristup.",
+    "ROOM_NOT_FOUND": "Soba ne postoji.",
+    "EMAIL_IN_USE": "Drugi nalog već koristi ovu imejl adresu.",
+    "ACCOUNT_ALREADY_ACTIVATED": "Nalog je već aktiviran, pa imejl adresu može da promeni samo vlasnik naloga.",
+    "CANNOT_DEACTIVATE_SELF": "Ne možete da deaktivirate sopstveni nalog.",
+    "ROOM_FULL": "U sobi nema slobodnih kreveta.",
+    "ROOM_INACTIVE": "Soba nije u upotrebi.",
+    "ROOM_OCCUPIED": "U ovoj sobi još uvek žive studenti.",
+    "ROOM_NUMBER_IN_USE": "Druga soba već ima ovaj broj.",
+    "CAPACITY_TOO_LOW": "U sobi živi više studenata od novog broja kreveta.",
+    "ALREADY_IN_ROOM": "Student već živi u ovoj sobi.",
+    "STUDENT_DEACTIVATED": "Nalog ovog studenta je deaktiviran.",
+    "TOO_MANY_ATTEMPTS": "Previše pokušaja. Pokušajte ponovo za {retryAfterSeconds, plural, one {# sekundu} few {# sekunde} other {# sekundi}}.",
+    "INTERNAL_ERROR": "Došlo je do greške na serveru. Pokušajte ponovo kasnije.",
+    "DATABASE_UNAVAILABLE": "Aplikacija trenutno nije dostupna. Pokušajte ponovo kasnije."
+  },
+  "fieldErrors": {
+    "REQUIRED": "Ovo polje je obavezno.",
+    "INVALID_VALUE": "Ova vrednost nije ispravna.",
+    "TOO_LONG": "Ovaj tekst je predugačak.",
+    "EMAIL_INVALID": "Unesite ispravnu imejl adresu.",
+    "PASSWORD_TOO_SHORT": "Lozinka mora da ima najmanje 8 znakova.",
+    "OUT_OF_RANGE": "Ovaj broj je premali ili preveliki."
+  }
+}

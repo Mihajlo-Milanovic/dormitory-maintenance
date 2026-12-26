@@ -1,0 +1,19 @@
+main {
+  display: grid;
+  gap: 24px;
+  justify-items: center;
+  align-content: center;
+  min-height: 100dvh;
+  padding: 24px;
+  box-sizing: border-box;
+  text-align: center;
+}
+
+h1,
+p {
+  margin: 0;
+}
+
+h1 {
+  font: var(--mat-sys-headline-medium);
+}
