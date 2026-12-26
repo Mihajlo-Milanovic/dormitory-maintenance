@@ -1,13 +1,12 @@
 import { MatPaginatorIntl } from '@angular/material/paginator';
 import type { Routes } from '@angular/router';
-import { canAdd, MANAGER_ROLES, ROLES } from '@dormitory/shared';
 import { provideEffects } from '@ngrx/effects';
 import { provideState } from '@ngrx/store';
 import { MaterialLabels } from '../../core/material-labels';
-import { loggedIn } from '../../core/session.guard';
 import * as accountsEffects from '../../state/accounts/accounts.effects';
 import { accountsReducer } from '../../state/accounts/accounts.reducer';
 import { ACCOUNTS_FEATURE } from '../../state/accounts/accounts.selectors';
+import { provideRooms } from '../../state/rooms/provide-rooms';
 
 const loadForm = () => import('./account-form/account-form').then((file) => file.AccountForm);
 
@@ -17,6 +16,8 @@ export const accountsRoutes: Routes = [
     providers: [
       provideState(ACCOUNTS_FEATURE, accountsReducer),
       provideEffects(accountsEffects),
+      // For choosing a room. The list is loaded only when a room is chosen.
+      provideRooms(),
       // Not in app.config.ts, because everyone would then download the whole table at start.
       { provide: MatPaginatorIntl, useClass: MaterialLabels },
     ],
@@ -26,13 +27,7 @@ export const accountsRoutes: Routes = [
         pathMatch: 'full',
         loadComponent: () => import('./account-list/account-list').then((file) => file.AccountList),
       },
-      {
-        path: 'new',
-        canActivate: [
-          loggedIn(MANAGER_ROLES.filter((manager) => ROLES.some((role) => canAdd(manager, role)))),
-        ],
-        loadComponent: loadForm,
-      },
+      { path: 'new', loadComponent: loadForm },
       {
         path: ':id',
         loadComponent: () =>

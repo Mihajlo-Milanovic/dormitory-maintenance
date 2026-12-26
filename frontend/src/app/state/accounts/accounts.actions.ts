@@ -27,8 +27,11 @@ export const AccountsActions = createActionGroup({
     'Save Failed': props<{ error: ServerError }>(),
 
     Deactivate: props<{ id: string }>(),
-    Reactivate: props<{ id: string }>(),
-    'Status Changed': props<{ result: AccountResult }>(),
-    'Change Status Failed': props<{ error: ErrorText }>(),
+    /** A student also needs a room. */
+    Reactivate: props<{ id: string; roomId?: string }>(),
+    /** Moves a student to another room. */
+    Move: props<{ id: string; roomId: string }>(),
+    Changed: props<{ result: AccountResult }>(),
+    'Change Failed': props<{ error: ErrorText }>(),
   },
 });

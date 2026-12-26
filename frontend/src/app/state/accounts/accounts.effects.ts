@@ -1,33 +1,14 @@
 import { inject } from '@angular/core';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router } from '@angular/router';
+import type { AccountResult } from '@dormitory/shared';
 import { TranslocoService } from '@jsverse/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import type { Action } from '@ngrx/store';
-import {
-  catchError,
-  exhaustMap,
-  map,
-  merge,
-  of,
-  switchMap,
-  takeUntil,
-  tap,
-  type MonoTypeOperatorFunction,
-  type Observable,
-} from 'rxjs';
+import { catchError, exhaustMap, map, merge, of, switchMap, tap, type Observable } from 'rxjs';
 import { errorText, serverError } from '../../core/api-error';
-import { SessionActions } from '../../core/session/session.actions';
+import { whileLoggedIn } from '../../core/session/while-logged-in';
 import { AccountsActions } from './accounts.actions';
 import { AccountsApi } from './accounts.api';
-
-/**
- * Ignores answers that arrive after the session has ended. Otherwise they would put accounts back
- * into the state that was just cleared for the next person on the device.
- */
-function whileLoggedIn<Value>(actions: Observable<unknown>): MonoTypeOperatorFunction<Value> {
-  return takeUntil((actions as Observable<Action>).pipe(ofType(SessionActions.ended)));
-}
 
 export const loadList = createEffect(
   (actions = inject(Actions), api = inject(AccountsApi)) =>
@@ -84,18 +65,32 @@ export const save = createEffect(
   { functional: true },
 );
 
-export const changeStatus = createEffect(
+type Change = ReturnType<
+  | typeof AccountsActions.deactivate
+  | typeof AccountsActions.reactivate
+  | typeof AccountsActions.move
+>;
+
+function request(api: AccountsApi, action: Change): Observable<AccountResult> {
+  if (action.type === AccountsActions.reactivate.type) {
+    return api.reactivate(action.id, action.roomId);
+  }
+  const answer =
+    action.type === AccountsActions.move.type
+      ? api.move(action.id, { roomId: action.roomId })
+      : api.deactivate(action.id);
+  return answer.pipe(map((account) => ({ account, emailSent: null })));
+}
+
+export const change = createEffect(
   (actions = inject(Actions), api = inject(AccountsApi)) =>
     actions.pipe(
-      ofType(AccountsActions.deactivate, AccountsActions.reactivate),
-      exhaustMap(({ type, id }) =>
-        (type === AccountsActions.reactivate.type
-          ? api.reactivate(id)
-          : api.deactivate(id).pipe(map((account) => ({ account, emailSent: null })))
-        ).pipe(
-          map((result) => AccountsActions.statusChanged({ result })),
+      ofType(AccountsActions.deactivate, AccountsActions.reactivate, AccountsActions.move),
+      exhaustMap((action) =>
+        request(api, action).pipe(
+          map((result) => AccountsActions.changed({ result })),
           catchError((error: unknown) =>
-            of(AccountsActions.changeStatusFailed({ error: errorText(error) })),
+            of(AccountsActions.changeFailed({ error: errorText(error) })),
           ),
           whileLoggedIn(actions),
         ),
@@ -125,7 +120,7 @@ export const showResult = createEffect(
   ) =>
     merge(
       actions.pipe(
-        ofType(AccountsActions.saved, AccountsActions.statusChanged),
+        ofType(AccountsActions.saved, AccountsActions.changed),
         map(({ result: { account, emailSent } }) => ({
           key:
             emailSent === null
@@ -135,7 +130,7 @@ export const showResult = createEffect(
         })),
       ),
       actions.pipe(
-        ofType(AccountsActions.changeStatusFailed),
+        ofType(AccountsActions.changeFailed),
         map(({ error }) => error),
       ),
     ).pipe(

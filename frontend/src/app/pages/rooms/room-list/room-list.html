@@ -1,0 +1,99 @@
+<div class="heading">
+  <h1>{{ 'rooms.title' | transloco }}</h1>
+  <a matButton="filled" routerLink="/rooms/new">{{ 'rooms.new' | transloco }}</a>
+</div>
+
+<div class="filters">
+  <mat-form-field subscriptSizing="dynamic">
+    <mat-label>{{ 'rooms.capacity' | transloco }}</mat-label>
+    <mat-select
+      [value]="filters().capacity ?? ''"
+      (valueChange)="change({ capacity: $event || undefined })"
+    >
+      <mat-option value="">{{ 'rooms.all' | transloco }}</mat-option>
+      @for (capacity of capacities(); track capacity) {
+        <mat-option [value]="capacity.toString()">{{
+          'rooms.beds' | transloco: { count: capacity }
+        }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <mat-form-field subscriptSizing="dynamic">
+    <mat-label>{{ 'rooms.status' | transloco }}</mat-label>
+    <mat-select
+      [value]="filters().status ?? ''"
+      (valueChange)="change({ status: $event || undefined })"
+    >
+      <mat-option value="">{{ 'rooms.all' | transloco }}</mat-option>
+      <mat-option value="active">{{ 'rooms.active' | transloco }}</mat-option>
+      <mat-option value="inactive">{{ 'rooms.inactive' | transloco }}</mat-option>
+    </mat-select>
+  </mat-form-field>
+
+  <mat-checkbox
+    [checked]="filters().free === 'true'"
+    (change)="change({ free: $event.checked ? 'true' : undefined })"
+    >{{ 'rooms.onlyFree' | transloco }}</mat-checkbox
+  >
+</div>
+
+<div class="progress">
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate" [attr.aria-label]="'rooms.title' | transloco" />
+  }
+</div>
+
+<div aria-live="polite">
+  @if (error(); as error) {
+    <p class="error-text">{{ error.key | transloco: error.params }}</p>
+  } @else if (rooms()?.length === 0) {
+    <p>{{ 'rooms.empty' | transloco }}</p>
+  }
+</div>
+
+@if (rooms(); as rooms) {
+  @if (narrow()) {
+    <ul class="cards">
+      @for (room of rooms; track room.id) {
+        <li>
+          <a [routerLink]="['/rooms', room.id]">{{ room.number }}</a>
+          <span>{{
+            'rooms.occupied' | transloco: { occupied: room.occupied, capacity: room.capacity }
+          }}</span>
+          @if (!room.active) {
+            <span>{{ 'rooms.inactive' | transloco }}</span>
+          }
+        </li>
+      }
+    </ul>
+  } @else if (rooms.length > 0) {
+    <table mat-table [dataSource]="rooms">
+      <ng-container matColumnDef="number">
+        <th *matHeaderCellDef mat-header-cell>{{ 'rooms.number' | transloco }}</th>
+        <td *matCellDef="let room" mat-cell>
+          <a [routerLink]="['/rooms', room.id]">{{ room.number }}</a>
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="floor">
+        <th *matHeaderCellDef mat-header-cell>{{ 'rooms.floor' | transloco }}</th>
+        <td *matCellDef="let room" mat-cell>{{ room.floor }}</td>
+      </ng-container>
+      <ng-container matColumnDef="occupancy">
+        <th *matHeaderCellDef mat-header-cell>{{ 'rooms.occupancy' | transloco }}</th>
+        <td *matCellDef="let room" mat-cell>
+          {{ 'rooms.occupied' | transloco: { occupied: room.occupied, capacity: room.capacity } }}
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="status">
+        <th *matHeaderCellDef mat-header-cell>{{ 'rooms.status' | transloco }}</th>
+        <td *matCellDef="let room" mat-cell>
+          {{ (room.active ? 'rooms.active' : 'rooms.inactive') | transloco }}
+        </td>
+      </ng-container>
+
+      <tr *matHeaderRowDef="columns" mat-header-row></tr>
+      <tr *matRowDef="let room; columns: columns" mat-row></tr>
+    </table>
+  }
+}

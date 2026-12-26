@@ -104,14 +104,33 @@ test('creates, deactivates and reactivates', () => {
   http.expectOne({ url: '/api/accounts', method: 'POST' }).flush(result);
   expect(saved).toEqual([AccountsActions.saved({ result })]);
 
-  const changed = run(effects.changeStatus);
+  const changed = run(effects.change);
   actions.next(AccountsActions.deactivate({ id: '10' }));
   http.expectOne('/api/accounts/10/deactivate').flush(testAccount);
   actions.next(AccountsActions.reactivate({ id: '10' }));
-  http.expectOne('/api/accounts/10/reactivate').flush({ ...result, emailSent: true });
+  const reactivation = http.expectOne('/api/accounts/10/reactivate');
+  expect(reactivation.request.body).toEqual({});
+  reactivation.flush({ ...result, emailSent: true });
   expect(changed).toEqual([
-    AccountsActions.statusChanged({ result }),
-    AccountsActions.statusChanged({ result: { ...result, emailSent: true } }),
+    AccountsActions.changed({ result }),
+    AccountsActions.changed({ result: { ...result, emailSent: true } }),
+  ]);
+});
+
+test('sends the room of a student', () => {
+  const changed = run(effects.change);
+  actions.next(AccountsActions.reactivate({ id: '10', roomId: 'room' }));
+  const reactivation = http.expectOne('/api/accounts/10/reactivate');
+  expect(reactivation.request.body).toEqual({ roomId: 'room' });
+  reactivation.flush(result);
+
+  actions.next(AccountsActions.move({ id: '10', roomId: 'other' }));
+  const move = http.expectOne('/api/accounts/10/room');
+  expect(move.request.body).toEqual({ roomId: 'other' });
+  move.flush(testAccount);
+  expect(changed).toEqual([
+    AccountsActions.changed({ result }),
+    AccountsActions.changed({ result }),
   ]);
 });
 
@@ -136,7 +155,7 @@ test.each([
 test('says why an account could not be deactivated', () => {
   run(effects.showResult);
   const error = { key: 'errors.CANNOT_DEACTIVATE_SELF', params: {} };
-  actions.next(AccountsActions.changeStatusFailed({ error }));
+  actions.next(AccountsActions.changeFailed({ error }));
 
   expect(open.mock.calls[0]?.[0]).toBe('You cannot deactivate your own account.');
 });

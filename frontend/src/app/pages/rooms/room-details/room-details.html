@@ -1,0 +1,67 @@
+<a matButton class="back" routerLink="/rooms">{{ 'rooms.back' | transloco }}</a>
+
+<div aria-live="polite">
+  @if (error(); as error) {
+    <p class="error-text">{{ error.key | transloco: error.params }}</p>
+  }
+</div>
+
+@if (room(); as room) {
+  <h1>{{ 'rooms.room' | transloco: { number: room.number } }}</h1>
+  <dl>
+    <div>
+      <dt>{{ 'rooms.floor' | transloco }}</dt>
+      <dd>{{ room.floor }}</dd>
+    </div>
+    <div>
+      <dt>{{ 'rooms.occupancy' | transloco }}</dt>
+      <dd>
+        {{ 'rooms.occupied' | transloco: { occupied: room.occupied, capacity: room.capacity } }}
+      </dd>
+    </div>
+    <div>
+      <dt>{{ 'rooms.status' | transloco }}</dt>
+      <dd>{{ (room.active ? 'rooms.active' : 'rooms.inactive') | transloco }}</dd>
+    </div>
+  </dl>
+  <a matButton="filled" [routerLink]="['/rooms', room.id, 'edit']">{{
+    'rooms.editButton' | transloco
+  }}</a>
+
+  <section class="occupants">
+    <h2>{{ 'rooms.occupants' | transloco }}</h2>
+    <ul>
+      @for (occupant of room.occupants; track occupant.accountId) {
+        <li>
+          <a [routerLink]="['/accounts', occupant.accountId]"
+            >{{ occupant.firstName }} {{ occupant.lastName }}</a
+          >
+          <span>{{
+            'rooms.since' | transloco: { date: occupant.from | localDate: locale() }
+          }}</span>
+        </li>
+      } @empty {
+        <li>{{ 'rooms.noOccupants' | transloco }}</li>
+      }
+    </ul>
+  </section>
+
+  <section class="history">
+    <h2>{{ 'rooms.history' | transloco }}</h2>
+    <ul>
+      @for (occupant of room.history; track $index) {
+        <li>
+          <a [routerLink]="['/accounts', occupant.accountId]"
+            >{{ occupant.firstName }} {{ occupant.lastName }}</a
+          >
+          <span
+            >{{ occupant.from | localDate: locale() }} –
+            {{ occupant.to | localDate: locale() }}</span
+          >
+        </li>
+      } @empty {
+        <li>{{ 'rooms.noHistory' | transloco }}</li>
+      }
+    </ul>
+  </section>
+}

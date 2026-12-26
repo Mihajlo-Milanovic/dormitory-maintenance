@@ -12,6 +12,11 @@ export interface Account {
   email: string;
 }
 
+export interface Room {
+  id: string;
+  number: string;
+}
+
 /** Runs one query in the database of the browser tests. Any other database is refused. */
 export async function query<Row extends QueryResultRow>(
   text: string,
@@ -35,8 +40,10 @@ export async function query<Row extends QueryResultRow>(
 export async function createAccount(options: {
   role: Role;
   state?: 'active' | 'not_activated' | 'deactivated';
+  /** Where a student lives. */
+  room?: Room;
 }): Promise<Account> {
-  const { role, state = 'active' } = options;
+  const { role, state = 'active', room } = options;
   const account: Account = {
     id: randomUUID(),
     firstName: 'Test',
@@ -59,7 +66,26 @@ export async function createAccount(options: {
       [account.id],
     );
   }
+  if (room) {
+    await query(
+      `INSERT INTO "RoomAssignment" (id, "studentId", "roomId", "from") VALUES ($1, $2, $3, now())`,
+      [randomUUID(), account.id, room.id],
+    );
+  }
   return account;
+}
+
+/** A room that only this test uses. */
+export async function createRoom(capacity: number): Promise<Room> {
+  const letter = test.info().project.name.charAt(0).toUpperCase();
+  const number = `${letter}${randomBytes(4).toString('hex').toUpperCase()}`;
+  const room: Room = { id: randomUUID(), number };
+  await query('INSERT INTO "Room" (id, number, floor, capacity) VALUES ($1, $2, 1, $3)', [
+    room.id,
+    room.number,
+    capacity,
+  ]);
+  return room;
 }
 
 /** An activation link that was sent five days ago. Returns the address of its page. */

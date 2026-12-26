@@ -1,0 +1,42 @@
+<h1>{{ (id === null ? 'rooms.new' : 'rooms.edit') | transloco }}</h1>
+
+<div aria-live="polite">
+  @if (loadError() ?? error(); as error) {
+    <p class="error-text">{{ error.key | transloco: error.params }}</p>
+  }
+</div>
+
+@if (id === null || room()) {
+  <form [formRoot]="form">
+    <mat-form-field>
+      <mat-label>{{ 'rooms.number' | transloco }}</mat-label>
+      <input matInput autocomplete="off" [formField]="form.number" />
+      <mat-error>{{ fieldErrorKey(form.number()) | transloco }}</mat-error>
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>{{ 'rooms.floor' | transloco }}</mat-label>
+      <input matInput type="number" [formField]="form.floor" />
+      <mat-error>{{ fieldErrorKey(form.floor()) | transloco }}</mat-error>
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>{{ 'rooms.capacity' | transloco }}</mat-label>
+      <input matInput type="number" [formField]="form.capacity" />
+      <mat-error>{{ fieldErrorKey(form.capacity()) | transloco }}</mat-error>
+    </mat-form-field>
+
+    @if (id !== null) {
+      <mat-checkbox [formField]="form.active">{{ 'rooms.activeField' | transloco }}</mat-checkbox>
+    }
+
+    <div class="buttons">
+      <button matButton="filled" type="submit" [disabled]="form().submitting()">
+        {{ (id === null ? 'rooms.create' : 'rooms.save') | transloco }}
+      </button>
+      <a matButton [routerLink]="id === null ? '/rooms' : ['/rooms', id]">{{
+        'common.cancel' | transloco
+      }}</a>
+    </div>
+  </form>
+}

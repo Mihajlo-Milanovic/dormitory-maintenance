@@ -21,7 +21,4 @@ export const selectAccountError = createSelector(
   selectAccounts,
   ({ accountError }) => accountError,
 );
-export const selectChangingStatus = createSelector(
-  selectAccounts,
-  ({ changingStatus }) => changingStatus,
-);
+export const selectAccountChanging = createSelector(selectAccounts, ({ changing }) => changing);

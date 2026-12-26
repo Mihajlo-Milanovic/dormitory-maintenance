@@ -22,7 +22,6 @@ import {
   accountQuerySchema,
   ACCOUNTS_PAGE_SIZE,
   ACCOUNTS_PAGE_SIZE_MAX,
-  canAdd,
   MANAGED_ROLES,
   type AccountQuery,
 } from '@dormitory/shared';
@@ -85,10 +84,6 @@ export class AccountList {
   protected readonly roles = computed(() => {
     const user = this.user();
     return user ? MANAGED_ROLES[user.role] : [];
-  });
-  protected readonly canCreate = computed(() => {
-    const user = this.user();
-    return !!user && this.roles().some((role) => canAdd(user.role, role));
   });
   protected readonly columns = computed(() =>
     this.roles().length > 1 ? ['name', 'email', 'role', 'status'] : ['name', 'email', 'status'],

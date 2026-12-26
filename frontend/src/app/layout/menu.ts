@@ -10,6 +10,7 @@ export interface MenuItem {
 const MENU: readonly MenuItem[] = [
   { path: '/', label: 'menu.home', roles: ROLES },
   { path: '/accounts', label: 'menu.accounts', roles: MANAGER_ROLES },
+  { path: '/rooms', label: 'menu.rooms', roles: ['dorm_manager'] },
   { path: '/settings', label: 'menu.settings', roles: ROLES },
 ];
 

@@ -7,6 +7,8 @@ import {
   type AccountQuery,
   type AccountResult,
   type CreateAccount,
+  type MoveStudent,
+  type Reactivate,
   type UpdateAccount,
 } from '@dormitory/shared';
 import type { Observable } from 'rxjs';
@@ -47,7 +49,12 @@ export class AccountsApi {
     return this.http.post<Account>(`/api/accounts/${id}/deactivate`, {});
   }
 
-  reactivate(id: string): Observable<AccountResult> {
-    return this.http.post<AccountResult>(`/api/accounts/${id}/reactivate`, {});
+  reactivate(id: string, roomId?: string): Observable<AccountResult> {
+    const body: Reactivate = roomId === undefined ? {} : { roomId };
+    return this.http.post<AccountResult>(`/api/accounts/${id}/reactivate`, body);
+  }
+
+  move(id: string, body: MoveStudent): Observable<Account> {
+    return this.http.post<Account>(`/api/accounts/${id}/room`, body);
   }
 }

@@ -6,10 +6,18 @@ import { Actions } from '@ngrx/effects';
 import type { Action } from '@ngrx/store';
 import { Subject } from 'rxjs';
 import { TestPage } from '../../../../testing/page';
-import { testAccount, testAdmin, testManager } from '../../../../testing/users';
+import {
+  testAccount,
+  testAdmin,
+  testDormManager,
+  testManager,
+  testRoom,
+  testStudent,
+} from '../../../../testing/users';
 import type { ServerError } from '../../../core/api-error';
 import { AccountsActions } from '../../../state/accounts/accounts.actions';
 import { initialAccountsState } from '../../../state/accounts/accounts.reducer';
+import { initialRoomsState } from '../../../state/rooms/rooms.reducer';
 import { AccountForm } from './account-form';
 
 const person = { firstName: 'Iva', lastName: 'Ivić', email: 'iva@dorm.test' };
@@ -24,7 +32,10 @@ async function open(user: Me, account?: Account, state: object = {}) {
       { provide: ActivatedRoute, useValue: { snapshot: { paramMap } } },
     ],
     user,
-    { accounts: { ...initialAccountsState, account: account ?? null, ...state } },
+    {
+      accounts: { ...initialAccountsState, account: account ?? null, ...state },
+      rooms: { ...initialRoomsState, list: [testRoom] },
+    },
   );
   const input = (label: string) => page.loader.getHarness(MatInputHarness.with({ label }));
   const fill = async (values: typeof person) => {
@@ -41,7 +52,7 @@ test('creates an account with the chosen role', async () => {
   const role = await select('Role');
   await role.open();
   const options = await Promise.all((await role.getOptions()).map((option) => option.getText()));
-  expect(options).toEqual(['Janitor supervisor', 'Porter', 'Dorm manager', 'Administrator']);
+  expect(options).toEqual(['Administrator', 'Dorm manager', 'Janitor supervisor', 'Porter']);
   await role.clickOptions({ text: 'Porter' });
   await fill(person);
   await page.click('Create account');
@@ -65,6 +76,30 @@ test('a janitor needs a specialization, and the only role is already chosen', as
     AccountsActions.create({
       data: { role: 'janitor', ...person, specializations: ['heating'] },
     }),
+  );
+});
+
+test('a new student needs a room', async () => {
+  const { page, fill, input } = await open(testDormManager);
+  await fill(person);
+  await page.click('Create account');
+  expect(page.fieldErrors).toEqual(['This field is required.']);
+
+  await (await input('Room')).setValue('204');
+  await page.click('Create account');
+  expect(page.dispatch).toHaveBeenLastCalledWith(
+    AccountsActions.create({ data: { role: 'student', ...person, roomId: testRoom.id } }),
+  );
+});
+
+test('the room of an existing student is not changed here', async () => {
+  const { page, input } = await open(testDormManager, testStudent);
+  expect(page.count('app-room-select')).toBe(0);
+
+  await (await input('Last name')).setValue('Ivić');
+  await page.click('Save');
+  expect(page.dispatch).toHaveBeenLastCalledWith(
+    AccountsActions.update({ id: '11', data: { firstName: 'Dragan', lastName: 'Ivić' } }),
   );
 });
 

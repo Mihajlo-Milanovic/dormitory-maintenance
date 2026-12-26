@@ -11,8 +11,8 @@ export interface AccountsState {
   account: Account | null;
   accountLoading: boolean;
   accountError: ErrorText | null;
-  /** The account is being deactivated or reactivated. */
-  changingStatus: boolean;
+  /** The account is being deactivated, reactivated or moved. */
+  changing: boolean;
 }
 
 export const initialAccountsState: AccountsState = {
@@ -22,7 +22,7 @@ export const initialAccountsState: AccountsState = {
   account: null,
   accountLoading: false,
   accountError: null,
-  changingStatus: false,
+  changing: false,
 };
 
 export const accountsReducer = createReducer<AccountsState>(
@@ -56,15 +56,15 @@ export const accountsReducer = createReducer<AccountsState>(
   })),
   on(AccountsActions.saved, (state, { result }) => ({ ...state, account: result.account })),
 
-  on(AccountsActions.deactivate, AccountsActions.reactivate, (state) => ({
+  on(AccountsActions.deactivate, AccountsActions.reactivate, AccountsActions.move, (state) => ({
     ...state,
-    changingStatus: true,
+    changing: true,
   })),
-  on(AccountsActions.statusChanged, (state, { result: { account } }) => ({
+  on(AccountsActions.changed, (state, { result: { account } }) => ({
     ...state,
     // Another account may have been opened in the meantime.
     account: state.account?.id === account.id ? account : state.account,
-    changingStatus: false,
+    changing: false,
   })),
-  on(AccountsActions.changeStatusFailed, (state) => ({ ...state, changingStatus: false })),
+  on(AccountsActions.changeFailed, (state) => ({ ...state, changing: false })),
 );

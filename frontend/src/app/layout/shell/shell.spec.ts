@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { provideTestTranslations } from '../../../testing/translations';
-import { testManager, testUser } from '../../../testing/users';
+import { testDormManager, testManager, testUser } from '../../../testing/users';
 import { LanguageService } from '../../core/language.service';
 import { SessionActions } from '../../core/session/session.actions';
 import { Shell } from './shell';
@@ -10,6 +10,7 @@ import { Shell } from './shell';
 test.each([
   [testUser, ['Home', 'Settings']],
   [testManager, ['Home', 'Accounts', 'Settings']],
+  [testDormManager, ['Home', 'Accounts', 'Rooms', 'Settings']],
 ])('shows the menu of the role and logs out', async (user, menu) => {
   TestBed.configureTestingModule({
     providers: [

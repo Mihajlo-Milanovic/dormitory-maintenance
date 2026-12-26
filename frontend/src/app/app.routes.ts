@@ -45,6 +45,11 @@ export const routes: Routes = [
           import('./pages/accounts/accounts.routes').then((file) => file.accountsRoutes),
       },
       {
+        path: 'rooms',
+        canActivate: [loggedIn(['dorm_manager'])],
+        loadChildren: () => import('./pages/rooms/rooms.routes').then((file) => file.roomsRoutes),
+      },
+      {
         path: 'settings',
         loadComponent: () => import('./pages/settings/settings').then((file) => file.Settings),
       },

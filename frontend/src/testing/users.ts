@@ -1,4 +1,6 @@
-import type { Account, Me } from '@dormitory/shared';
+import type { Account, Me, Room } from '@dormitory/shared';
+
+const ROOM_ID = '0b8f6a52-6a3c-4e0c-9a5e-3f0f5b1c2d3e';
 
 export const testUser: Me = {
   id: '1',
@@ -25,4 +27,24 @@ export const testAccount: Account = {
   activated: true,
   emailNotSent: false,
   specializations: ['plumbing', 'heating'],
+  room: null,
+};
+
+export const testStudent: Account = {
+  ...testAccount,
+  id: '11',
+  role: 'student',
+  specializations: null,
+  room: { id: ROOM_ID, number: '204' },
+};
+
+export const testDormManager: Me = { ...testUser, id: '4', role: 'dorm_manager' };
+
+export const testRoom: Room = {
+  id: ROOM_ID,
+  number: '204',
+  floor: 2,
+  capacity: 3,
+  active: true,
+  occupied: 2,
 };
