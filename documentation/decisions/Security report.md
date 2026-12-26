@@ -44,9 +44,10 @@ SecurityReportEvent {
 
 1. A new report is `Open`, and all porters are notified.
 2. A porter takes it over, and it becomes `In progress`.
-3. The porter resolves it with a short note and an outcome: `confirmed` or `unfounded`.
+3. Any other porter can take over a report that is already `In progress`, for example after a shift change. They become its handler, and the status stays the same.
+4. The porter handling it resolves it with a short note and an outcome: `confirmed` or `unfounded`.
 
-Each step is recorded as a `SecurityReportEvent`.
+Each step, including every takeover, is recorded as a `SecurityReportEvent`.
 
 A report describes an event, not a person, so it is not linked to the accounts of the students involved. People can be named in the description. The full database schema is in [[Report schema]].
 

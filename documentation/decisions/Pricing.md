@@ -10,7 +10,7 @@
 - Time is not rounded to whole hours: 1 h 20 min is charged as 80 minutes.
 - The [[Dorm manager]] sets all three prices, and they apply to the whole system.
 
-Monthly total for a student = rent + laundry time + vacuum cleaner time.
+Monthly total for a student = rent + laundry time + vacuum cleaner time. Bills, payments and months when the dorm is closed are described in [[Monthly bill]].
 
 ## Time used
 
@@ -35,4 +35,4 @@ Price {
 }
 ```
 
-Changing a price adds a new row, so past charges keep the price that applied at the time.
+Changing a price adds a new row, so past charges keep the price that applied at the time. A booking is charged at the price in effect when its window starts.

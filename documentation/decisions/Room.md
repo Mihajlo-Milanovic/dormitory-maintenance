@@ -2,11 +2,7 @@
 
 **Status:** Accepted
 
-## Problem
-
-A room is only an optional text field on the user (`roomNumber`). The app cannot tell whether a room exists, whether it is full, or who has lived there.
-
-## Proposal
+## Model
 
 ```
 Room {
@@ -39,17 +35,15 @@ Every room is the same kind of entity, and `capacity` is just a number on it. Th
 
 ## Rules
 
-- A student has at most one current assignment.
+- Every student has exactly one current assignment, from the creation of the account until they leave the dorm. It does not matter whether the account is activated or the student is physically present.
+- When a student leaves, the [[Dorm manager]] deactivates the account, which closes the assignment and frees the bed.
+- Reactivating a student requires assigning a room again.
 - A room cannot have more current assignments than its capacity.
 - Anybody can share a room with anybody.
 - Only the [[Dorm manager]] assigns or reassigns rooms, except when two students agree to swap, see [[Room exchange]].
 - Reassignment closes the current assignment and opens a new one.
 - A room with current occupants cannot be made inactive.
-
-## Impact on existing code
-
-- Create rooms from the existing `roomNumber` values, then remove that field. Floor and capacity must be filled in by hand.
-- User creation and CSV import must refer to an existing room.
+- Creating or importing a student requires an existing room with a free bed.
 
 ## Left out
 

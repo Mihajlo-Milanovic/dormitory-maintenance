@@ -12,4 +12,4 @@ Student lives in a dorm and inside the app has the following cappabilites:
  * Report broken infrastructure, see [[Maintenance report]]
  * Report a breach of law and order, see [[Security report]]
 
-The room a student lives in is kept as a room assignment, see [[Room]]. Monthly costs are described in [[Pricing]].
+The room a student lives in is kept as a room assignment, see [[Room]]. Monthly costs are described in [[Pricing]] and [[Monthly bill]].

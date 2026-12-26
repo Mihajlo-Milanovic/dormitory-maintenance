@@ -35,7 +35,7 @@ RoomChangeRequest {
 
 ## Move to a free bed
 
-1. The student picks a room with a free bed.
+1. The student picks a room with a free bed. They see the occupancy, but not who lives there.
 2. The dorm manager approves or rejects the request.
 3. On approval the student is reassigned immediately.
 
@@ -43,7 +43,7 @@ A pending request does not reserve the bed. If the room is full at the time of a
 
 ## Swap
 
-1. The student sends a swap request to another student.
+1. The student enters the exact email address of the other student and sends the request. Students cannot browse or search for other students.
 2. The other student accepts or rejects it.
 3. On acceptance both students are reassigned immediately, without the dorm manager.
 

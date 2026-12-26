@@ -2,13 +2,9 @@
 
 **Status:** Accepted
 
-## Problem
+## Roles
 
-The code has three roles: `student`, `janitor`, `admin`. The README names six actors, so the work `admin` does today has to be divided between [[Dorm manager]], [[Janitor supervisor]] and Administrator.
-
-## Proposal
-
-Each user has exactly one role, as now.
+Each user has exactly one role.
 
 | Role | Responsible for |
 |---|---|
@@ -16,42 +12,65 @@ Each user has exactly one role, as now.
 | [[Janitor]] | Accepting and performing maintenance jobs, requesting supplies |
 | [[Janitor supervisor]] | Janitor accounts and specializations, report severity, job reassignment, supply requests |
 | [[Porter]] | Security and order reports, discipline reports, keys for the laundry room and vacuum cleaner |
-| [[Dorm manager]] | Student accounts, rooms, approval of moves to a free bed, prices and rent, decisions on discipline reports, announcements |
+| [[Dorm manager]] | Student accounts, rooms, approval of moves to a free bed, prices, monthly bills and payments, decisions on discipline reports, announcements |
 | Administrator | Accounts of dorm managers, janitor supervisors, porters and other administrators |
 
 In addition, every role can create a [[Maintenance report]] and follow their own.
 
-## What moves away from `admin`
+## Who does what
 
-| Action | New owner |
+| Action | Role |
 |---|---|
-| Change severity | Janitor supervisor |
+| Change severity of a maintenance report | Janitor supervisor |
 | Reassign a job | Janitor supervisor |
 | Order supplies and mark them delivered | Janitor supervisor |
-| Assign specializations | Janitor supervisor |
+| Create and deactivate janitors, assign specializations | Janitor supervisor |
 | Create, import and deactivate students | Dorm manager |
-| Create and deactivate janitors | Janitor supervisor |
-| Create and deactivate other staff | Administrator (unchanged) |
+| Create and deactivate other staff | Administrator |
 
-## Impact on existing code
+## Accounts
 
-- Add `dorm_manager`, `janitor_supervisor` and `porter` to the `Role` enum.
-- Update the role checks on the reports, supplies and users endpoints.
-- User management must check the target's role: a dorm manager may only manage students, and a janitor supervisor only janitors.
-- Send supply request notifications to the janitor supervisor.
-- Login must recognise accounts that are not activated, and a new endpoint must send the activation link.
-- Remove the resend button from the user table, and the messages in the user creation and CSV import forms that point to it.
+```
+User {
+	id: string,
+	firstName: string,
+	lastName: string,
+	email: string, // unique
+	preferredLocale: Locale, // enum: en, sr, default en
+	role: Role, // enum: student, janitor, janitor_supervisor, porter, dorm_manager, admin
+	activatedAt: Date | null, // null = never activated
+	deactivatedAt: Date | null, // null = not deactivated
+	createdAt: Date,
+	updatedAt: Date,
+}
+```
+
+- The role of an existing account cannot be changed.
+- A dorm manager can manage only students, and a janitor supervisor only janitors.
+- Whoever manages an account can change its email address only until the account is activated. All links sent earlier stop working, and a new activation link is sent to the new address.
+- After activation only the owner can change the email address, see [[Login]]. Otherwise a manager could take over an account that someone already uses.
+- Someone who has lost both the password and access to the email address gets a new account, and the old one is deactivated.
+- An email address can be used by only one account.
+- Supply request notifications go to the janitor supervisor.
+
+Login, sessions and password reset are described in [[Login]].
 
 ## Account activation
 
-- Creating an account still sends the first activation email.
-- The "Resend activation email" button in user management is removed.
+- Creating an account sends the first activation email. User management has no button for sending it again.
 - When someone logs in to an account that is not activated, login fails with "account is not activated" and offers to send a new activation link.
 - This applies to every role, not only students.
 - The link is only ever sent to the email address stored on the account.
 - Requests for a new link are rate-limited, and a new link invalidates the previous one.
+- A deactivated account cannot request a link, and deactivation invalidates any link already sent.
 
 An account that is not activated has no password the user knows, so this error appears based on the email alone. Anyone can therefore find out that an address has a pending account. The password reset flow deliberately hides this; here it is accepted in exchange for a clearer login.
+
+## Deactivation
+
+**Student:** the room assignment is closed, and future bookings and pending room requests are cancelled. A student who still has a key cannot be deactivated until the [[Porter]] confirms its return.
+
+**Janitor:** the [[Janitor supervisor]] can first reassign their unfinished jobs by hand. On deactivation, the app gives each remaining one to a different janitor with the matching specialization and no active job. When there is none, the report goes back to `Waiting` and the supervisor is notified.
 
 ## Decided
 
