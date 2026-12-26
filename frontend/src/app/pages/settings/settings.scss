@@ -1,0 +1,25 @@
+h1 {
+  margin: 8px 0;
+  font: var(--mat-sys-headline-medium);
+}
+
+h2 {
+  margin: 0 0 12px;
+  font: var(--mat-sys-title-large);
+}
+
+section {
+  max-width: 480px;
+  margin-top: 32px;
+}
+
+p {
+  margin: 0;
+  overflow-wrap: anywhere; // long email addresses
+}
+
+form {
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+}

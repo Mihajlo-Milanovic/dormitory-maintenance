@@ -69,18 +69,29 @@ test('an unknown address shows a page with a link home', async ({ page }) => {
 
 test('pages fit the width of the screen', async ({ page }) => {
   async function expectToFit(): Promise<void> {
-    await expect(page.getByRole('heading')).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     );
     expect(overflow, page.url()).toBe(0);
   }
 
-  for (const address of ['/login', '/activate#token=x', '/activate', '/unknown']) {
+  for (const address of [
+    '/login',
+    '/activate#token=x',
+    '/activate',
+    '/forgot-password',
+    '/new-password#token=x',
+    '/confirm-email#token=x',
+    '/unknown',
+  ]) {
     await page.goto(address);
     await expectToFit();
   }
   await logIn(page, 'janitor-supervisor@dorm.test');
   await expect(page).toHaveURL('/');
+  await expectToFit();
+  await page.goto('/settings');
+  await expect(page.getByLabel('New email address')).toBeVisible();
   await expectToFit();
 });

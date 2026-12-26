@@ -5,6 +5,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router } from '@angular/router';
 import { Actions } from '@ngrx/effects';
 import type { Action } from '@ngrx/store';
+import { provideMockStore } from '@ngrx/store/testing';
 import { of, type Observable } from 'rxjs';
 import { provideTestTranslations } from '../../../testing/translations';
 import { testUser } from '../../../testing/users';
@@ -23,6 +24,7 @@ beforeEach(() => {
       provideHttpClient(),
       provideHttpClientTesting(),
       provideTestTranslations(),
+      provideMockStore({ initialState: { session: { user: testUser, status: 'ready' } } }),
       { provide: Router, useValue: { navigateByUrl } },
       { provide: MatSnackBar, useValue: { open } },
     ],
@@ -86,9 +88,42 @@ describe('logging out', () => {
   test('explains the failure', async () => {
     await TestBed.inject(LanguageService).use('en');
     const error = { key: 'errors.OFFLINE', params: {} };
-    run(effects.showLogOutError, SessionActions.logOutFailed({ error }));
+    run(effects.showError, SessionActions.logOutFailed({ error }));
 
     expect(open.mock.calls[0]?.[0]).toContain('The server cannot be reached');
+  });
+});
+
+describe('changing the language', () => {
+  const current = () => TestBed.inject(LanguageService).current();
+  const change = SessionActions.changeLanguage({ locale: 'sr' });
+  const request = () => vi.waitFor(() => http.expectOne({ url: '/api/me', method: 'PATCH' }));
+
+  test('changes the page first and then saves it on the account', async () => {
+    const sent = run(effects.changeLanguage, change);
+    const { request: saved, flush } = await request().then((test) => ({
+      request: test.request,
+      flush: () => test.flush(testUser),
+    }));
+    expect(current()).toBe('sr');
+    expect(saved.body).toEqual({ preferredLocale: 'sr' });
+
+    flush();
+    expect(sent).toEqual([SessionActions.languageChanged({ user: testUser })]);
+  });
+
+  test('goes back to the saved language when it fails', async () => {
+    const sent = run(effects.changeLanguage, change);
+    (await request()).flush({ code: 'INTERNAL_ERROR' }, { status: 500, statusText: 'test' });
+    const failed = SessionActions.changeLanguageFailed({
+      error: { key: 'errors.INTERNAL_ERROR', params: {} },
+    });
+    expect(sent).toEqual([failed]);
+
+    await TestBed.inject(LanguageService).use('en');
+    run(effects.restoreLanguage, failed);
+    // The language saved on the account of the test user
+    await vi.waitFor(() => expect(current()).toBe('sr'));
   });
 });
 

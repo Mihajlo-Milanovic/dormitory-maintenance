@@ -1,0 +1,36 @@
+<main class="small-page">
+  <h1>{{ 'confirmEmail.title' | transloco }}</h1>
+
+  <div aria-live="polite">
+    @if (link.invalid()) {
+      <p class="error-text">{{ 'errors.LINK_INVALID' | transloco }}</p>
+      <p>{{ 'confirmEmail.newLink' | transloco }}</p>
+    } @else if (error(); as error) {
+      <p class="error-text">{{ error.key | transloco: error.params }}</p>
+    }
+  </div>
+
+  @if (link.invalid()) {
+    <a matButton="filled" routerLink="/settings">{{ 'confirmEmail.toSettings' | transloco }}</a>
+  } @else {
+    <p>{{ 'confirmEmail.text' | transloco }}</p>
+    <form [formRoot]="form">
+      <mat-form-field>
+        <mat-label>{{ 'confirmEmail.password' | transloco }}</mat-label>
+        <input
+          matInput
+          type="password"
+          autocomplete="current-password"
+          [formField]="form.password"
+        />
+        <mat-error>{{ fieldErrorKey(form.password()) | transloco }}</mat-error>
+      </mat-form-field>
+
+      <button matButton="filled" type="submit" [disabled]="form().submitting()">
+        {{ 'confirmEmail.submit' | transloco }}
+      </button>
+    </form>
+  }
+
+  <app-language-switch />
+</main>

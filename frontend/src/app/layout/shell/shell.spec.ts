@@ -22,7 +22,7 @@ test('shows the menu and logs out', async () => {
   const element = fixture.nativeElement as HTMLElement;
 
   const links = [...element.querySelectorAll('nav a')];
-  expect(links.map((link) => link.textContent?.trim())).toEqual(['Home']);
+  expect(links.map((link) => link.textContent?.trim())).toEqual(['Home', 'Settings']);
 
   const button = element.querySelector('button');
   expect(button?.textContent).toContain('Log out');

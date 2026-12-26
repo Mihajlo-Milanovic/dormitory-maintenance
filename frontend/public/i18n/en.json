@@ -24,7 +24,8 @@
   "menu": {
     "label": "Main menu",
     "home": "Home",
-    "logOut": "Log out"
+    "logOut": "Log out",
+    "settings": "Settings"
   },
   "home": {
     "greeting": "Hello, {name}"
@@ -43,7 +44,8 @@
     "password": "Password",
     "submit": "Log in",
     "sendLink": "Send a new activation link",
-    "linkSent": "If the account is waiting for activation, a new link is on its way to {email}. Links sent earlier no longer work."
+    "linkSent": "If the account is waiting for activation, a new link is on its way to {email}. Links sent earlier no longer work.",
+    "forgotPassword": "Forgot your password?"
   },
   "activate": {
     "title": "Activate your account",
@@ -53,6 +55,43 @@
     "done": "Your account is activated. Log in with your email and the new password.",
     "newLink": "To get a new link, try to log in.",
     "toLogin": "Go to login"
+  },
+  "forgotPassword": {
+    "title": "Forgot your password?",
+    "text": "Enter the email of your account, and we will send you a link for choosing a new password.",
+    "email": "Email",
+    "submit": "Send the link",
+    "done": "If there is an activated account for {email}, the link is on its way. It is valid for 1 hour.",
+    "toLogin": "Back to login"
+  },
+  "newPassword": {
+    "title": "Choose a new password",
+    "password": "New password",
+    "passwordHint": "At least 8 characters",
+    "text": "You will be logged out on all devices.",
+    "submit": "Save the password",
+    "done": "Your password was changed. Log in with the new one.",
+    "newLink": "Request a new link"
+  },
+  "confirmEmail": {
+    "title": "Confirm your new email address",
+    "text": "Enter your current password to finish the change. You will be logged out on all devices.",
+    "password": "Current password",
+    "submit": "Confirm",
+    "wrongPassword": "The password is wrong.",
+    "done": "Your email address was changed. Log in with the new one.",
+    "newLink": "You can request a new link in the settings.",
+    "toSettings": "Go to settings"
+  },
+  "settings": {
+    "title": "Settings",
+    "language": "Language",
+    "email": "Email",
+    "currentEmail": "You log in with {email}.",
+    "newEmail": "New email address",
+    "submit": "Send the link",
+    "linkSent": "We sent a link to {email}. It is valid for 1 hour. The address changes when you open the link and enter your password.",
+    "linkNotSent": "The link could not be sent to {email}. Please try again later."
   },
   "errors": {
     "UNKNOWN": "Something went wrong. Please try again.",

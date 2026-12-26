@@ -1,6 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import {
   form,
   FormField,
@@ -11,11 +10,12 @@ import {
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { activateSchema, type ActivateRequest } from '@dormitory/shared';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { firstValueFrom } from 'rxjs';
 import { apiError, type ErrorText } from '../../core/api-error';
+import { emailLink } from '../../core/email-link';
 import { fieldErrorKey, focusFirstError, formErrors } from '../../core/form-errors';
 import { LanguageService } from '../../core/language.service';
 import { LanguageSwitch } from '../../shared/language-switch/language-switch';
@@ -43,10 +43,6 @@ export class Activate {
   private readonly http = inject(HttpClient);
   private readonly language = inject(LanguageService);
 
-  /** The part of the address after `#`. */
-  private readonly fragment = toSignal(inject(ActivatedRoute).fragment);
-  private readonly token = computed(() => new URLSearchParams(this.fragment() ?? '').get('token'));
-
   protected readonly form = form(
     signal({ password: '' }),
     (path) => validateStandardSchema(path, passwordForm),
@@ -54,17 +50,13 @@ export class Activate {
   );
   protected readonly fieldErrorKey = fieldErrorKey;
 
-  private readonly refusedToken = signal<string | undefined>(undefined);
-  protected readonly linkInvalid = computed(
-    () => !this.token() || this.token() === this.refusedToken(),
-  );
+  protected readonly link = emailLink();
   protected readonly done = signal(false);
   protected readonly error = signal<ErrorText | undefined>(undefined);
 
   private async activate(): Promise<TreeValidationResult> {
-    const token = this.token() ?? '';
     const request: ActivateRequest = {
-      token,
+      token: this.link.token(),
       password: this.form().value().password,
       // The language shown on this page is kept after login.
       preferredLocale: this.language.current(),
@@ -77,7 +69,7 @@ export class Activate {
       return undefined;
     } catch (error) {
       if (apiError(error)?.code === 'LINK_INVALID') {
-        this.refusedToken.set(token);
+        this.link.refuse(request.token);
         return undefined;
       }
       const { fields, text } = formErrors(this.form, error);

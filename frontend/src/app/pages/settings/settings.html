@@ -1,0 +1,34 @@
+<h1>{{ 'settings.title' | transloco }}</h1>
+
+<section>
+  <h2>{{ 'settings.language' | transloco }}</h2>
+  <app-language-switch saveOnAccount />
+</section>
+
+<section>
+  <h2>{{ 'settings.email' | transloco }}</h2>
+  @if (user(); as user) {
+    <p>{{ 'settings.currentEmail' | transloco: { email: user.email } }}</p>
+  }
+
+  <form [formRoot]="form">
+    <mat-form-field>
+      <mat-label>{{ 'settings.newEmail' | transloco }}</mat-label>
+      <input matInput type="email" autocomplete="off" [formField]="form.newEmail" />
+      <mat-error>{{ fieldErrorKey(form.newEmail()) | transloco }}</mat-error>
+    </mat-form-field>
+
+    <div aria-live="polite">
+      @if (error(); as error) {
+        <p class="error-text">{{ error.key | transloco: error.params }}</p>
+      }
+      @if (linkSentTo(); as email) {
+        <p>{{ 'settings.linkSent' | transloco: { email } }}</p>
+      }
+    </div>
+
+    <button matButton="filled" type="submit" [disabled]="form().submitting()">
+      {{ 'settings.submit' | transloco }}
+    </button>
+  </form>
+</section>
