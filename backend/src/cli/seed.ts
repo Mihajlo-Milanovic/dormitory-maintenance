@@ -1,12 +1,52 @@
+import { ROLES, type Role } from '@dormitory/shared';
+import { PasswordService } from '../auth/password.service.js';
 import { readCommandConfig } from '../config/config.js';
 import { loadEnv } from '../config/load-env.js';
+import { PrismaService } from '../prisma/prisma.service.js';
+
+// The same for all test accounts. It is also in the README.
+const PASSWORD = 'dormitory';
+
+const NAMES: Readonly<Record<Role, readonly [firstName: string, lastName: string]>> = {
+  student: ['Sara', 'Studentić'],
+  janitor: ['Dragan', 'Domarić'],
+  janitor_supervisor: ['Nada', 'Nadzorić'],
+  porter: ['Petar', 'Portirić'],
+  dorm_manager: ['Una', 'Upravnić'],
+  admin: ['Aca', 'Adminić'],
+};
 
 loadEnv();
 
-if (readCommandConfig(process.env).NODE_ENV === 'production') {
+const config = readCommandConfig(process.env);
+if (config.NODE_ENV === 'production') {
   console.error('Test data cannot be loaded in production.');
   process.exit(1);
 }
 
-// Test accounts are added together with the login.
-console.log('There is no test data yet.');
+const prisma = new PrismaService(config);
+try {
+  const passwordHash = await new PasswordService().hash(PASSWORD);
+  const activated = ROLES.map((role) => ({
+    firstName: NAMES[role][0],
+    lastName: NAMES[role][1],
+    email: `${role.replace('_', '-')}@dorm.test`,
+    role,
+    passwordHash,
+    activatedAt: new Date(),
+  }));
+  const notActivated = {
+    firstName: 'Novak',
+    lastName: 'Nović',
+    email: 'new-student@dorm.test',
+    role: 'student' as const,
+  };
+
+  const { count } = await prisma.user.createMany({
+    data: [...activated, notActivated],
+    skipDuplicates: true, // accounts that already exist stay as they are
+  });
+  console.log(`${count} test accounts were added.`);
+} finally {
+  await prisma.$disconnect();
+}
