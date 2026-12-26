@@ -18,6 +18,42 @@
     "lastPage": "Poslednja stranica",
     "range": "{start}–{end} od {total}"
   },
+  "start": {
+    "retry": "Pokušaj ponovo"
+  },
+  "menu": {
+    "label": "Glavni meni",
+    "home": "Početna",
+    "logOut": "Odjavi se"
+  },
+  "home": {
+    "greeting": "Zdravo, {name}"
+  },
+  "roles": {
+    "student": "Student",
+    "janitor": "Domar",
+    "janitor_supervisor": "Nadzornik domara",
+    "porter": "Portir",
+    "dorm_manager": "Upravnik doma",
+    "admin": "Administrator"
+  },
+  "login": {
+    "title": "Prijava",
+    "email": "Imejl",
+    "password": "Lozinka",
+    "submit": "Prijavi se",
+    "sendLink": "Pošalji novi link za aktivaciju",
+    "linkSent": "Ako nalog čeka aktivaciju, novi link stiže na {email}. Ranije poslati linkovi više ne važe."
+  },
+  "activate": {
+    "title": "Aktivirajte nalog",
+    "password": "Izaberite lozinku",
+    "passwordHint": "Najmanje 8 znakova",
+    "submit": "Aktiviraj",
+    "done": "Vaš nalog je aktiviran. Prijavite se imejlom i novom lozinkom.",
+    "newLink": "Da biste dobili novi link, pokušajte da se prijavite.",
+    "toLogin": "Idi na prijavu"
+  },
   "errors": {
     "UNKNOWN": "Došlo je do greške. Pokušajte ponovo.",
     "OFFLINE": "Server nije dostupan. Proverite vezu i pokušajte ponovo.",

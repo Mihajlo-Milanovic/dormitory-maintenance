@@ -1,15 +1,18 @@
-main {
-  display: grid;
-  gap: 24px;
-  justify-items: center;
-  align-content: center;
-  min-height: 100dvh;
-  padding: 24px;
-  box-sizing: border-box;
-  text-align: center;
+h1 {
+  margin: 8px 0;
+  font: var(--mat-sys-headline-medium);
 }
 
-h1 {
+p {
   margin: 0;
-  font: var(--mat-sys-display-small);
+  color: var(--mat-sys-on-surface-variant);
+}
+
+ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
 }

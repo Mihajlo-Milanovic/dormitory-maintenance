@@ -1,0 +1,21 @@
+<header>
+  <mat-toolbar>
+    <a class="name" routerLink="/">{{ 'app.name' | transloco }}</a>
+    <button matButton type="button" (click)="logOut()">{{ 'menu.logOut' | transloco }}</button>
+  </mat-toolbar>
+  <nav [attr.aria-label]="'menu.label' | transloco">
+    @for (item of menu(); track item.path) {
+      <a
+        matButton
+        routerLinkActive="active"
+        ariaCurrentWhenActive="page"
+        [routerLink]="item.path"
+        [routerLinkActiveOptions]="{ exact: item.path === '/' }"
+        >{{ item.label | transloco }}</a
+      >
+    }
+  </nav>
+</header>
+<main>
+  <router-outlet />
+</main>

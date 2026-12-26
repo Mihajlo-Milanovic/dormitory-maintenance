@@ -18,6 +18,42 @@
     "lastPage": "Last page",
     "range": "{start}–{end} of {total}"
   },
+  "start": {
+    "retry": "Try again"
+  },
+  "menu": {
+    "label": "Main menu",
+    "home": "Home",
+    "logOut": "Log out"
+  },
+  "home": {
+    "greeting": "Hello, {name}"
+  },
+  "roles": {
+    "student": "Student",
+    "janitor": "Janitor",
+    "janitor_supervisor": "Janitor supervisor",
+    "porter": "Porter",
+    "dorm_manager": "Dorm manager",
+    "admin": "Administrator"
+  },
+  "login": {
+    "title": "Log in",
+    "email": "Email",
+    "password": "Password",
+    "submit": "Log in",
+    "sendLink": "Send a new activation link",
+    "linkSent": "If the account is waiting for activation, a new link is on its way to {email}. Links sent earlier no longer work."
+  },
+  "activate": {
+    "title": "Activate your account",
+    "password": "Choose a password",
+    "passwordHint": "At least 8 characters",
+    "submit": "Activate",
+    "done": "Your account is activated. Log in with your email and the new password.",
+    "newLink": "To get a new link, try to log in.",
+    "toLogin": "Go to login"
+  },
   "errors": {
     "UNKNOWN": "Something went wrong. Please try again.",
     "OFFLINE": "The server cannot be reached. Check your connection and try again.",

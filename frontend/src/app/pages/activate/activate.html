@@ -1,0 +1,33 @@
+<main class="small-page">
+  <h1>{{ 'activate.title' | transloco }}</h1>
+
+  <div aria-live="polite">
+    @if (done()) {
+      <p>{{ 'activate.done' | transloco }}</p>
+    } @else if (linkInvalid()) {
+      <p class="error-text">{{ 'errors.LINK_INVALID' | transloco }}</p>
+      <p>{{ 'activate.newLink' | transloco }}</p>
+    } @else if (error(); as error) {
+      <p class="error-text">{{ error.key | transloco: error.params }}</p>
+    }
+  </div>
+
+  @if (done() || linkInvalid()) {
+    <a matButton="filled" routerLink="/login">{{ 'activate.toLogin' | transloco }}</a>
+  } @else {
+    <form [formRoot]="form">
+      <mat-form-field>
+        <mat-label>{{ 'activate.password' | transloco }}</mat-label>
+        <input matInput type="password" autocomplete="new-password" [formField]="form.password" />
+        <mat-hint>{{ 'activate.passwordHint' | transloco }}</mat-hint>
+        <mat-error>{{ fieldErrorKey(form.password()) | transloco }}</mat-error>
+      </mat-form-field>
+
+      <button matButton="filled" type="submit" [disabled]="form().submitting()">
+        {{ 'activate.submit' | transloco }}
+      </button>
+    </form>
+  }
+
+  <app-language-switch />
+</main>

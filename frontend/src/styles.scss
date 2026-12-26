@@ -20,3 +20,40 @@ body {
   color: var(--mat-sys-on-surface);
   font: var(--mat-sys-body-large);
 }
+
+// Pages without the menu: login, pages opened from an email, and errors
+.small-page {
+  display: grid;
+  gap: 16px;
+  align-content: center;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 400px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: 24px;
+
+  h1,
+  p {
+    margin: 0;
+  }
+
+  h1 {
+    font: var(--mat-sys-headline-medium);
+    text-align: center;
+  }
+
+  form {
+    display: grid;
+    gap: 12px;
+  }
+
+  app-language-switch {
+    justify-self: center;
+    margin-top: 16px;
+  }
+}
+
+.error-text {
+  color: var(--mat-sys-error);
+}
