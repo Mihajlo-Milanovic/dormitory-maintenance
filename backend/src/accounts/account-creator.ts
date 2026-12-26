@@ -2,7 +2,8 @@ import type { Role } from '@dormitory/shared';
 import { Injectable } from '@nestjs/common';
 import { EmailTokenService, type CreatedLink } from '../auth/email-token.service.js';
 import { AppError } from '../common/app-error.js';
-import { Prisma, type User } from '../generated/prisma/client.js';
+import { isUniqueViolation } from '../common/unique-violation.js';
+import type { Prisma, User } from '../generated/prisma/client.js';
 
 export interface NewAccount {
   firstName: string;
@@ -29,7 +30,7 @@ export class AccountCreator {
       return await tx.user.create({ data: account });
     } catch (error) {
       // The email is the only unique value here.
-      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+      if (isUniqueViolation(error)) {
         throw new AppError('EMAIL_IN_USE');
       }
       throw error;

@@ -11,4 +11,32 @@ export const sr: MailTemplates = {
     button: { label: 'Aktiviraj nalog', url },
     ending: 'Ako niste očekivali ovu poruku, možete da je zanemarite.',
   }),
+  passwordReset: ({ firstName, url }) => ({
+    subject: 'Izaberite novu lozinku',
+    greeting: `Zdravo ${firstName},`,
+    paragraphs: [
+      'Neko je zatražio novu lozinku za vaš nalog u aplikaciji studentskog doma.',
+      'Link može da se iskoristi jednom i važi 1 sat. Posle promene bićete odjavljeni na svim uređajima.',
+    ],
+    button: { label: 'Izaberi novu lozinku', url },
+    ending: 'Ako to niste bili vi, zanemarite ovu poruku. Vaša lozinka ostaje ista.',
+  }),
+  confirmEmail: ({ url }) => ({
+    subject: 'Potvrdite novu imejl adresu',
+    greeting: 'Zdravo,',
+    paragraphs: [
+      'Neko je zatražio da koristi ovu imejl adresu za svoj nalog u aplikaciji studentskog doma.',
+      'Ako ste to bili vi, otvorite link i unesite trenutnu lozinku. Link može da se iskoristi jednom i važi 1 sat.',
+    ],
+    button: { label: 'Potvrdi imejl adresu', url },
+    ending: 'Ako to niste bili vi, zanemarite ovu poruku. Ništa se neće promeniti.',
+  }),
+  emailChanged: ({ firstName }) => ({
+    subject: 'Vaša imejl adresa je promenjena',
+    greeting: `Zdravo ${firstName},`,
+    paragraphs: [
+      'Imejl adresa vašeg naloga u aplikaciji studentskog doma je promenjena, pa se više ne prijavljujete ovom adresom.',
+    ],
+    ending: 'Ako to niste bili vi, odmah obavestite osoblje doma.',
+  }),
 };

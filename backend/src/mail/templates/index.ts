@@ -8,15 +8,18 @@ export interface MailContent {
   greeting: string;
   paragraphs: string[];
   /** Shown as a button in HTML and as an address in plain text. */
-  button: { label: string; url: string };
+  button?: { label: string; url: string };
   ending: string;
 }
 
 export interface MailTemplates {
   activation: (values: { firstName: string; url: string }) => MailContent;
+  passwordReset: (values: { firstName: string; url: string }) => MailContent;
+  /** Sent to the new address. Without a name, because the address may belong to someone else. */
+  confirmEmail: (values: { url: string }) => MailContent;
+  /** Notice to the old address. */
+  emailChanged: (values: { firstName: string }) => MailContent;
 }
-
-export type TemplateName = keyof MailTemplates;
 
 /** The build stops here if a language or one of its emails is missing. */
 export const TEMPLATES: Readonly<Record<Locale, MailTemplates>> = { en, sr };
@@ -33,11 +36,18 @@ export function render(content: MailContent, locale: Locale): RenderedMail {
 
   return {
     subject,
-    text: [greeting, ...paragraphs, `${button.label}:\n${button.url}`, ending].join('\n\n'),
+    text: [
+      greeting,
+      ...paragraphs,
+      ...(button ? [`${button.label}:\n${button.url}`] : []),
+      ending,
+    ].join('\n\n'),
     html: [
       `<!doctype html><html lang="${locale === 'sr' ? 'sr-Latn' : locale}"><body>`,
       ...[greeting, ...paragraphs].map(toHtml),
-      `<p><a href="${escapeHtml(button.url)}">${escapeHtml(button.label)}</a></p>`,
+      ...(button
+        ? [`<p><a href="${escapeHtml(button.url)}">${escapeHtml(button.label)}</a></p>`]
+        : []),
       toHtml(ending),
       '</body></html>',
     ].join('\n'),

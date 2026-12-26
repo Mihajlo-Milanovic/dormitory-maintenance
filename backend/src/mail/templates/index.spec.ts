@@ -22,3 +22,18 @@ test('a name cannot add HTML to the email', () => {
   expect(mail.html).toContain('&lt;a href=&quot;https://evil.example&quot;&gt;&#39;&amp;');
   expect(mail.text).toContain(firstName);
 });
+
+test.each(LOCALES)('all other emails in %s have their content', (locale) => {
+  const templates = TEMPLATES[locale];
+  const reset = render(templates.passwordReset({ firstName: 'Ana', url }), locale);
+  const confirm = render(templates.confirmEmail({ url }), locale);
+  const changed = render(templates.emailChanged({ firstName: 'Ana' }), locale);
+
+  expect(reset.text).toContain('Ana');
+  expect(reset.text).toContain(url);
+  expect(confirm.text).toContain(url);
+  expect(changed.text).toContain('Ana');
+  // The notice has nothing to click on.
+  expect(changed.text).not.toContain('http');
+  expect(changed.html).not.toContain('<a ');
+});

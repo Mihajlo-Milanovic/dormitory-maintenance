@@ -86,7 +86,12 @@ export class AuthService {
       }
       const link = await this.tokens.create(tx, user.id, 'activation');
       // The address on the account, which may have been corrected in the meantime.
-      return { user, to: user.email, template: 'activation', link };
+      return {
+        user,
+        to: user.email,
+        content: ({ activation }) => activation({ firstName: user.firstName, url: link.url }),
+        linkId: link.id,
+      };
     });
   }
 }
