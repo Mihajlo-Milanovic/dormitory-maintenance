@@ -11,7 +11,7 @@ A web application for one student dormitory: accounts, rooms and maintenance rep
 
 ## Start
 
-You need Node.js 24 or newer and Docker.
+You need Node.js 24.2 or newer and Docker.
 
 1. If you used the old application on this computer, do these two things first:
    - Stop its containers. Its data stays on the disk.
@@ -24,7 +24,7 @@ You need Node.js 24 or newer and Docker.
    npm install
    cp .env.example .env
    ```
-3. Start the database and the test mail server, then create the tables and load the test data:
+3. Start the database and the test mail server, then create the tables and load the test accounts:
    ```bash
    docker compose up -d --wait
    npm run db:reset
@@ -41,7 +41,32 @@ You need Node.js 24 or newer and Docker.
 | http://localhost:4200/api/health | Shows whether the server and the database work |
 | http://localhost:8025 | All emails sent during development |
 
-There are no test accounts yet. They are added together with the login.
+### Test accounts
+
+`npm run db:seed` creates these accounts. The password of each is `dormitory`.
+
+| Email | Role |
+|---|---|
+| `student@dorm.test` | Student |
+| `janitor@dorm.test` | Janitor |
+| `janitor-supervisor@dorm.test` | Janitor supervisor |
+| `porter@dorm.test` | Porter |
+| `dorm-manager@dorm.test` | Dorm manager |
+| `admin@dorm.test` | Administrator |
+| `new-student@dorm.test` | Student who has not activated the account. Try to log in to request a link, then open it from http://localhost:8025 |
+
+If the application reports an error after you download new changes, the tables may have changed. Run `npm run db:reset` and `npm run db:seed` again.
+
+## First administrator
+
+An empty installation has no accounts. Someone with access to the server creates the first administrator:
+
+```bash
+npm run build
+npm run create-admin -w backend -- --first-name Ana --last-name Anić --email ana@example.com
+```
+
+The command prints a link for choosing the password, valid for 72 hours. It sends no email, so it works before email is set up. Run it again to get a new link, or with another email if nobody has access to an administrator account any more.
 
 ## Commands
 
@@ -58,7 +83,7 @@ Run them in the root folder.
 | `npm run test:api` | API tests. They empty the database `dormitory_test` |
 | `npm run test:e2e` | Browser tests. They empty the database `dormitory_e2e` |
 | `npm run db:reset` | **Deletes everything** in the development database and creates the tables again |
-| `npm run db:seed` | Loads the test data |
+| `npm run db:seed` | Loads the test accounts |
 
 The browser tests need a browser, which is downloaded once:
 
