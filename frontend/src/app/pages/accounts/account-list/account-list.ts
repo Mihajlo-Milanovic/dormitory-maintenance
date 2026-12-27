@@ -85,6 +85,7 @@ export class AccountList {
     const user = this.user();
     return user ? MANAGED_ROLES[user.role] : [];
   });
+  protected readonly canImport = computed(() => this.user()?.role === 'dorm_manager');
   protected readonly columns = computed(() =>
     this.roles().length > 1 ? ['name', 'email', 'role', 'status'] : ['name', 'email', 'status'],
   );

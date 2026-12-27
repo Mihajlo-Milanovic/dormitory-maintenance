@@ -1,4 +1,4 @@
-import { ERROR_CODES, FIELD_ERROR_CODES } from '@dormitory/shared';
+import { ERROR_CODES, FIELD_ERROR_CODES, IMPORT_ERROR_CODES } from '@dormitory/shared';
 import en from '../public/i18n/en.json';
 import sr from '../public/i18n/sr.json';
 
@@ -71,6 +71,7 @@ test('every code from the server has a text', () => {
   const keys = [
     ...ERROR_CODES.map((code) => `errors.${code}`),
     ...FIELD_ERROR_CODES.map((code) => `fieldErrors.${code}`),
+    ...IMPORT_ERROR_CODES.map((code) => `importErrors.${code}`),
   ];
 
   expect(keys.filter((key) => !(key in english))).toEqual([]);

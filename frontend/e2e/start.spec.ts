@@ -93,6 +93,16 @@ test('pages of the dorm manager fit the width of the screen', async ({ page }) =
   await page.goto('/accounts/new');
   await expect(page.getByRole('combobox', { name: 'Room' })).toBeVisible();
   await expectToFit(page);
+  await page.goto('/accounts/import');
+  await page.locator('input[type=file]').setInputFiles({
+    name: `${'long-name-'.repeat(8)}.csv`,
+    mimeType: 'text/csv',
+    buffer: Buffer.from('firstName,lastName,email,roomNumber\nAna,Ilić,wrong,NONE'),
+  });
+  await expectToFit(page);
+  await page.getByRole('button', { name: 'Import' }).click();
+  await expect(page.getByText('This room does not exist.')).toBeVisible();
+  await expectToFit(page);
   await page.goto('/accounts?search=student@');
   await page.getByRole('link', { name: 'Sara Studentić' }).click();
   await page.getByRole('button', { name: 'Move' }).click();

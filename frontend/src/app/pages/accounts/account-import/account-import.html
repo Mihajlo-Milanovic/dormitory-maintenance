@@ -1,0 +1,78 @@
+<a matButton class="back" routerLink="/accounts">{{ 'accounts.back' | transloco }}</a>
+<h1>{{ 'import.title' | transloco }}</h1>
+
+@if (!result()) {
+  <p>{{ 'import.intro' | transloco }}</p>
+  <p>{{ 'import.columns' | transloco: limits }} {{ 'import.format' | transloco }}</p>
+  <p>
+    <a href="/import-example.csv" download>{{ 'import.example' | transloco }}</a>
+  </p>
+
+  <input
+    #input
+    type="file"
+    accept=".csv,text/csv"
+    hidden
+    [attr.aria-label]="'import.choose' | transloco"
+    (change)="choose(input)"
+  />
+  <div class="buttons">
+    <button matButton="outlined" type="button" [disabled]="importing()" (click)="input.click()">
+      {{ 'import.choose' | transloco }}
+    </button>
+    @if (file(); as file) {
+      <span class="file">{{ file.name }}</span>
+      <button matButton="filled" type="button" (click)="submit()">
+        {{ 'import.submit' | transloco }}
+      </button>
+    }
+  </div>
+}
+
+<div class="progress">
+  @if (importing()) {
+    <mat-progress-bar mode="indeterminate" [attr.aria-label]="'import.title' | transloco" />
+  }
+</div>
+
+<div aria-live="polite">
+  @if (result(); as result) {
+    <h2>{{ 'import.created' | transloco: { count: result.created } }}</h2>
+    <p>{{ 'import.sending' | transloco }}</p>
+    <p>{{ 'import.notSentText' | transloco }}</p>
+    <p>
+      <a routerLink="/accounts" [queryParams]="{ emailNotSent: true }">{{
+        'import.notSentLink' | transloco
+      }}</a>
+    </p>
+  } @else if (failure(); as failure) {
+    <p class="error-text">{{ failure.text.key | transloco: failure.text.params }}</p>
+    @for (error of fileErrors(); track $index) {
+      <p>{{ errorKey(error.code) | transloco: { column: error.column } }}</p>
+    }
+    @if (failure.errors.length > 0) {
+      <p>{{ 'import.chooseAgain' | transloco }}</p>
+    }
+  }
+</div>
+
+@if (rowErrors().length > 0) {
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">{{ 'import.row' | transloco }}</th>
+        <th scope="col">{{ 'import.column' | transloco }}</th>
+        <th scope="col">{{ 'import.problem' | transloco }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (error of rowErrors(); track $index) {
+        <tr>
+          <td>{{ error.row }}</td>
+          <td>{{ error.column }}</td>
+          <td>{{ errorKey(error.code) | transloco }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+}

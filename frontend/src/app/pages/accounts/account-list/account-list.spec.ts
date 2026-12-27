@@ -6,7 +6,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import type { Me } from '@dormitory/shared';
 import { BehaviorSubject, of } from 'rxjs';
 import { TestPage } from '../../../../testing/page';
-import { testAccount, testAdmin, testManager } from '../../../../testing/users';
+import { testAccount, testAdmin, testDormManager, testManager } from '../../../../testing/users';
 import { AccountsActions } from '../../../state/accounts/accounts.actions';
 import { initialAccountsState } from '../../../state/accounts/accounts.reducer';
 import { AccountList } from './account-list';
@@ -61,6 +61,16 @@ test('only whoever manages several roles sees them', async () => {
   expect(await page.loader.getAllHarnesses(MatSelectHarness.with({ label: 'Role' }))).toHaveLength(
     1,
   );
+});
+
+test('only the dorm manager can import', async () => {
+  const { page } = await open({ user: testDormManager });
+  expect(page.controls.slice(0, 2)).toEqual(['Import students', 'New account']);
+});
+
+test('others cannot import', async () => {
+  const { page } = await open();
+  expect(page.controls).not.toContain('Import students');
 });
 
 test('a janitor supervisor sees no roles', async () => {

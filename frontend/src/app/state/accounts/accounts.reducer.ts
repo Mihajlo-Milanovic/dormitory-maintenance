@@ -1,7 +1,7 @@
-import type { Account, AccountList } from '@dormitory/shared';
+import type { Account, AccountList, ImportResult } from '@dormitory/shared';
 import { createReducer, on } from '@ngrx/store';
 import type { ErrorText } from '../../core/api-error';
-import { AccountsActions } from './accounts.actions';
+import { AccountsActions, type ImportFailure } from './accounts.actions';
 
 export interface AccountsState {
   list: AccountList | null;
@@ -13,6 +13,9 @@ export interface AccountsState {
   accountError: ErrorText | null;
   /** The account is being deactivated, reactivated or moved. */
   changing: boolean;
+  importing: boolean;
+  importResult: ImportResult | null;
+  importFailure: ImportFailure | null;
 }
 
 export const initialAccountsState: AccountsState = {
@@ -23,6 +26,9 @@ export const initialAccountsState: AccountsState = {
   accountLoading: false,
   accountError: null,
   changing: false,
+  importing: false,
+  importResult: null,
+  importFailure: null,
 };
 
 export const accountsReducer = createReducer<AccountsState>(
@@ -67,4 +73,22 @@ export const accountsReducer = createReducer<AccountsState>(
     changing: false,
   })),
   on(AccountsActions.changeFailed, (state) => ({ ...state, changing: false })),
+
+  // An import may still be running if the page was closed and opened again.
+  on(AccountsActions.openImport, (state) => ({
+    ...state,
+    importResult: null,
+    importFailure: null,
+  })),
+  on(AccountsActions.import, (state) => ({ ...state, importing: true, importFailure: null })),
+  on(AccountsActions.imported, (state, { result }) => ({
+    ...state,
+    importing: false,
+    importResult: result,
+  })),
+  on(AccountsActions.importFailed, (state, { failure }) => ({
+    ...state,
+    importing: false,
+    importFailure: failure,
+  })),
 );

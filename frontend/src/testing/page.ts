@@ -67,6 +67,17 @@ export class TestPage<Page> {
     input.dispatchEvent(new Event('input'));
   }
 
+  /** Chooses a file, as in the window of the browser. */
+  async chooseFile(file: File): Promise<void> {
+    const input = this.element.querySelector<HTMLInputElement>('input[type=file]');
+    if (!input) {
+      throw new Error('There is no field for a file.');
+    }
+    Object.defineProperty(input, 'files', { value: [file], configurable: true });
+    input.dispatchEvent(new Event('change'));
+    await this.settle();
+  }
+
   async click(text: string): Promise<void> {
     const button = [...this.element.querySelectorAll('button')].find(
       (element) => element.textContent?.trim() === text,
