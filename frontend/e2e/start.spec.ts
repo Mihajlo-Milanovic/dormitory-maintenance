@@ -81,9 +81,9 @@ test('pages of the dorm manager fit the width of the screen', async ({ page }) =
   await expect(page).toHaveURL('/');
 
   await page.goto('/rooms');
-  await expect(page.getByRole('link', { name: '204' })).toBeVisible();
+  await expect(page.getByRole('link', { name: '204', exact: true })).toBeVisible();
   await expectToFit(page);
-  await page.getByRole('link', { name: '204' }).click();
+  await page.getByRole('link', { name: '204', exact: true }).click();
   await expect(page.getByRole('link', { name: 'Sara Studentić' })).toBeVisible();
   await expectToFit(page);
   await page.getByRole('link', { name: 'Edit' }).click();
