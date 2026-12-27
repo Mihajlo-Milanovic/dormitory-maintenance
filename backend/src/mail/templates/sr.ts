@@ -22,20 +22,20 @@ export const sr: MailTemplates = {
     ending: 'Ako to niste bili vi, zanemarite ovu poruku. Vaša lozinka ostaje ista.',
   }),
   confirmEmail: ({ url }) => ({
-    subject: 'Potvrdite novu imejl adresu',
+    subject: 'Potvrdite novu email adresu',
     greeting: 'Zdravo,',
     paragraphs: [
-      'Neko je zatražio da koristi ovu imejl adresu za svoj nalog u aplikaciji studentskog doma.',
+      'Neko je zatražio da koristi ovu email adresu za svoj nalog u aplikaciji studentskog doma.',
       'Ako ste to bili vi, otvorite link i unesite trenutnu lozinku. Link može da se iskoristi jednom i važi 1 sat.',
     ],
-    button: { label: 'Potvrdi imejl adresu', url },
+    button: { label: 'Potvrdi email adresu', url },
     ending: 'Ako to niste bili vi, zanemarite ovu poruku. Ništa se neće promeniti.',
   }),
   emailChanged: ({ firstName }) => ({
-    subject: 'Vaša imejl adresa je promenjena',
+    subject: 'Vaša email adresa je promenjena',
     greeting: `Zdravo ${firstName},`,
     paragraphs: [
-      'Imejl adresa vašeg naloga u aplikaciji studentskog doma je promenjena, pa se više ne prijavljujete ovom adresom.',
+      'Email adresa vašeg naloga u aplikaciji studentskog doma je promenjena, pa se više ne prijavljujete ovom adresom.',
     ],
     ending: 'Ako to niste bili vi, odmah obavestite osoblje doma.',
   }),

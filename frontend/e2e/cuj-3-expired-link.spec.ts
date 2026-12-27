@@ -29,7 +29,7 @@ test('a student activates an account with an expired link', async ({ page }) => 
   await expect(page.getByText('Vaš nalog je aktiviran.')).toBeVisible();
 
   await page.getByRole('link', { name: 'Idi na prijavu' }).click();
-  await page.getByLabel('Imejl').fill(account.email);
+  await page.getByLabel('Email').fill(account.email);
   await page.getByLabel('Lozinka').fill(password);
   await page.getByRole('button', { name: 'Prijavi se' }).click();
   await expect(page.getByRole('heading', { name: 'Zdravo, Test' })).toBeVisible();
