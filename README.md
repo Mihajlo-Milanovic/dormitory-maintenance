@@ -72,6 +72,8 @@ The command prints a link for choosing the password, valid for 72 hours. It send
 
 The administrator adds the dorm manager, the janitor supervisor and the porters under **Accounts**. The janitor supervisor adds the janitors in the same place. The dorm manager first adds the rooms under **Rooms**, and then the students, because every student needs a room with a free bed.
 
+Many students can be added at once from a CSV file, under **Accounts** → **Import students**. That page describes the file and has an example. An import sends one email per student, so in production the mail account must allow up to 1000 emails at once.
+
 ## Commands
 
 Run them in the root folder.
