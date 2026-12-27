@@ -24,6 +24,17 @@ export class RoomAssignmentsService {
     await tx.roomAssignment.create({ data: { studentId, roomId, from: this.clock.now() } });
   }
 
+  /** The same for many students at once. The caller has locked the rooms and counted the beds. */
+  async assignMany(
+    tx: Prisma.TransactionClient,
+    assignments: { studentId: string; roomId: string }[],
+  ): Promise<void> {
+    const from = this.clock.now();
+    await tx.roomAssignment.createMany({
+      data: assignments.map(({ studentId, roomId }) => ({ studentId, roomId, from })),
+    });
+  }
+
   async move(tx: Prisma.TransactionClient, studentId: string, roomId: string): Promise<void> {
     const student = await lockUser(tx, studentId);
     if (student.deactivatedAt) {

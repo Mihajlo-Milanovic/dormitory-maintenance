@@ -1,0 +1,56 @@
+.back {
+  margin-left: -12px; // the text is in line with the rest of the page
+}
+
+h1 {
+  margin: 8px 0;
+  font: var(--mat-sys-headline-medium);
+}
+
+h2 {
+  margin: 0;
+  font: var(--mat-sys-title-large);
+}
+
+p {
+  max-width: 640px;
+}
+
+p a {
+  color: var(--mat-sys-primary);
+  font-weight: 500;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  margin-top: 24px;
+}
+
+.file {
+  overflow-wrap: anywhere; // long names
+}
+
+// The space is always there, so that the page does not move while importing.
+.progress {
+  height: 4px;
+  margin: 16px 0;
+}
+
+table {
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 8px 16px 8px 0;
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+  text-align: left;
+  vertical-align: top;
+}
+
+th {
+  font: var(--mat-sys-label-large);
+}

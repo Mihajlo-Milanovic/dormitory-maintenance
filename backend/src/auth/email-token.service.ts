@@ -1,4 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
+import { randomUUID } from 'node:crypto';
 import { AppError } from '../common/app-error.js';
 import { Clock } from '../common/clock.js';
 import { lockUser } from '../common/user-lock.js';
@@ -47,18 +48,20 @@ export class EmailTokenService {
       data: { usedAt: now },
     });
 
-    const token = randomToken();
-    const { id } = await tx.emailToken.create({
-      data: {
-        userId,
-        purpose,
-        newEmail: newEmail ?? null,
-        tokenHash: hashToken(token),
-        expiresAt: new Date(now.getTime() + VALID_FOR[purpose]),
-      },
-    });
-    // The part after # is not sent to the server, so the token does not appear in its logs.
-    return { id, url: `${this.config.APP_URL}${PAGES[purpose]}#token=${token}` };
+    const { data, url } = this.prepare(userId, purpose, now, newEmail);
+    const { id } = await tx.emailToken.create({ data });
+    return { id, url };
+  }
+
+  /** Activation links for accounts that were just created, in the same order. */
+  async createForNew(tx: Prisma.TransactionClient, userIds: string[]): Promise<CreatedLink[]> {
+    const now = this.clock.now();
+    const links = userIds.map((userId) => ({
+      id: randomUUID(),
+      ...this.prepare(userId, 'activation', now),
+    }));
+    await tx.emailToken.createMany({ data: links.map(({ id, data }) => ({ id, ...data })) });
+    return links.map(({ id, url }) => ({ id, url }));
   }
 
   /** Finds a link that can be used, and locks its user. */
@@ -91,5 +94,20 @@ export class EmailTokenService {
       where: { userId, usedAt: null },
       data: { usedAt: this.clock.now() },
     });
+  }
+
+  private prepare(userId: string, purpose: EmailTokenPurpose, now: Date, newEmail?: string) {
+    const token = randomToken();
+    return {
+      data: {
+        userId,
+        purpose,
+        newEmail: newEmail ?? null,
+        tokenHash: hashToken(token),
+        expiresAt: new Date(now.getTime() + VALID_FOR[purpose]),
+      },
+      // The part after # is not sent to the server, so the token does not appear in its logs.
+      url: `${this.config.APP_URL}${PAGES[purpose]}#token=${token}`,
+    };
   }
 }

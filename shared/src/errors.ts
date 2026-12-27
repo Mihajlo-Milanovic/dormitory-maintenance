@@ -1,3 +1,5 @@
+import type { ImportColumn } from './accounts.js';
+
 /** Codes for the whole request. The frontend has a text for each one. */
 export const ERROR_CODES = [
   'VALIDATION_FAILED',
@@ -45,9 +47,34 @@ export interface FieldError {
   code: FieldErrorCode;
 }
 
+/** Codes for a file with students, in addition to the field codes. */
+export const IMPORT_ERROR_CODES = [
+  'COLUMN_MISSING',
+  'FILE_TOO_LARGE',
+  'NOT_UTF8',
+  'FILE_MALFORMED',
+  'FILE_EMPTY',
+  'TOO_MANY_ROWS',
+  'EMAIL_REPEATED',
+  'EMAIL_IN_USE',
+  'ROOM_NOT_FOUND',
+  'ROOM_INACTIVE',
+  'ROOM_FULL',
+] as const;
+
+export type ImportErrorCode = FieldErrorCode | (typeof IMPORT_ERROR_CODES)[number];
+
+export interface ImportError {
+  /** As in a spreadsheet, so the header is row 1. Null for an error of the whole file. */
+  row: number | null;
+  column: ImportColumn | null;
+  code: ImportErrorCode;
+}
+
 /** What each code carries in `details`. Codes that are not listed here have none. */
 export interface ErrorDetails {
   VALIDATION_FAILED: FieldError[];
+  IMPORT_INVALID: ImportError[];
   TOO_MANY_ATTEMPTS: { retryAfterSeconds: number };
 }
 

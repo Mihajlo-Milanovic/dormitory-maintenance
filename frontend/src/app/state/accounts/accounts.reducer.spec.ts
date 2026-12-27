@@ -45,3 +45,22 @@ test('a changed status replaces the open account, but not another one', () => {
   expect(accountsReducer(other, changed).account?.id).toBe('other');
   expect(accountsReducer(waiting, AccountsActions.changeFailed({ error }))).toEqual(open);
 });
+
+test('an import ends with a result or with errors, and opening the page clears both', () => {
+  const failure = { text: { key: 'errors.OFFLINE', params: {} }, errors: [] };
+  const file = new File([], 'students.csv');
+  const failed = accountsReducer(
+    accountsReducer(start, AccountsActions.import({ file })),
+    AccountsActions.importFailed({ failure }),
+  );
+  expect(failed).toMatchObject({ importing: false, importFailure: failure });
+
+  const again = accountsReducer(failed, AccountsActions.import({ file }));
+  expect(again).toMatchObject({ importing: true, importFailure: null });
+  // Opened again while the import is still running
+  expect(accountsReducer(again, AccountsActions.openImport()).importing).toBe(true);
+
+  const done = accountsReducer(again, AccountsActions.imported({ result: { created: 2 } }));
+  expect(done).toMatchObject({ importing: false, importResult: { created: 2 } });
+  expect(accountsReducer(done, AccountsActions.openImport())).toEqual(start);
+});

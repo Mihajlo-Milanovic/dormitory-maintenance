@@ -146,6 +146,23 @@
     "moveTitle": "Preseljenje u drugu sobu",
     "reactivateTitle": "Izaberite sobu za studenta"
   },
+  "import": {
+    "title": "Uvoz studenata",
+    "intro": "Svaki red fajla pravi nalog za jednog studenta i šalje mu link za aktivaciju. Ako bilo koji red ima grešku, ništa se ne uvozi.",
+    "columns": "Prvi red mora da sadrži ove nazive kolona: {columns}. Fajl može da ima najviše {rows} studenata.",
+    "format": "Ako koristite Excel, sačuvajte fajl kao „CSV UTF-8“.",
+    "example": "Preuzmi primer fajla",
+    "choose": "Izaberi fajl",
+    "submit": "Uvezi",
+    "chooseAgain": "Ispravite fajl i izaberite ga ponovo.",
+    "row": "Red",
+    "column": "Kolona",
+    "problem": "Problem",
+    "created": "{count, plural, one {Uvezen je # student.} few {Uvezena su # studenta.} other {Uvezeno je # studenata.}}",
+    "sending": "Slanje linkova za aktivaciju je u toku. To može da potraje nekoliko minuta.",
+    "notSentText": "Posle toga proverite da li neki email nije poslat. Zamolite te studente da otvore stranicu za prijavu i tamo zatraže link.",
+    "notSentLink": "Nalozi kojima email nije poslat"
+  },
   "rooms": {
     "title": "Sobe",
     "new": "Nova soba",
@@ -212,5 +229,18 @@
     "EMAIL_INVALID": "Unesite ispravnu email adresu.",
     "PASSWORD_TOO_SHORT": "Lozinka mora da ima najmanje 8 znakova.",
     "OUT_OF_RANGE": "Ovaj broj je premali ili preveliki."
+  },
+  "importErrors": {
+    "COLUMN_MISSING": "Nedostaje kolona {column}.",
+    "FILE_TOO_LARGE": "Fajl je veći od 1 MB.",
+    "NOT_UTF8": "Fajl nije sačuvan u formatu UTF-8. Ako koristite Excel, sačuvajte ga kao „CSV UTF-8“.",
+    "FILE_MALFORMED": "Fajl ne može da se pročita. Proverite da li je svaki navodnik zatvoren i da se nijedna kolona ne ponavlja.",
+    "FILE_EMPTY": "U fajlu nema studenata.",
+    "TOO_MANY_ROWS": "Fajl ima previše studenata. Podelite ga na više fajlova.",
+    "EMAIL_REPEATED": "Ovaj email se ponavlja u fajlu.",
+    "EMAIL_IN_USE": "Drugi nalog već koristi ovu email adresu.",
+    "ROOM_NOT_FOUND": "Ova soba ne postoji.",
+    "ROOM_INACTIVE": "Ova soba nije u upotrebi.",
+    "ROOM_FULL": "Ova soba nema dovoljno slobodnih kreveta za sve svoje studente iz fajla."
   }
 }

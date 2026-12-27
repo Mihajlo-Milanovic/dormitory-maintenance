@@ -3,6 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router } from '@angular/router';
+import { IMPORT_MAX_BYTES } from '@dormitory/shared';
 import { Actions } from '@ngrx/effects';
 import type { Action } from '@ngrx/store';
 import { Subject, type Observable } from 'rxjs';
@@ -132,6 +133,48 @@ test('sends the room of a student', () => {
     AccountsActions.changed({ result }),
     AccountsActions.changed({ result }),
   ]);
+});
+
+describe('importing', () => {
+  const file = new File(['firstName'], 'students.csv');
+  const invalid = { key: 'errors.IMPORT_INVALID', params: {} };
+
+  test('sends the file and passes what is wrong with it', () => {
+    const sent = run(effects.importFile);
+    actions.next(AccountsActions.import({ file }));
+    const request = http.expectOne({ url: '/api/accounts/import', method: 'POST' });
+    expect((request.request.body as FormData).get('file')).toMatchObject({ name: 'students.csv' });
+    const errors = [{ row: 2, column: 'email', code: 'EMAIL_IN_USE' }] as const;
+    request.flush(
+      { code: 'IMPORT_INVALID', details: errors },
+      { status: 400, statusText: 'Bad Request' },
+    );
+
+    actions.next(AccountsActions.import({ file }));
+    http
+      .expectOne('/api/accounts/import')
+      .flush({ code: 'INTERNAL_ERROR' }, { status: 500, statusText: 'Error' });
+    actions.next(AccountsActions.import({ file }));
+    http.expectOne('/api/accounts/import').flush({ created: 2 });
+
+    expect(sent).toEqual([
+      AccountsActions.importFailed({ failure: { text: invalid, errors: [...errors] } }),
+      AccountsActions.importFailed({
+        failure: { text: { key: 'errors.INTERNAL_ERROR', params: {} }, errors: [] },
+      }),
+      AccountsActions.imported({ result: { created: 2 } }),
+    ]);
+  });
+
+  test('does not send a file that is too large', () => {
+    const sent = run(effects.importFile);
+    const large = new File([new Uint8Array(IMPORT_MAX_BYTES + 1)], 'video.mp4');
+    actions.next(AccountsActions.import({ file: large }));
+
+    http.expectNone('/api/accounts/import');
+    const errors = [{ row: null, column: null, code: 'FILE_TOO_LARGE' as const }];
+    expect(sent).toEqual([AccountsActions.importFailed({ failure: { text: invalid, errors } })]);
+  });
 });
 
 test('a saved account is opened instead of the form', () => {

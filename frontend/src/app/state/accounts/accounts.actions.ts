@@ -4,10 +4,18 @@ import type {
   AccountQuery,
   AccountResult,
   CreateAccount,
+  ImportError,
+  ImportResult,
   UpdateAccount,
 } from '@dormitory/shared';
-import { createActionGroup, props } from '@ngrx/store';
+import { createActionGroup, emptyProps, props } from '@ngrx/store';
 import type { ErrorText, ServerError } from '../../core/api-error';
+
+export interface ImportFailure {
+  text: ErrorText;
+  /** What is wrong in the file. Empty for any other error. */
+  errors: ImportError[];
+}
 
 export const AccountsActions = createActionGroup({
   source: 'Accounts',
@@ -33,5 +41,11 @@ export const AccountsActions = createActionGroup({
     Move: props<{ id: string; roomId: string }>(),
     Changed: props<{ result: AccountResult }>(),
     'Change Failed': props<{ error: ErrorText }>(),
+
+    /** Clears what an earlier import has left. */
+    'Open Import': emptyProps(),
+    Import: props<{ file: File }>(),
+    Imported: props<{ result: ImportResult }>(),
+    'Import Failed': props<{ failure: ImportFailure }>(),
   },
 });

@@ -6,12 +6,13 @@ const findRooms = vi.fn();
 const findStudent = vi.fn();
 const findCurrent = vi.fn();
 const create = vi.fn();
+const createMany = vi.fn();
 const update = vi.fn();
 const tx = {
   $queryRaw: vi.fn(),
   user: { findUniqueOrThrow: findStudent },
   room: { findMany: findRooms },
-  roomAssignment: { findFirst: findCurrent, create, update },
+  roomAssignment: { findFirst: findCurrent, create, createMany, update },
 } as unknown as Prisma.TransactionClient;
 
 const now = new Date();
@@ -65,6 +66,20 @@ describe('moving', () => {
     findStudent.mockResolvedValue({ id: 'student', deactivatedAt: now });
     await expect(service.move(tx, 'student', 'new')).rejects.toThrow('STUDENT_DEACTIVATED');
     expect(update).not.toHaveBeenCalled();
+  });
+});
+
+test('many students move in at the same time', async () => {
+  await service.assignMany(tx, [
+    { studentId: 'ana', roomId: 'new' },
+    { studentId: 'iva', roomId: 'old' },
+  ]);
+
+  expect(createMany).toHaveBeenCalledExactlyOnceWith({
+    data: [
+      { studentId: 'ana', roomId: 'new', from: now },
+      { studentId: 'iva', roomId: 'old', from: now },
+    ],
   });
 });
 

@@ -146,6 +146,23 @@
     "moveTitle": "Move to another room",
     "reactivateTitle": "Choose a room for the student"
   },
+  "import": {
+    "title": "Import students",
+    "intro": "Every row of the file creates an account for one student and sends them an activation link. If any row has an error, nothing is imported.",
+    "columns": "The first row must have these column names: {columns}. The file can have up to {rows} students.",
+    "format": "If you use Excel, save the file as “CSV UTF-8”.",
+    "example": "Download an example file",
+    "choose": "Choose a file",
+    "submit": "Import",
+    "chooseAgain": "Correct the file and choose it again.",
+    "row": "Row",
+    "column": "Column",
+    "problem": "Problem",
+    "created": "{count, plural, one {# student was imported.} other {# students were imported.}}",
+    "sending": "The activation emails are being sent. This can take a few minutes.",
+    "notSentText": "After that, check if any emails were not sent. Ask those students to open the login page and request a link there.",
+    "notSentLink": "Accounts whose email was not sent"
+  },
   "rooms": {
     "title": "Rooms",
     "new": "New room",
@@ -212,5 +229,18 @@
     "EMAIL_INVALID": "Enter a valid email address.",
     "PASSWORD_TOO_SHORT": "The password must have at least 8 characters.",
     "OUT_OF_RANGE": "This number is too small or too large."
+  },
+  "importErrors": {
+    "COLUMN_MISSING": "The column {column} is missing.",
+    "FILE_TOO_LARGE": "The file is larger than 1 MB.",
+    "NOT_UTF8": "The file is not saved in UTF-8. If you use Excel, save it as “CSV UTF-8”.",
+    "FILE_MALFORMED": "The file cannot be read. Check that every quotation mark is closed and that no column is repeated.",
+    "FILE_EMPTY": "There are no students in the file.",
+    "TOO_MANY_ROWS": "The file has too many students. Divide it into several files.",
+    "EMAIL_REPEATED": "This email is in the file more than once.",
+    "EMAIL_IN_USE": "Another account already uses this email address.",
+    "ROOM_NOT_FOUND": "This room does not exist.",
+    "ROOM_INACTIVE": "This room is not in use.",
+    "ROOM_FULL": "This room does not have enough free beds for all its students in the file."
   }
 }

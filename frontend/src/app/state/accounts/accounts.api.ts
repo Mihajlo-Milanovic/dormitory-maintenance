@@ -7,6 +7,7 @@ import {
   type AccountQuery,
   type AccountResult,
   type CreateAccount,
+  type ImportResult,
   type MoveStudent,
   type Reactivate,
   type UpdateAccount,
@@ -39,6 +40,12 @@ export class AccountsApi {
 
   create(data: CreateAccount): Observable<AccountResult> {
     return this.http.post<AccountResult>('/api/accounts', data);
+  }
+
+  import(file: File): Observable<ImportResult> {
+    const body = new FormData();
+    body.append('file', file);
+    return this.http.post<ImportResult>('/api/accounts/import', body);
   }
 
   update(id: string, data: UpdateAccount): Observable<AccountResult> {

@@ -1,11 +1,11 @@
 import { inject } from '@angular/core';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router } from '@angular/router';
-import type { AccountResult } from '@dormitory/shared';
+import { IMPORT_MAX_BYTES, type AccountResult } from '@dormitory/shared';
 import { TranslocoService } from '@jsverse/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { catchError, exhaustMap, map, merge, of, switchMap, tap, type Observable } from 'rxjs';
-import { errorText, serverError } from '../../core/api-error';
+import { apiError, errorText, serverError } from '../../core/api-error';
 import { whileLoggedIn } from '../../core/session/while-logged-in';
 import { AccountsActions } from './accounts.actions';
 import { AccountsApi } from './accounts.api';
@@ -95,6 +95,33 @@ export const change = createEffect(
           whileLoggedIn(actions),
         ),
       ),
+    ),
+  { functional: true },
+);
+
+export const importFile = createEffect(
+  (actions = inject(Actions), api = inject(AccountsApi)) =>
+    actions.pipe(
+      ofType(AccountsActions.import),
+      exhaustMap(({ file }) => {
+        // Not sent at all, because a video chosen by mistake would take minutes.
+        if (file.size > IMPORT_MAX_BYTES) {
+          const text = { key: 'errors.IMPORT_INVALID', params: {} };
+          const error = { row: null, column: null, code: 'FILE_TOO_LARGE' } as const;
+          return of(AccountsActions.importFailed({ failure: { text, errors: [error] } }));
+        }
+        return api.import(file).pipe(
+          map((result) => AccountsActions.imported({ result })),
+          catchError((error: unknown) => {
+            const body = apiError(error);
+            const errors = body?.code === 'IMPORT_INVALID' ? body.details : [];
+            return of(
+              AccountsActions.importFailed({ failure: { text: errorText(error), errors } }),
+            );
+          }),
+          whileLoggedIn(actions),
+        );
+      }),
     ),
   { functional: true },
 );

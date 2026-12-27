@@ -2,6 +2,7 @@ import { MatPaginatorIntl } from '@angular/material/paginator';
 import type { Routes } from '@angular/router';
 import { provideEffects } from '@ngrx/effects';
 import { provideState } from '@ngrx/store';
+import { loggedIn } from '../../core/session.guard';
 import { MaterialLabels } from '../../core/material-labels';
 import * as accountsEffects from '../../state/accounts/accounts.effects';
 import { accountsReducer } from '../../state/accounts/accounts.reducer';
@@ -28,6 +29,12 @@ export const accountsRoutes: Routes = [
         loadComponent: () => import('./account-list/account-list').then((file) => file.AccountList),
       },
       { path: 'new', loadComponent: loadForm },
+      {
+        path: 'import',
+        canActivate: [loggedIn(['dorm_manager'])],
+        loadComponent: () =>
+          import('./account-import/account-import').then((file) => file.AccountImport),
+      },
       {
         path: ':id',
         loadComponent: () =>

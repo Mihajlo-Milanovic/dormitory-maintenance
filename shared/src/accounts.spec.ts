@@ -1,5 +1,11 @@
 import { expect, test } from 'vitest';
-import { accountQuerySchema, createAccountSchema, updateAccountSchema } from './accounts.js';
+import {
+  accountQuerySchema,
+  createAccountSchema,
+  IMPORT_COLUMNS,
+  importRowSchema,
+  updateAccountSchema,
+} from './accounts.js';
 import { MANAGER_ROLES } from './roles.js';
 import type { z } from './validation.js';
 
@@ -89,4 +95,15 @@ test('a student needs a room, and nobody else can have one', () => {
 
 test('three roles manage accounts', () => {
   expect(MANAGER_ROLES).toEqual(['janitor_supervisor', 'dorm_manager', 'admin']);
+});
+
+test('a row of an import follows the same rules as the form', () => {
+  expect(IMPORT_COLUMNS).toEqual(['firstName', 'lastName', 'email', 'roomNumber']);
+  expect(importRowSchema.parse({ ...person, email: ' Ana@Dorm.RS', roomNumber: ' 204a ' })).toEqual(
+    { ...person, email: 'ana@dorm.rs', roomNumber: '204A' },
+  );
+  expect(errors(importRowSchema, { ...person, email: 'ana', roomNumber: '' })).toEqual([
+    'email: EMAIL_INVALID',
+    'roomNumber: REQUIRED',
+  ]);
 });

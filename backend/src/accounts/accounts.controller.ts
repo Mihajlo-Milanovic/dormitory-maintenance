@@ -1,6 +1,7 @@
 import {
   accountQuerySchema,
   createAccountSchema,
+  IMPORT_MAX_BYTES,
   MANAGER_ROLES,
   moveStudentSchema,
   reactivateSchema,
@@ -10,17 +11,34 @@ import {
   type AccountQuery,
   type AccountResult,
   type CreateAccount,
+  type ImportResult,
   type MoveStudent,
   type Reactivate,
   type UpdateAccount,
 } from '@dormitory/shared';
-import { Body, Controller, Get, HttpCode, Param, Patch, Post, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  Param,
+  Patch,
+  Post,
+  Query,
+  UploadedFile,
+  UseFilters,
+  UseInterceptors,
+} from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
 import { Access } from '../auth/access.decorator.js';
 import { CurrentUser } from '../auth/current-user.decorator.js';
+import { AppError } from '../common/app-error.js';
 import { IdPipe } from '../common/id.pipe.js';
 import type { User } from '../generated/prisma/client.js';
 import { AccountsService } from './accounts.service.js';
 import { DeactivationService } from './deactivation.service.js';
+import { ImportService } from './import/import.service.js';
+import { TooLargeFilter } from './import/too-large.filter.js';
 
 /** The role is checked here, and the group of the managed account in the services. */
 @Controller('accounts')
@@ -29,6 +47,7 @@ export class AccountsController {
   constructor(
     private readonly accounts: AccountsService,
     private readonly deactivation: DeactivationService,
+    private readonly imports: ImportService,
   ) {}
 
   @Get()
@@ -50,6 +69,21 @@ export class AccountsController {
     @Body({ schema: createAccountSchema }) data: CreateAccount,
   ): Promise<AccountResult> {
     return this.accounts.create(caller, data);
+  }
+
+  /** The file is kept in memory and never written to the disk. */
+  @Post('import')
+  @Access(['dorm_manager'])
+  @UseFilters(TooLargeFilter)
+  @UseInterceptors(FileInterceptor('file', { limits: { fileSize: IMPORT_MAX_BYTES } }))
+  import(
+    @CurrentUser() caller: User,
+    @UploadedFile() file: { buffer: Buffer } | undefined,
+  ): Promise<ImportResult> {
+    if (!file) {
+      throw new AppError('VALIDATION_FAILED', [{ field: 'file', code: 'REQUIRED' }]);
+    }
+    return this.imports.import(caller, file.buffer);
   }
 
   @Patch(':id')

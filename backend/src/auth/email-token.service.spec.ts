@@ -7,11 +7,12 @@ const now = new Date('2026-12-26T12:00:00Z');
 const service = new EmailTokenService({ now: () => now }, { APP_URL: 'https://dorm.example' });
 
 const create = vi.fn();
+const createMany = vi.fn();
 const updateMany = vi.fn();
 const findUnique = vi.fn();
 const findUniqueOrThrow = vi.fn();
 const tx = {
-  emailToken: { create, updateMany, findUnique, findUniqueOrThrow },
+  emailToken: { create, createMany, updateMany, findUnique, findUniqueOrThrow },
   user: { findUniqueOrThrow: vi.fn().mockResolvedValue({ id: 'user' }) },
   $queryRaw: vi.fn(),
 } as unknown as Prisma.TransactionClient;
@@ -42,6 +43,21 @@ test.each([
   // 32 bytes. Only the hash is saved.
   expect(Buffer.from(token ?? '', 'base64url')).toHaveLength(32);
   expect(JSON.stringify(create.mock.calls)).not.toContain(token);
+});
+
+test('links for new accounts are saved together, each with its own token', async () => {
+  const links = await service.createForNew(tx, ['ana', 'iva']);
+
+  const data = (['ana', 'iva'] as const).map((userId, index) => ({
+    id: links[index]?.id,
+    userId,
+    purpose: 'activation',
+    newEmail: null,
+    tokenHash: hashToken(links[index]?.url.split('#token=')[1] ?? ''),
+    expiresAt: new Date('2026-12-29T12:00:00Z'),
+  }));
+  expect(createMany).toHaveBeenCalledExactlyOnceWith({ data });
+  expect(new Set(data.map(({ tokenHash }) => tokenHash)).size).toBe(2);
 });
 
 test('a new link invalidates only the earlier ones of the same kind', async () => {
