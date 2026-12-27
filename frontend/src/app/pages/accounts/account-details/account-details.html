@@ -22,6 +22,14 @@
       <dt>{{ 'accounts.email' | transloco }}</dt>
       <dd>{{ account.email }}</dd>
     </div>
+    @if (account.room; as room) {
+      <div>
+        <dt>{{ 'accounts.room' | transloco }}</dt>
+        <dd>
+          <a [routerLink]="['/rooms', room.id]">{{ room.number }}</a>
+        </dd>
+      </div>
+    }
     @if (account.specializations; as specializations) {
       <div>
         <dt>{{ 'accounts.specializations' | transloco }}</dt>
@@ -34,7 +42,7 @@
     }
     <div>
       <dt>{{ 'accounts.created' | transloco }}</dt>
-      <dd>{{ created() }}</dd>
+      <dd>{{ account.createdAt | localDate: locale() }}</dd>
     </div>
   </dl>
 
@@ -52,7 +60,12 @@
         {{ 'accounts.deactivate' | transloco }}
       </button>
     }
-    @if (canReactivate()) {
+    @if (account.role === 'student' && account.status !== 'deactivated') {
+      <button matButton="outlined" type="button" [disabled]="changing()" (click)="move(account)">
+        {{ 'accounts.move' | transloco }}
+      </button>
+    }
+    @if (account.status === 'deactivated') {
       <button
         matButton="outlined"
         type="button"

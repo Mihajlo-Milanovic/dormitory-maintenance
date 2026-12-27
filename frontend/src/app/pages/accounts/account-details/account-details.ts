@@ -2,24 +2,26 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { canAdd, type Account } from '@dormitory/shared';
+import type { Account } from '@dormitory/shared';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { Store } from '@ngrx/store';
 import { firstValueFrom } from 'rxjs';
-import { LanguageService, LOCALE_TAGS } from '../../../core/language.service';
+import { LanguageService } from '../../../core/language.service';
 import { selectUser } from '../../../core/session/session.selectors';
 import { ConfirmDialog } from '../../../shared/confirm-dialog/confirm-dialog';
+import { LocalDatePipe } from '../../../shared/local-date.pipe';
 import { AccountsActions } from '../../../state/accounts/accounts.actions';
 import {
   selectAccount,
   selectAccountError,
-  selectChangingStatus,
+  selectAccountChanging,
 } from '../../../state/accounts/accounts.selectors';
 import { AccountStatus } from '../account-status/account-status';
+import { RoomDialog } from '../room-dialog/room-dialog';
 
 @Component({
   selector: 'app-account-details',
-  imports: [AccountStatus, MatButtonModule, RouterLink, TranslocoPipe],
+  imports: [AccountStatus, LocalDatePipe, MatButtonModule, RouterLink, TranslocoPipe],
   templateUrl: './account-details.html',
   styleUrl: './account-details.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -27,29 +29,17 @@ import { AccountStatus } from '../account-status/account-status';
 export class AccountDetails {
   private readonly store = inject(Store);
   private readonly dialog = inject(MatDialog);
-  private readonly language = inject(LanguageService);
+  protected readonly locale = inject(LanguageService).current;
   private readonly user = this.store.selectSignal(selectUser);
 
   protected readonly account = this.store.selectSignal(selectAccount);
   protected readonly error = this.store.selectSignal(selectAccountError);
-  protected readonly changing = this.store.selectSignal(selectChangingStatus);
-
-  protected readonly created = computed(() => {
-    const format = new Intl.DateTimeFormat(LOCALE_TAGS[this.language.current()], {
-      dateStyle: 'long',
-    });
-    return format.format(new Date(this.account()?.createdAt ?? 0));
-  });
+  protected readonly changing = this.store.selectSignal(selectAccountChanging);
 
   /** Nobody can deactivate their own account. */
   protected readonly canDeactivate = computed(() => {
     const account = this.account();
     return !!account && account.status !== 'deactivated' && account.id !== this.user()?.id;
-  });
-  protected readonly canReactivate = computed(() => {
-    const account = this.account();
-    const user = this.user();
-    return account?.status === 'deactivated' && !!user && canAdd(user.role, account.role);
   });
 
   constructor() {
@@ -71,7 +61,32 @@ export class AccountDetails {
     }
   }
 
-  protected reactivate({ id }: Account): void {
-    this.store.dispatch(AccountsActions.reactivate({ id }));
+  protected async reactivate({ id, role }: Account): Promise<void> {
+    if (role !== 'student') {
+      this.store.dispatch(AccountsActions.reactivate({ id }));
+      return;
+    }
+    const roomId = await firstValueFrom(
+      RoomDialog.open(this.dialog, {
+        title: 'accounts.reactivateTitle',
+        confirm: 'accounts.reactivate',
+      }),
+    );
+    if (roomId) {
+      this.store.dispatch(AccountsActions.reactivate({ id, roomId }));
+    }
+  }
+
+  protected async move({ id, room }: Account): Promise<void> {
+    const roomId = await firstValueFrom(
+      RoomDialog.open(this.dialog, {
+        title: 'accounts.moveTitle',
+        confirm: 'accounts.move',
+        currentRoomId: room?.id,
+      }),
+    );
+    if (roomId) {
+      this.store.dispatch(AccountsActions.move({ id, roomId }));
+    }
   }
 }

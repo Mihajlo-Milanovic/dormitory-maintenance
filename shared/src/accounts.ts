@@ -1,7 +1,8 @@
 import { emailSchema, nameSchema } from './auth.js';
 import { CATEGORIES, type Category } from './categories.js';
 import type { Locale } from './locales.js';
-import { MANAGED_ROLES, ROLES, type Role } from './roles.js';
+import { ROLES, type Role } from './roles.js';
+import { roomIdSchema } from './rooms.js';
 import { z } from './validation.js';
 
 export const ACCOUNT_STATUSES = ['active', 'not_activated', 'deactivated'] as const;
@@ -23,6 +24,8 @@ export interface Account {
   emailNotSent: boolean;
   /** Null for everyone who is not a janitor. */
   specializations: Category[] | null;
+  /** Null for everyone who does not live in a room now. */
+  room: { id: string; number: string } | null;
 }
 
 export interface AccountList {
@@ -37,14 +40,6 @@ export interface AccountResult {
   emailSent: boolean | null;
 }
 
-/**
- * Whether a manager can create or reactivate accounts with a role.
- * Students are left out until rooms exist, because each student needs a bed.
- */
-export function canAdd(manager: Role, role: Role): boolean {
-  return MANAGED_ROLES[manager].includes(role) && role !== 'student';
-}
-
 /** Kinds of repairs a janitor takes. Repeated values are removed. */
 export const specializationsSchema = z
   .array(z.enum(CATEGORIES))
@@ -53,14 +48,29 @@ export const specializationsSchema = z
 
 const person = { firstName: nameSchema, lastName: nameSchema, email: emailSchema };
 
+/** For a field that the role does not have. */
+const absent = z.undefined().optional();
+
 export const createAccountSchema = z.discriminatedUnion(
   'role',
   [
-    z.object({ role: z.literal('janitor'), ...person, specializations: specializationsSchema }),
     z.object({
-      role: z.enum(ROLES).exclude(['janitor']),
+      role: z.literal('janitor'),
       ...person,
-      specializations: z.undefined().optional(),
+      specializations: specializationsSchema,
+      roomId: absent,
+    }),
+    z.object({
+      role: z.literal('student'),
+      ...person,
+      specializations: absent,
+      roomId: roomIdSchema,
+    }),
+    z.object({
+      role: z.enum(ROLES).exclude(['janitor', 'student']),
+      ...person,
+      specializations: absent,
+      roomId: absent,
     }),
   ],
   {
@@ -75,6 +85,13 @@ export const updateAccountSchema = z
   .object({ ...person, specializations: specializationsSchema })
   .partial();
 export type UpdateAccount = z.infer<typeof updateAccountSchema>;
+
+export const moveStudentSchema = z.object({ roomId: roomIdSchema });
+export type MoveStudent = z.infer<typeof moveStudentSchema>;
+
+/** The room is needed for a student and refused for everyone else. */
+export const reactivateSchema = z.object({ roomId: roomIdSchema.optional() });
+export type Reactivate = z.infer<typeof reactivateSchema>;
 
 export const ACCOUNTS_PAGE_SIZE = 25;
 export const ACCOUNTS_PAGE_SIZE_MAX = 100;

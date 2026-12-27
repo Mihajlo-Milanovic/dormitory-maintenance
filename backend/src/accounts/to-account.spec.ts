@@ -15,6 +15,7 @@ const user = {
   deactivatedAt: null,
   specializations: [],
   emailTokens: [],
+  roomAssignments: [],
 };
 const now = new Date();
 const unsent = [{ id: 'link' }];
@@ -32,6 +33,7 @@ test('the password hash is not in the answer', () => {
     activated: false,
     emailNotSent: false,
     specializations: null,
+    room: null,
   });
 });
 
@@ -42,6 +44,12 @@ test.each([
   ['deactivated', false, false, { deactivatedAt: now, emailTokens: unsent }],
 ])('status %s, activated: %s, email not sent: %s', (status, activated, emailNotSent, change) => {
   expect(toAccount({ ...user, ...change })).toMatchObject({ status, activated, emailNotSent });
+});
+
+test('a student has a room', () => {
+  const room = { id: 'room', number: '204' };
+
+  expect(toAccount({ ...user, role: 'student', roomAssignments: [{ room }] }).room).toEqual(room);
 });
 
 test('specializations of a janitor are always in the same order', () => {

@@ -53,6 +53,10 @@
       </mat-form-field>
     }
 
+    @if (id === null && form.role().value() === 'student') {
+      <app-room-select [formField]="form.roomId" />
+    }
+
     <div class="buttons">
       <button matButton="filled" type="submit" [disabled]="form().submitting()">
         {{ (id === null ? 'accounts.create' : 'accounts.save') | transloco }}

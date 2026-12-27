@@ -2,12 +2,16 @@ import {
   accountQuerySchema,
   createAccountSchema,
   MANAGER_ROLES,
+  moveStudentSchema,
+  reactivateSchema,
   updateAccountSchema,
   type Account,
   type AccountList,
   type AccountQuery,
   type AccountResult,
   type CreateAccount,
+  type MoveStudent,
+  type Reactivate,
   type UpdateAccount,
 } from '@dormitory/shared';
 import { Body, Controller, Get, HttpCode, Param, Patch, Post, Query } from '@nestjs/common';
@@ -65,7 +69,22 @@ export class AccountsController {
 
   @Post(':id/reactivate')
   @HttpCode(200)
-  reactivate(@CurrentUser() caller: User, @Param('id', IdPipe) id: string): Promise<AccountResult> {
-    return this.deactivation.reactivate(caller, id);
+  reactivate(
+    @CurrentUser() caller: User,
+    @Param('id', IdPipe) id: string,
+    @Body({ schema: reactivateSchema }) { roomId }: Reactivate,
+  ): Promise<AccountResult> {
+    return this.deactivation.reactivate(caller, id, roomId);
+  }
+
+  @Post(':id/room')
+  @HttpCode(200)
+  @Access(['dorm_manager'])
+  move(
+    @CurrentUser() caller: User,
+    @Param('id', IdPipe) id: string,
+    @Body({ schema: moveStudentSchema }) { roomId }: MoveStudent,
+  ): Promise<Account> {
+    return this.accounts.move(caller, id, roomId);
   }
 }

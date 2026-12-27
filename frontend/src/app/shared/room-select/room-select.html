@@ -1,0 +1,27 @@
+<mat-form-field subscriptSizing="dynamic">
+  <mat-label>{{ 'accounts.room' | transloco }}</mat-label>
+  <input
+    #input
+    matInput
+    type="text"
+    autocomplete="off"
+    [value]="text()"
+    [errorStateMatcher]="errorState"
+    [matAutocomplete]="auto"
+    (input)="text.set(input.value)"
+    (blur)="touch.emit()"
+  />
+  <mat-autocomplete #auto autoActiveFirstOption (optionSelected)="text.set($event.option.value)">
+    @for (room of options(); track room.id) {
+      <mat-option [value]="room.number">
+        {{ room.number }} ·
+        {{ 'rooms.occupied' | transloco: { occupied: room.occupied, capacity: room.capacity } }}
+      </mat-option>
+    }
+  </mat-autocomplete>
+  <mat-hint>{{ 'rooms.selectHint' | transloco }}</mat-hint>
+  <mat-error>{{ (text() ? 'rooms.selectUnknown' : 'fieldErrors.REQUIRED') | transloco }}</mat-error>
+</mat-form-field>
+@if (loadError(); as error) {
+  <p class="error-text" role="alert">{{ error.key | transloco: error.params }}</p>
+}

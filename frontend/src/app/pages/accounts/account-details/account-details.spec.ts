@@ -3,7 +3,13 @@ import { ActivatedRoute, convertToParamMap } from '@angular/router';
 import type { Account, Me } from '@dormitory/shared';
 import { of } from 'rxjs';
 import { TestPage } from '../../../../testing/page';
-import { testAccount, testAdmin, testManager } from '../../../../testing/users';
+import {
+  testAccount,
+  testAdmin,
+  testDormManager,
+  testManager,
+  testStudent,
+} from '../../../../testing/users';
 import { AccountsActions } from '../../../state/accounts/accounts.actions';
 import { initialAccountsState } from '../../../state/accounts/accounts.reducer';
 import { AccountDetails } from './account-details';
@@ -26,7 +32,7 @@ function open(account: Account | null, user: Me = testManager, state: object = {
   );
 }
 
-const answerDialog = (answer: boolean | undefined) =>
+const answerDialog = (answer: boolean | string | undefined) =>
   openDialog.mockReturnValue({ afterClosed: () => of(answer) });
 
 test('loads and shows the account', async () => {
@@ -64,11 +70,41 @@ test('administrators cannot deactivate themselves', async () => {
   expect(page.controls).toEqual(['All accounts', 'Edit']);
 });
 
-test('a student cannot be reactivated until there are rooms', async () => {
-  const student: Account = { ...testAccount, role: 'student', status: 'deactivated' };
-  const page = await open(student, { ...testManager, role: 'dorm_manager' });
+describe('a student', () => {
+  test('is moved after a room is chosen', async () => {
+    const page = await open(testStudent, testDormManager);
+    expect(page.text).toContain('204');
+    expect(page.controls).toEqual(['All accounts', '204', 'Edit', 'Deactivate', 'Move']);
 
-  expect(page.controls).toEqual(['All accounts', 'Edit']);
+    answerDialog(undefined);
+    await page.click('Move');
+    expect(page.dispatch).toHaveBeenCalledTimes(1); // only loading
+
+    answerDialog('other');
+    await page.click('Move');
+    expect(openDialog.mock.lastCall?.[1]).toMatchObject({
+      data: { currentRoomId: testStudent.room?.id },
+    });
+    expect(page.dispatch).toHaveBeenLastCalledWith(
+      AccountsActions.move({ id: '11', roomId: 'other' }),
+    );
+  });
+
+  test('needs a room when reactivated', async () => {
+    const student: Account = { ...testStudent, status: 'deactivated', room: null };
+    const page = await open(student, testDormManager);
+    expect(page.controls).toEqual(['All accounts', 'Edit', 'Reactivate']);
+
+    answerDialog(undefined);
+    await page.click('Reactivate');
+    expect(page.dispatch).toHaveBeenCalledTimes(1);
+
+    answerDialog('other');
+    await page.click('Reactivate');
+    expect(page.dispatch).toHaveBeenLastCalledWith(
+      AccountsActions.reactivate({ id: '11', roomId: 'other' }),
+    );
+  });
 });
 
 test('explains what to do when the email was not sent', async () => {

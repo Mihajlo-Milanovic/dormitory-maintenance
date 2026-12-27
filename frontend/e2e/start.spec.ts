@@ -1,6 +1,15 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { createAccount } from './support/data';
 import { logIn } from './support/pages';
+
+async function expectToFit(page: Page): Promise<void> {
+  // Hidden from screen readers while a dialog is open
+  await expect(page.getByRole('heading', { level: 1, includeHidden: true })).toBeVisible();
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(overflow, page.url()).toBe(0);
+}
 
 test('a visitor starts at login and can change the language', async ({ page }) => {
   await page.goto('/');
@@ -67,15 +76,31 @@ test('an unknown address shows a page with a link home', async ({ page }) => {
   await expect(page).toHaveURL('/login');
 });
 
-test('pages fit the width of the screen', async ({ page }) => {
-  async function expectToFit(): Promise<void> {
-    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-    const overflow = await page.evaluate(
-      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-    );
-    expect(overflow, page.url()).toBe(0);
-  }
+test('pages of the dorm manager fit the width of the screen', async ({ page }) => {
+  await logIn(page, 'dorm-manager@dorm.test');
+  await expect(page).toHaveURL('/');
 
+  await page.goto('/rooms');
+  await expect(page.getByRole('link', { name: '204' })).toBeVisible();
+  await expectToFit(page);
+  await page.getByRole('link', { name: '204' }).click();
+  await expect(page.getByRole('link', { name: 'Sara Studentić' })).toBeVisible();
+  await expectToFit(page);
+  await page.getByRole('link', { name: 'Edit' }).click();
+  await expect(page.getByLabel('Room number')).toHaveValue('204');
+  await expectToFit(page);
+
+  await page.goto('/accounts/new');
+  await expect(page.getByRole('combobox', { name: 'Room' })).toBeVisible();
+  await expectToFit(page);
+  await page.goto('/accounts?search=student@');
+  await page.getByRole('link', { name: 'Sara Studentić' }).click();
+  await page.getByRole('button', { name: 'Move' }).click();
+  await expect(page.getByRole('combobox', { name: 'Room' })).toBeVisible();
+  await expectToFit(page);
+});
+
+test('pages fit the width of the screen', async ({ page }) => {
   for (const address of [
     '/login',
     '/activate#token=x',
@@ -86,25 +111,25 @@ test('pages fit the width of the screen', async ({ page }) => {
     '/unknown',
   ]) {
     await page.goto(address);
-    await expectToFit();
+    await expectToFit(page);
   }
   await logIn(page, 'janitor-supervisor@dorm.test');
   await expect(page).toHaveURL('/');
-  await expectToFit();
+  await expectToFit(page);
   await page.goto('/settings');
   await expect(page.getByLabel('New email address')).toBeVisible();
-  await expectToFit();
+  await expectToFit(page);
 
   await page.goto('/accounts');
   await expect(page.getByText('dragan', { exact: false }).first()).toBeVisible();
-  await expectToFit();
+  await expectToFit(page);
   await page.getByRole('link', { name: 'Dragan Domarić' }).click();
   await expect(page.getByRole('heading', { name: 'Dragan Domarić' })).toBeVisible();
-  await expectToFit();
+  await expectToFit(page);
   await page.getByRole('link', { name: 'Edit' }).click();
   await expect(page.getByLabel('First name')).toHaveValue('Dragan');
-  await expectToFit();
+  await expectToFit(page);
   await page.goto('/accounts/new');
   await expect(page.getByLabel('Specializations')).toBeVisible();
-  await expectToFit();
+  await expectToFit(page);
 });

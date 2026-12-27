@@ -1,7 +1,6 @@
 import type { Role } from '@dormitory/shared';
 import { randomUUID } from 'node:crypto';
 import { AccountCreator } from '../../src/accounts/account-creator.js';
-import { EmailTokenService } from '../../src/auth/email-token.service.js';
 import { PasswordService } from '../../src/auth/password.service.js';
 import type { Prisma, User } from '../../src/generated/prisma/client.js';
 import { PrismaService } from '../../src/prisma/prisma.service.js';
@@ -36,11 +35,11 @@ export async function createNewUser(
   app: TestApp,
   email = 'new@dorm.test',
 ): Promise<{ user: User; token: string }> {
-  const creator = new AccountCreator(app.nest.get(EmailTokenService));
+  const creator = app.nest.get(AccountCreator);
   const { user, link } = await app.nest
     .get(PrismaService)
     .$transaction((tx) =>
-      creator.create(tx, { firstName: 'Novak', lastName: 'Nović', email, role: 'student' }),
+      creator.create(tx, { firstName: 'Novak', lastName: 'Nović', email, role: 'porter' }),
     );
   return { user, token: link.url.split('#token=')[1] ?? '' };
 }

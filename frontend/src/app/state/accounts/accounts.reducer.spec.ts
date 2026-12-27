@@ -35,13 +35,13 @@ test('another account is never shown while one is loading', () => {
 
 test('a changed status replaces the open account, but not another one', () => {
   const account = { ...testAccount, status: 'deactivated' as const };
-  const changed = AccountsActions.statusChanged({ result: { account, emailSent: null } });
+  const changed = AccountsActions.changed({ result: { account, emailSent: null } });
   const open = accountsReducer(start, AccountsActions.accountLoaded({ account: testAccount }));
   const waiting = accountsReducer(open, AccountsActions.deactivate({ id: account.id }));
-  expect(waiting.changingStatus).toBe(true);
+  expect(waiting.changing).toBe(true);
 
-  expect(accountsReducer(waiting, changed)).toMatchObject({ account, changingStatus: false });
+  expect(accountsReducer(waiting, changed)).toMatchObject({ account, changing: false });
   const other = { ...waiting, account: { ...testAccount, id: 'other' } };
   expect(accountsReducer(other, changed).account?.id).toBe('other');
-  expect(accountsReducer(waiting, AccountsActions.changeStatusFailed({ error }))).toEqual(open);
+  expect(accountsReducer(waiting, AccountsActions.changeFailed({ error }))).toEqual(open);
 });

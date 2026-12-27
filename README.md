@@ -24,7 +24,7 @@ You need Node.js 24.2 or newer and Docker.
    npm install
    cp .env.example .env
    ```
-3. Start the database and the test mail server, then create the tables and load the test accounts:
+3. Start the database and the test mail server, then create the tables and load the test data:
    ```bash
    docker compose up -d --wait
    npm run db:reset
@@ -55,6 +55,8 @@ You need Node.js 24.2 or newer and Docker.
 | `admin@dorm.test` | Administrator |
 | `new-student@dorm.test` | Student who has not activated the account. Try to log in to request a link, then open it from http://localhost:8025 |
 
+It also creates 12 rooms on 3 floors. Both students live in room 204.
+
 If the application reports an error after you download new changes, the tables may have changed. Run `npm run db:reset` and `npm run db:seed` again.
 
 ## First administrator
@@ -68,7 +70,7 @@ npm run create-admin -w backend -- --first-name Ana --last-name Anić --email an
 
 The command prints a link for choosing the password, valid for 72 hours. It sends no email, so it works before email is set up. Run it again to get a new link, or with another email if nobody has access to an administrator account any more.
 
-The administrator adds the dorm manager, the janitor supervisor and the porters under **Accounts**. The janitor supervisor adds the janitors in the same place.
+The administrator adds the dorm manager, the janitor supervisor and the porters under **Accounts**. The janitor supervisor adds the janitors in the same place. The dorm manager first adds the rooms under **Rooms**, and then the students, because every student needs a room with a free bed.
 
 ## Commands
 
@@ -85,7 +87,7 @@ Run them in the root folder.
 | `npm run test:api` | API tests. They empty the database `dormitory_test` |
 | `npm run test:e2e` | Browser tests. They empty the database `dormitory_e2e` |
 | `npm run db:reset` | **Deletes everything** in the development database and creates the tables again |
-| `npm run db:seed` | Loads the test accounts |
+| `npm run db:seed` | Loads the test accounts and rooms |
 
 The browser tests need a browser, which is downloaded once:
 

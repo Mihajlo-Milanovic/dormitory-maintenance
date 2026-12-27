@@ -13,6 +13,7 @@ import { PrismaService } from '../src/prisma/prisma.service.js';
 import { createCaller, createUser, PASSWORD, readAnswer } from './support/accounts.js';
 import { useTestApp } from './support/app.js';
 import { testDatabaseUrl } from './support/database.js';
+import { createRoom } from './support/rooms.js';
 
 const app = useTestApp();
 const EMAIL = 'new@dorm.test';
@@ -62,6 +63,7 @@ describe('who can manage whom', () => {
       targets[target] = (await createUser(app(), { role: target })).id;
     }
     const managed = MANAGED_ROLES[role];
+    const room = await createRoom(app());
 
     // Without any managed role, the whole area is closed.
     const refused = managed.length === 0 ? 403 : 404;
@@ -70,14 +72,15 @@ describe('who can manage whom', () => {
         const id = targets[target] ?? '';
         const email = `${target}@dorm.test`;
         const specializations = target === 'janitor' ? ['heating'] : undefined;
+        const roomId = target === 'student' ? room.id : undefined;
         const statuses = [
           await app().request(`/accounts/${id}`, { headers }),
           await app().patch(`/accounts/${id}`, { firstName: 'Changed' }, headers),
           await app().post(`/accounts/${id}/deactivate`, {}, headers),
-          await app().post(`/accounts/${id}/reactivate`, {}, headers),
+          await app().post(`/accounts/${id}/reactivate`, { roomId }, headers),
           await app().post(
             '/accounts',
-            { ...person, email, specializations, role: target },
+            { ...person, email, specializations, roomId, role: target },
             headers,
           ),
         ].map(({ status }) => status);
@@ -86,12 +89,9 @@ describe('who can manage whom', () => {
     );
 
     for (const [target, statuses] of answers) {
-      const expected = !managed.includes(target)
-        ? [refused, refused, refused, refused, 403]
-        : // Adding students needs rooms, which do not exist yet.
-          target === 'student'
-          ? [200, 200, 200, 403, 403]
-          : [200, 200, 200, 200, 201];
+      const expected = managed.includes(target)
+        ? [200, 200, 200, 200, 201]
+        : [refused, refused, refused, refused, 403];
       expect(statuses, `${role} manages ${target}`).toEqual(expected);
     }
 

@@ -59,6 +59,25 @@ try {
       })),
     });
   }
+
+  if ((await prisma.room.count()) === 0) {
+    const rooms = [1, 2, 3].flatMap((floor) =>
+      [1, 2, 3, 3].map((capacity, index) => ({ number: `${floor}0${index + 1}`, floor, capacity })),
+    );
+    await prisma.room.createMany({ data: rooms });
+
+    const { id: roomId } = await prisma.room.findUniqueOrThrow({ where: { number: '204' } });
+    const students = await prisma.user.findMany({
+      where: {
+        email: { in: ['student@dorm.test', 'new-student@dorm.test'] },
+        deactivatedAt: null,
+      },
+    });
+    await prisma.roomAssignment.createMany({
+      data: students.map(({ id }) => ({ studentId: id, roomId, from: new Date() })),
+    });
+    console.log(`${rooms.length} rooms were added.`);
+  }
   console.log(`${count} test accounts were added.`);
 } finally {
   await prisma.$disconnect();

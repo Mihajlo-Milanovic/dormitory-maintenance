@@ -33,3 +33,8 @@ dd {
   flex-wrap: wrap;
   gap: 8px;
 }
+
+dd a {
+  color: var(--mat-sys-primary);
+  font-weight: 500;
+}

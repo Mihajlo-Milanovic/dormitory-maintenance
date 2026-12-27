@@ -21,9 +21,9 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import {
-  canAdd,
   CATEGORIES,
-  ROLES,
+  MANAGED_ROLES,
+  roomIdSchema,
   updateAccountSchema,
   type Account,
   type Category,
@@ -38,6 +38,7 @@ import { firstValueFrom } from 'rxjs';
 import type { ErrorText } from '../../../core/api-error';
 import { fieldErrorKey, focusFirstError, showErrors } from '../../../core/form-errors';
 import { selectUser } from '../../../core/session/session.selectors';
+import { RoomSelect } from '../../../shared/room-select/room-select';
 import { AccountsActions } from '../../../state/accounts/accounts.actions';
 import {
   selectAccount,
@@ -51,10 +52,13 @@ interface AccountModel {
   lastName: string;
   email: string;
   specializations: Category[];
+  /** Only for a new student. Later the room is changed by moving. */
+  roomId: string;
 }
 
 const janitorFields = updateAccountSchema.required();
 const otherFields = janitorFields.omit({ specializations: true });
+const studentFields = otherFields.extend({ roomId: roomIdSchema });
 
 /** Creates an account at `/accounts/new` and edits one at `/accounts/:id/edit`. */
 @Component({
@@ -66,6 +70,7 @@ const otherFields = janitorFields.omit({ specializations: true });
     MatFormFieldModule,
     MatInputModule,
     MatSelectModule,
+    RoomSelect,
     RouterLink,
     TranslocoPipe,
   ],
@@ -91,7 +96,7 @@ export class AccountForm {
 
   protected readonly roles = computed(() => {
     const user = this.user();
-    return user ? ROLES.filter((role) => canAdd(user.role, role)) : [];
+    return user ? MANAGED_ROLES[user.role] : [];
   });
   protected readonly categories = CATEGORIES;
 
@@ -103,7 +108,14 @@ export class AccountForm {
       role: (this.roles().length === 1 && this.roles()[0]) || ('' as const),
       specializations: null,
     };
-    return { firstName, lastName, email, role, specializations: specializations ?? [] };
+    return {
+      firstName,
+      lastName,
+      email,
+      role,
+      specializations: specializations ?? [],
+      roomId: '',
+    };
   });
   protected readonly form = form(
     this.model,
@@ -112,9 +124,13 @@ export class AccountForm {
       validate(path.role, ({ value }) =>
         value() === '' ? { kind: 'role', message: 'REQUIRED' } : undefined,
       );
-      validateStandardSchema(path, ({ value }) =>
-        value().role === 'janitor' ? janitorFields : otherFields,
-      );
+      validateStandardSchema(path, ({ value }) => {
+        const { role } = value();
+        if (role === 'janitor') {
+          return janitorFields;
+        }
+        return role === 'student' && this.id === null ? studentFields : otherFields;
+      });
       disabled(path.email, { when: () => this.account()?.activated === true });
     },
     { submission: { action: () => this.save(), onInvalid: (form) => focusFirstError(form) } },
@@ -149,8 +165,12 @@ export class AccountForm {
   }
 }
 
-function createAction({ specializations, ...person }: AccountModel): Action {
-  const data = person.role === 'janitor' ? { ...person, specializations } : person;
+function createAction({ specializations, roomId, ...person }: AccountModel): Action {
+  const data = {
+    ...person,
+    ...(person.role === 'janitor' && { specializations }),
+    ...(person.role === 'student' && { roomId }),
+  };
   // An empty role does not pass the validation.
   return AccountsActions.create({ data: data as CreateAccount });
 }

@@ -69,12 +69,6 @@ test('a janitor supervisor sees no roles', async () => {
   expect(page.controls).toContain('New account');
 });
 
-test('the dorm manager cannot create accounts until there are rooms', async () => {
-  const { page } = await open({ user: { ...testManager, role: 'dorm_manager' } });
-
-  expect(page.controls).not.toContain('New account');
-});
-
 test('filters start again from the first page and keep the other filters', async () => {
   const { page, navigate } = await open({ params: { page: '3', search: 'ana ' } });
 

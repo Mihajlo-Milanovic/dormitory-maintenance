@@ -85,6 +85,14 @@ export class TestPage<Page> {
     );
   }
 
+  get component(): Page {
+    return this.fixture.componentInstance;
+  }
+
+  setInput(name: string, value: unknown): void {
+    this.fixture.componentRef.setInput(name, value);
+  }
+
   /** How many elements there are. */
   count(selector: string): number {
     return this.element.querySelectorAll(selector).length;

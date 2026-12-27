@@ -1,5 +1,5 @@
 import {
-  canAdd,
+  MANAGED_ROLES,
   type Account,
   type AccountList,
   type AccountQuery,
@@ -15,6 +15,7 @@ import { isUniqueViolation } from '../common/unique-violation.js';
 import type { Prisma, User } from '../generated/prisma/client.js';
 import { MailService } from '../mail/mail.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { RoomAssignmentsService } from '../rooms/room-assignments.service.js';
 import { AccountCreator } from './account-creator.js';
 import { lockManaged, managedBy } from './managed-accounts.js';
 import { ACCOUNT_DETAILS, toAccount, WITH_STATUS, WITH_UNSENT_EMAIL } from './to-account.js';
@@ -28,6 +29,7 @@ export class AccountsService {
     private readonly prisma: PrismaService,
     private readonly creator: AccountCreator,
     private readonly tokens: EmailTokenService,
+    private readonly assignments: RoomAssignmentsService,
     private readonly mail: MailService,
   ) {}
 
@@ -58,12 +60,24 @@ export class AccountsService {
   }
 
   async create(caller: User, data: CreateAccount): Promise<AccountResult> {
-    if (!canAdd(caller.role, data.role)) {
+    if (!MANAGED_ROLES[caller.role].includes(data.role)) {
       throw new AppError('FORBIDDEN');
     }
     const { user, link } = await this.prisma.$transaction((tx) => this.creator.create(tx, data));
     this.logger.log(`Account ${user.id} was created by ${caller.id}.`);
     return this.sendLink(caller, user, link);
+  }
+
+  /** Only for students. The answer for everyone else is that the account does not exist. */
+  async move(caller: User, id: string, roomId: string): Promise<Account> {
+    await this.prisma.$transaction(async (tx) => {
+      const { role } = await lockManaged(tx, caller, id);
+      if (role !== 'student') {
+        throw new AppError('NOT_FOUND');
+      }
+      await this.assignments.move(tx, id, roomId);
+    });
+    return this.get(caller, id);
   }
 
   async update(caller: User, id: string, data: UpdateAccount): Promise<AccountResult> {

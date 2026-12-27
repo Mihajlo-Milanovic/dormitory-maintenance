@@ -26,6 +26,11 @@ export const WITH_UNSENT_EMAIL = {
 export const ACCOUNT_DETAILS = {
   specializations: { select: { category: true } },
   emailTokens: { where: UNSENT_LINK, select: { id: true }, take: 1 },
+  roomAssignments: {
+    where: { to: null },
+    select: { room: { select: { id: true, number: true } } },
+    take: 1,
+  },
 } satisfies Prisma.UserInclude;
 
 type UserWithDetails = Prisma.UserGetPayload<{ include: typeof ACCOUNT_DETAILS }>;
@@ -49,6 +54,7 @@ export function toAccount(user: UserWithDetails): Account {
     // Always in the same order
     specializations:
       role === 'janitor' ? CATEGORIES.filter((category) => chosen.includes(category)) : null,
+    room: user.roomAssignments[0]?.room ?? null,
   };
 }
 
