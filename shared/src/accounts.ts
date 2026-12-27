@@ -2,7 +2,7 @@ import { emailSchema, nameSchema } from './auth.js';
 import { CATEGORIES, type Category } from './categories.js';
 import type { Locale } from './locales.js';
 import { ROLES, type Role } from './roles.js';
-import { roomIdSchema } from './rooms.js';
+import { roomIdSchema, roomNumberSchema } from './rooms.js';
 import { z } from './validation.js';
 
 export const ACCOUNT_STATUSES = ['active', 'not_activated', 'deactivated'] as const;
@@ -92,6 +92,19 @@ export type MoveStudent = z.infer<typeof moveStudentSchema>;
 /** The room is needed for a student and refused for everyone else. */
 export const reactivateSchema = z.object({ roomId: roomIdSchema.optional() });
 export type Reactivate = z.infer<typeof reactivateSchema>;
+
+/** One row of a file with students. */
+export const importRowSchema = z.object({ ...person, roomNumber: roomNumberSchema });
+export type ImportRow = z.infer<typeof importRowSchema>;
+
+/** The columns that a file must have. */
+export type ImportColumn = keyof ImportRow;
+export const IMPORT_COLUMNS = importRowSchema.keyof().options;
+
+export interface ImportResult {
+  /** The number of new accounts. Their activation links are sent afterwards. */
+  created: number;
+}
 
 export const ACCOUNTS_PAGE_SIZE = 25;
 export const ACCOUNTS_PAGE_SIZE_MAX = 100;
