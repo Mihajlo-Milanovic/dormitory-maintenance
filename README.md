@@ -91,6 +91,8 @@ Run them in the root folder.
 | `npm run db:reset` | **Deletes everything** in the development database and creates the tables again |
 | `npm run db:seed` | Loads the test accounts, rooms and maintenance reports |
 
+Stop `npm run dev` before you run `build`, `check`, `test:e2e` or `db:seed`. They build the same files again, which stops the running server.
+
 The browser tests need a browser, which is downloaded once:
 
 ```bash

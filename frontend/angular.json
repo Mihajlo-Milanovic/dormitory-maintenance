@@ -35,7 +35,10 @@
         },
         "serve": {
           "builder": "@angular/build:dev-server",
-          "options": { "proxyConfig": "proxy.conf.js" },
+          "options": {
+            "proxyConfig": "proxy.conf.js",
+            "prebundle": { "exclude": ["@dormitory/shared"] }
+          },
           "configurations": {
             "production": { "buildTarget": "frontend:build:production" },
             "development": { "buildTarget": "frontend:build:development" }
