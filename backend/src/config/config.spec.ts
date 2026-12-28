@@ -21,6 +21,7 @@ describe('settings for the server', () => {
       LOGIN_LIMIT_EMAIL: 5,
       LOGIN_LIMIT_ADDRESS: 300,
       ADDRESS_BLOCK_MINUTES: 5,
+      REPORT_LIMIT_DAY: 30,
     });
   });
 

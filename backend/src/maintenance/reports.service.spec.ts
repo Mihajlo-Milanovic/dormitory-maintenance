@@ -1,0 +1,125 @@
+import { beforeEach, expect, test, vi } from 'vitest';
+import type { User } from '../generated/prisma/client.js';
+import type { PrismaService } from '../prisma/prisma.service.js';
+import type { ReportHistory } from './report-history.js';
+import { ReportsService } from './reports.service.js';
+
+const now = new Date('2026-12-28T10:00:00Z');
+const table = {
+  findFirst: vi.fn(),
+  findMany: vi.fn(),
+  count: vi.fn(),
+  create: vi.fn(),
+  update: vi.fn(),
+};
+const findUser = vi.fn();
+const record = vi.fn();
+const prisma = {
+  $queryRaw: vi.fn(),
+  $transaction: (work: unknown) =>
+    typeof work === 'function'
+      ? (work as (tx: unknown) => unknown)(prisma)
+      : Promise.all(work as []),
+  user: { findUniqueOrThrow: findUser },
+  janitorSpecialization: { findMany: vi.fn().mockResolvedValue([]) },
+  maintenanceReport: table,
+};
+const service = new ReportsService(
+  prisma as unknown as PrismaService,
+  { record } as unknown as ReportHistory,
+  { now: () => now },
+  { REPORT_LIMIT_DAY: 2 },
+);
+
+const ana = { id: 'ana', role: 'student' } as User;
+const nada = { id: 'nada', role: 'janitor_supervisor' } as User;
+const values = {
+  category: 'plumbing',
+  title: 'Tap',
+  description: 'It leaks.',
+  location: 'Room 204',
+  severity: 'low',
+} as const;
+const report = {
+  ...values,
+  id: 'tap',
+  reporterId: 'ana',
+  status: 'waiting',
+  createdAt: now,
+  events: [],
+};
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  table.findFirst.mockResolvedValue(report);
+  table.create.mockResolvedValue(report);
+  table.count.mockResolvedValue(0);
+  findUser.mockResolvedValue({ deactivatedAt: null });
+});
+
+test('the limit counts the last 24 hours', async () => {
+  table.count.mockResolvedValue(1);
+  await service.create(ana, values);
+  expect(table.count).toHaveBeenCalledWith({
+    where: { reporterId: 'ana', createdAt: { gt: new Date('2026-12-27T10:00:00Z') } },
+  });
+  expect(record).toHaveBeenCalledOnce();
+
+  table.count.mockResolvedValue(2);
+  await expect(service.create(ana, values)).rejects.toThrow('TOO_MANY_REPORTS');
+  expect(table.create).toHaveBeenCalledOnce();
+});
+
+test('someone deactivated while the request waited cannot create a report', async () => {
+  findUser.mockResolvedValue({ deactivatedAt: now });
+
+  await expect(service.create(ana, values)).rejects.toThrow('NOT_LOGGED_IN');
+  expect(table.create).not.toHaveBeenCalled();
+});
+
+test('an edit saves only the fields that were sent', async () => {
+  await service.update(ana, 'tap', { title: 'Broken tap', severity: 'low', category: 'other' });
+
+  expect(table.update).toHaveBeenCalledExactlyOnceWith({
+    where: { id: 'tap' },
+    data: { title: 'Broken tap', severity: 'low', category: 'other' },
+  });
+  // The severity is the same, so the event does not mention it.
+  expect(record).toHaveBeenCalledExactlyOnceWith(prisma, {
+    reportId: 'tap',
+    actorId: 'ana',
+    eventType: 'report_updated',
+    fromCategory: 'plumbing',
+    toCategory: 'other',
+  });
+});
+
+test('nothing is saved when nothing changes', async () => {
+  await service.update(ana, 'tap', {});
+  await service.update(ana, 'tap', { ...values });
+  await service.changeSeverity(nada, 'tap', 'low', 'Same');
+  await service.changeCategory(nada, 'tap', 'plumbing', null);
+
+  expect(table.update).not.toHaveBeenCalled();
+  expect(record).not.toHaveBeenCalled();
+});
+
+test('a refused action saves nothing', async () => {
+  table.findFirst.mockResolvedValue({ ...report, status: 'finished' });
+  await expect(service.cancel(ana, 'tap', null)).rejects.toThrow('REPORT_NOT_WAITING');
+  await expect(service.changeSeverity(nada, 'tap', 'high', null)).rejects.toThrow('REPORT_CHANGED');
+  await expect(service.changeCategory(ana, 'tap', 'other', null)).rejects.toThrow('FORBIDDEN');
+
+  table.findFirst.mockResolvedValue(null);
+  await expect(service.cancel(ana, 'tap', null)).rejects.toThrow('NOT_FOUND');
+  await expect(service.get(ana, 'tap')).rejects.toThrow('NOT_FOUND');
+  expect(table.update).not.toHaveBeenCalled();
+});
+
+test('two views belong to one role each', async () => {
+  const query = { page: 1, pageSize: 25 };
+
+  await expect(service.list(ana, { ...query, view: 'all' })).rejects.toThrow('FORBIDDEN');
+  await expect(service.list(nada, { ...query, view: 'waiting' })).rejects.toThrow('FORBIDDEN');
+  expect(table.findMany).not.toHaveBeenCalled();
+});
