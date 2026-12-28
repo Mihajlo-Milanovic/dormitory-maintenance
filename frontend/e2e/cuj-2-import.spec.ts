@@ -66,6 +66,8 @@ test('the dorm manager imports 100 students', async ({ page }) => {
   const [room] = rooms;
   await page.getByRole('navigation').getByRole('link', { name: 'Rooms' }).click();
   await page.getByRole('link', { name: room?.number }).click();
+  // The list is closed. All ten rooms in it are full too.
+  await expect(page.getByRole('heading', { name: `Room ${room?.number}` })).toBeVisible();
   await expect(page.getByText('10/10 occupied')).toBeVisible();
 });
 
