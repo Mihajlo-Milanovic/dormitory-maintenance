@@ -322,6 +322,7 @@ The account details show the number of unfinished jobs, and the confirmation rep
 - It uses Socket.IO with WebSocket only. The choice was made in [[Application basics]]. The server ignores all messages from the browser, so every change still goes through the normal access check.
 - When connecting, the server checks the session cookie and that the `Origin` header is the application's own address. Without the second check, another website could connect in the user's name.
 - [[Foundation]] requires that connections close when the session ends. The server checks the sessions of open connections every minute and before each sending, and closes those that are no longer valid. Every way of ending a session is covered, without each having to report it.
+- When the server closes the connection of an open page, the page loads the notifications. If the session has ended, it opens the login page.
 - If a network blocks WebSocket, the application still works. Notifications then appear when the application is loaded again or the notifications page is opened.
 - Open connections are kept in the memory of the server, so this works for one running server, like the login counters.
 
@@ -592,7 +593,7 @@ ReportEvent {
 
 ### Pull request 2: Notifications
 
-**Checked first:** a Socket.IO connection works through the development proxy with `ws: true`, and the `Origin` header reaches the server unchanged. The code of the installed proxy says so, but it has not been tried yet.
+**Checked first:** a Socket.IO connection works through the development proxy with `ws: true`, and the `Origin` header reaches the server unchanged. This was tried in a browser. The browser also sends the session cookie when a page from another address on the same computer connects, so the check of `Origin` is necessary.
 
 **Database:** `Notification`, with an index on the user and time, and one on the user for unread rows only, which is written into the migration by hand. All seven types and their texts are created now. The last column of the table says when each is first sent.
 
@@ -625,7 +626,7 @@ Notification { id, type, payload, readAt, createdAt }
 
 | File | Action | Content |
 |---|---|---|
-| `shared/src/notifications.ts` (t), `shared/src/index.ts` | New, Changed | Types, with one payload type for each notification type |
+| `shared/src/notifications.ts` (t), `live.ts`, `index.ts`, `limits.ts`, `paging.ts` | New, Changed | Types, with one payload type for each notification type. The address of the live connection and the page size are in files without validation rules, because the first page uses them and must not load the validation package |
 | `backend/prisma/schema.prisma`, `backend/src/prisma/enum-check.ts` | Changed | The new table and list |
 | `backend/prisma/migrations/` | New | The migration |
 | `backend/src/notifications/notifications.module.ts`, `notifications.controller.ts`, `notifications.service.ts` (t) | New | The endpoints, `save(tx, notifications)` inside a transaction, and `deliver(saved)` after it |
@@ -639,12 +640,14 @@ Notification { id, type, payload, readAt, createdAt }
 | `frontend/proxy.conf.js` | Changed | WebSocket |
 | `frontend/src/app/core/live.service.ts` (t) | New | The connection. Its package is loaded only after login |
 | `frontend/src/app/state/notifications/notifications.api.ts`, `notifications.actions.ts`, `notifications.reducer.ts` (t), `notifications.effects.ts` (t), `notifications.selectors.ts` | New | NgRx state of notifications. Loads after login, after every later connection and when the page is opened. Connects when a user is logged in, and disconnects when the session ends |
-| `frontend/src/app/state/reports/reports.effects.ts` (t) | Changed | Loads the open list or report again when a notification arrives or the connection is restored, but not while a form is open |
-| `frontend/src/app/pages/notifications/notification-list/` | New | Component: the list, opening one, marking all as read |
+| `frontend/src/app/state/notifications/reload-on-news.ts` | New | Loads the open list or report again when a notification arrives or the connection is restored |
+| `frontend/src/app/pages/reports/report-list/`, `report-details/` and `frontend/src/app/pages/jobs/job-list/` (t) | Changed | Use it. The form does not, so nothing typed is lost |
+| `frontend/src/app/pages/notifications/notifications.routes.ts`, `notification-list/` (t) | New | Component: the list, opening one, marking all as read |
 | `frontend/src/app/shared/notification-text.pipe.ts` (t) | New | The text of a notification in the reader's language |
-| `frontend/src/app/layout/shell/`, `frontend/src/app/app.config.ts`, `frontend/src/app/app.routes.ts`, `frontend/public/i18n/en.json`, `frontend/public/i18n/sr.json`, `frontend/src/i18n.spec.ts` | Changed | The number of unread notifications in the header, the new page and texts |
+| `frontend/src/app/layout/shell/`, `frontend/src/app/app.config.ts`, `frontend/src/app/app.routes.ts`, `frontend/public/i18n/en.json`, `frontend/public/i18n/sr.json`, `frontend/src/i18n.spec.ts` | Changed | A bell with the number of unread notifications in the header, the new page and texts |
 | `frontend/e2e/maintenance-1-report.spec.ts` | New | Browser test of journey 1, without photos |
 | `frontend/e2e/support/data.ts` | Changed | Janitors with chosen specializations, and an optional last name |
+| `frontend/src/testing/notifications.ts`, `page.ts` | New, Changed | Test notifications, and sending an action to an open page |
 
 ### Pull request 3: Jobs
 
