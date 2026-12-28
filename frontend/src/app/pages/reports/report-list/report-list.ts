@@ -30,6 +30,7 @@ import { Store } from '@ngrx/store';
 import { map } from 'rxjs';
 import { LocalizedDatePipe } from '../../../core/localized-date.pipe';
 import { toParams } from '../../../core/to-params';
+import { reloadOnNews } from '../../../state/notifications/reload-on-news';
 import { ReportsActions } from '../../../state/reports/reports.actions';
 import {
   selectReportList,
@@ -110,6 +111,9 @@ export class ReportList {
     effect(() => {
       const query = this.query();
       untracked(() => this.store.dispatch(ReportsActions.loadList({ query })));
+    });
+    reloadOnNews(() => {
+      this.store.dispatch(ReportsActions.loadList({ query: this.query() }));
     });
   }
 

@@ -7,6 +7,7 @@ import { BehaviorSubject, of } from 'rxjs';
 import { TestPage } from '../../../../testing/page';
 import { testReport } from '../../../../testing/reports';
 import { testManager } from '../../../../testing/users';
+import { NotificationsActions } from '../../../state/notifications/notifications.actions';
 import { ReportsActions } from '../../../state/reports/reports.actions';
 import { initialReportsState } from '../../../state/reports/reports.reducer';
 import { ReportList } from './report-list';
@@ -63,6 +64,14 @@ test.each([false, true])('the supervisor sees all reports, on a phone: %s', asyn
   expect(page.text).toContain('Ana Ilić');
   expect(page.count('table')).toBe(narrow ? 0 : 1);
   expect(page.count('app-report-cards')).toBe(narrow ? 1 : 0);
+});
+
+test('loads the same page again after the connection was lost', async () => {
+  const { page } = await open({ params: { page: '2', category: 'heating' } });
+  page.actions.next(NotificationsActions.reconnected());
+
+  expect(page.dispatch).toHaveBeenCalledTimes(2);
+  expect(page.dispatch.mock.calls[1]).toEqual(page.dispatch.mock.calls[0]);
 });
 
 test('my own reports have no filters', async () => {

@@ -1,10 +1,12 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
+import { TestPage } from '../../../testing/page';
 import { provideTestTranslations } from '../../../testing/translations';
 import { testDormManager, testJanitor, testManager, testUser } from '../../../testing/users';
 import { LanguageService } from '../../core/language.service';
 import { SessionActions } from '../../core/session/session.actions';
+import { initialNotificationsState } from '../../state/notifications/notifications.reducer';
 import { Shell } from './shell';
 
 test.each([
@@ -17,7 +19,12 @@ test.each([
     providers: [
       provideTestTranslations(),
       provideRouter([]),
-      provideMockStore({ initialState: { session: { user, status: 'ready' } } }),
+      provideMockStore({
+        initialState: {
+          session: { user, status: 'ready' },
+          notifications: initialNotificationsState,
+        },
+      }),
     ],
   });
   await TestBed.inject(LanguageService).use('en');
@@ -33,4 +40,18 @@ test.each([
   expect(button?.textContent).toContain('Log out');
   button?.click();
   expect(dispatch).toHaveBeenCalledExactlyOnceWith(SessionActions.logOut());
+});
+
+test.each([
+  [0, '', 'Notifications'],
+  [1, '1', 'Notifications, 1 unread'],
+  [120, '99+', 'Notifications, 120 unread'],
+])('the header shows %i unread notifications', async (unread, text, label) => {
+  const list = { items: [], total: 200, unread };
+  const page = await TestPage.open(Shell, [], testUser, {
+    notifications: { ...initialNotificationsState, list },
+  });
+
+  expect(page.controls).toContain(text);
+  expect(page.count(`header a[aria-label="${label}"]`)).toBe(1);
 });

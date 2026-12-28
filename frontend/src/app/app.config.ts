@@ -18,6 +18,9 @@ import { apiInterceptor } from './core/api.interceptor';
 import { LanguageService } from './core/language.service';
 import * as sessionEffects from './core/session/session.effects';
 import { clearWhenEnded, sessionReducer } from './core/session/session.reducer';
+import * as notificationsEffects from './state/notifications/notifications.effects';
+import { notificationsReducer } from './state/notifications/notifications.reducer';
+import { NOTIFICATIONS_FEATURE } from './state/notifications/notifications.selectors';
 
 @Injectable({ providedIn: 'root' })
 class TranslationLoader implements TranslocoLoader {
@@ -33,8 +36,12 @@ export const appConfig: ApplicationConfig = {
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes),
     provideHttpClient(withInterceptors([apiInterceptor])),
-    provideStore({ session: sessionReducer }, { metaReducers: [clearWhenEnded] }),
-    provideEffects(sessionEffects),
+    provideStore(
+      // The header of every page shows the number of unread notifications.
+      { session: sessionReducer, [NOTIFICATIONS_FEATURE]: notificationsReducer },
+      { metaReducers: [clearWhenEnded] },
+    ),
+    provideEffects(sessionEffects, notificationsEffects),
     provideTransloco({
       config: {
         availableLangs: [...LOCALES],

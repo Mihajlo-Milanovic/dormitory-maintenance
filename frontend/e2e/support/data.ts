@@ -47,8 +47,11 @@ export async function createAccount(options: {
   state?: 'active' | 'not_activated' | 'deactivated';
   /** Where a student lives. */
   room?: Room;
+  /** What a janitor takes. */
+  specializations?: Category[];
+  lastName?: string;
 }): Promise<Account> {
-  const { role, state = 'active', room } = options;
+  const { role, state = 'active', room, specializations = ['plumbing'] } = options;
   const account: Account = {
     id: randomUUID(),
     firstName: 'Test',
@@ -57,18 +60,19 @@ export async function createAccount(options: {
   await query(
     `INSERT INTO "User" (id, "firstName", "lastName", email, role, "passwordHash", "activatedAt",
                          "deactivatedAt", "updatedAt")
-     SELECT $1, $2, 'Testić', $3, $4::"Role",
+     SELECT $1, $2, $6, $3, $4::"Role",
             CASE WHEN $5 = 'not_activated' THEN NULL ELSE seeded."passwordHash" END,
             CASE WHEN $5 = 'not_activated' THEN NULL ELSE now() END,
             CASE WHEN $5 = 'deactivated' THEN now() END,
             now()
      FROM "User" seeded WHERE seeded.email = 'student@dorm.test'`,
-    [account.id, account.firstName, account.email, role, state],
+    [account.id, account.firstName, account.email, role, state, options.lastName ?? 'Testić'],
   );
   if (role === 'janitor') {
     await query(
-      `INSERT INTO "JanitorSpecialization" ("janitorId", category) VALUES ($1, 'plumbing')`,
-      [account.id],
+      `INSERT INTO "JanitorSpecialization" ("janitorId", category)
+       SELECT $1, unnest($2::"Category"[])`,
+      [account.id, specializations],
     );
   }
   if (room) {

@@ -1,0 +1,53 @@
+<div class="heading">
+  <h1>{{ 'notifications.title' | transloco }}</h1>
+  @if (newest(); as newest) {
+    <button matButton="outlined" type="button" (click)="markAllAsRead(newest)">
+      {{ 'notifications.markAll' | transloco }}
+    </button>
+  }
+</div>
+
+<div class="progress">
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate" [attr.aria-label]="'notifications.title' | transloco" />
+  }
+</div>
+
+<div aria-live="polite">
+  @if (error(); as error) {
+    <p class="error-text">{{ error.key | transloco: error.params }}</p>
+  } @else if (list()?.total === 0) {
+    <p>{{ 'notifications.empty' | transloco }}</p>
+  }
+</div>
+
+@if (list(); as list) {
+  <ul>
+    @for (notification of list.items; track notification.id) {
+      <li [class.unread]="notification.readAt === null">
+        <a
+          [routerLink]="['/reports', notification.payload.reportId]"
+          (click)="markAsRead(notification)"
+          >{{ notification | notificationText }}</a
+        >
+        <small>
+          @if (notification.readAt === null) {
+            <strong>{{ 'notifications.unread' | transloco }}</strong>
+          }
+          <time [attr.datetime]="notification.createdAt">{{
+            notification.createdAt | localizedDate: 'dateTime'
+          }}</time>
+        </small>
+      </li>
+    }
+  </ul>
+  @if (list.total > 0) {
+    <mat-paginator
+      [length]="list.total"
+      [pageIndex]="paging().page - 1"
+      [pageSize]="paging().pageSize"
+      hidePageSize
+      (page)="change({ page: $event.pageIndex + 1 })"
+    />
+  }
+}

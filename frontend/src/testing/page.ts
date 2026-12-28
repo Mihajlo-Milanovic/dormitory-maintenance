@@ -6,7 +6,10 @@ import type { EnvironmentProviders, Provider, ProviderToken, Type } from '@angul
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import type { Locale, Me } from '@dormitory/shared';
+import { Actions } from '@ngrx/effects';
+import type { Action } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
+import { Subject } from 'rxjs';
 import type { MockInstance } from 'vitest';
 import { LanguageService } from '../app/core/language.service';
 import { provideTestTranslations } from './translations';
@@ -19,6 +22,8 @@ export class TestPage<Page> {
     private readonly fixture: ComponentFixture<Page>,
     /** Also has the actions sent while the page was opening. */
     readonly dispatch: MockInstance<MockStore['dispatch']>,
+    /** Sends an action, as an effect would. */
+    readonly actions: Subject<Action>,
   ) {}
 
   static async open<Page>(
@@ -28,6 +33,7 @@ export class TestPage<Page> {
     state: object = {},
     inputs: Record<string, unknown> = {},
   ): Promise<TestPage<Page>> {
+    const actions = new Subject<Action>();
     TestBed.configureTestingModule({
       providers: [
         provideHttpClient(),
@@ -35,6 +41,7 @@ export class TestPage<Page> {
         provideRouter([]),
         provideTestTranslations(),
         provideMockStore({ initialState: { session: { user, status: 'ready' }, ...state } }),
+        { provide: Actions, useValue: new Actions(actions) },
         ...providers,
       ],
     });
@@ -45,7 +52,7 @@ export class TestPage<Page> {
       fixture.componentRef.setInput(name, value);
     }
     await fixture.whenStable();
-    return new TestPage(fixture, dispatch);
+    return new TestPage(fixture, dispatch, actions);
   }
 
   get text(): string {
@@ -91,6 +98,17 @@ export class TestPage<Page> {
     }
     button.click();
     await this.settle();
+  }
+
+  /** Clicks a link that contains the text. */
+  follow(text: string): void {
+    const link = [...this.element.querySelectorAll('a')].find((element) =>
+      element.textContent?.includes(text),
+    );
+    if (!link) {
+      throw new Error(`There is no link "${text}".`);
+    }
+    link.click();
   }
 
   /** The texts of all links and buttons. */

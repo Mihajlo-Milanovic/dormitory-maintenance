@@ -143,6 +143,9 @@ test('pages of reports fit the width of the screen', async ({ page }) => {
   await page.goto('/reports/all');
   await expect(page.getByRole('link', { name: 'No light in the hall' })).toBeVisible();
   await expectToFit(page);
+  await page.goto('/notifications');
+  await expect(page.getByRole('heading', { name: 'Notifications' })).toBeVisible();
+  await expectToFit(page);
 });
 
 test('pages fit the width of the screen', async ({ page }) => {
@@ -164,6 +167,13 @@ test('pages fit the width of the screen', async ({ page }) => {
   await page.goto('/settings');
   await expect(page.getByLabel('New email address')).toBeVisible();
   await expectToFit(page);
+
+  // The header is wider in Serbian.
+  await page.getByRole('radio', { name: 'Srpski' }).click();
+  await expect(page.getByRole('button', { name: 'Odjavi se' })).toBeInViewport({ ratio: 1 });
+  await expectToFit(page);
+  await page.getByRole('radio', { name: 'English' }).click();
+  await expect(page.getByRole('button', { name: 'Log out' })).toBeVisible();
 
   await page.goto('/accounts');
   await expect(page.getByText('dragan', { exact: false }).first()).toBeVisible();

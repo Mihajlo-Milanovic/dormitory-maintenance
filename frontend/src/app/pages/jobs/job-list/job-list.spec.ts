@@ -2,8 +2,10 @@ import { MatPaginatorHarness } from '@angular/material/paginator/testing';
 import { ActivatedRoute, Router } from '@angular/router';
 import { of } from 'rxjs';
 import { TestPage } from '../../../../testing/page';
+import { testMessage } from '../../../../testing/notifications';
 import { testReport } from '../../../../testing/reports';
 import { testJanitor } from '../../../../testing/users';
+import { NotificationsActions } from '../../../state/notifications/notifications.actions';
 import { ReportsActions } from '../../../state/reports/reports.actions';
 import { initialReportsState } from '../../../state/reports/reports.reducer';
 import { JobList } from './job-list';
@@ -32,6 +34,15 @@ test('shows the waiting reports in pages', async () => {
     queryParams: { page: '2' },
     replaceUrl: true,
   });
+});
+
+test('loads the list again when a notification arrives', async () => {
+  const { page } = await open({}, { page: '2' });
+  page.actions.next(NotificationsActions.received({ message: testMessage }));
+  page.actions.next(NotificationsActions.reconnected());
+
+  const load = ReportsActions.loadList({ query: { view: 'waiting', page: 2, pageSize: 25 } });
+  expect(page.dispatch.mock.calls).toEqual([[load], [load], [load]]);
 });
 
 test('ignores a wrong address', async () => {
