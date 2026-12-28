@@ -1,6 +1,7 @@
 import { emailSchema, nameSchema } from './auth.js';
 import { CATEGORIES, type Category } from './categories.js';
 import type { Locale } from './locales.js';
+import { pagingSchema, type Page } from './paging.js';
 import { ROLES, type Role } from './roles.js';
 import { roomIdSchema, roomNumberSchema } from './rooms.js';
 import { z } from './validation.js';
@@ -28,11 +29,7 @@ export interface Account {
   room: { id: string; number: string } | null;
 }
 
-export interface AccountList {
-  items: Account[];
-  /** The number of accounts on all pages. */
-  total: number;
-}
+export type AccountList = Page<Account>;
 
 export interface AccountResult {
   account: Account;
@@ -106,18 +103,8 @@ export interface ImportResult {
   created: number;
 }
 
-export const ACCOUNTS_PAGE_SIZE = 25;
-export const ACCOUNTS_PAGE_SIZE_MAX = 100;
-
-/** Values in an address are text, so numbers and yes/no values are converted. */
-export const accountQuerySchema = z.object({
-  page: z.coerce.number().int().min(1, 'OUT_OF_RANGE').max(1_000_000, 'OUT_OF_RANGE').default(1),
-  pageSize: z.coerce
-    .number()
-    .int()
-    .min(1, 'OUT_OF_RANGE')
-    .max(ACCOUNTS_PAGE_SIZE_MAX, 'OUT_OF_RANGE')
-    .default(ACCOUNTS_PAGE_SIZE),
+/** Values in an address are text, so yes/no values are converted. */
+export const accountQuerySchema = pagingSchema.extend({
   /** Part of a name or an email. With several words, each of them must be found. */
   search: z.string().trim().max(200, 'TOO_LONG').optional(),
   role: z.enum(ROLES).optional(),

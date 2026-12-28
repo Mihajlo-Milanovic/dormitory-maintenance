@@ -68,9 +68,6 @@ test('a query is converted from text and has default values', () => {
 });
 
 test.each([
-  [{ page: '0' }, 'page: OUT_OF_RANGE'],
-  [{ page: 'x' }, 'page: INVALID_VALUE'],
-  [{ page: '1.5' }, 'page: INVALID_VALUE'],
   [{ pageSize: '101' }, 'pageSize: OUT_OF_RANGE'],
   [{ search: ['a', 'b'] }, 'search: INVALID_VALUE'],
   [{ emailNotSent: '1' }, 'emailNotSent: INVALID_VALUE'],

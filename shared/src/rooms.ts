@@ -5,7 +5,7 @@ import {
   FLOOR_MIN,
   ROOM_NUMBER_MAX_LENGTH,
 } from './limits.js';
-import { z } from './validation.js';
+import { wholeNumber, z } from './validation.js';
 
 /** `204a` and `204A` are the same room. */
 export const roomNumberSchema = z
@@ -17,17 +17,6 @@ export const roomNumberSchema = z
 
 /** Points to a room in a request. */
 export const roomIdSchema = z.guid().toLowerCase();
-
-/** An empty number field has the value null. */
-function wholeNumber(min: number, max: number) {
-  return z
-    .number({
-      error: ({ input }) => (input === undefined || input === null ? 'REQUIRED' : 'INVALID_VALUE'),
-    })
-    .int()
-    .min(min, 'OUT_OF_RANGE')
-    .max(max, 'OUT_OF_RANGE');
-}
 
 export const createRoomSchema = z.object({
   number: roomNumberSchema,

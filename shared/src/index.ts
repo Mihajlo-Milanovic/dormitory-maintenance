@@ -5,6 +5,8 @@ export * from './errors.js';
 export * from './limits.js';
 export * from './locales.js';
 export * from './me.js';
+export * from './paging.js';
+export * from './reports.js';
 export * from './roles.js';
 export * from './rooms.js';
 export * from './validation.js';
