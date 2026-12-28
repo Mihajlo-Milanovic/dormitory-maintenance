@@ -1,0 +1,42 @@
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+h1 {
+  margin: 8px 0;
+  font: var(--mat-sys-headline-medium);
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 16px;
+
+  mat-form-field {
+    flex: 1 1 160px;
+  }
+}
+
+// The space is always there, so that the list does not move while loading.
+.progress {
+  height: 4px;
+  margin: 8px 0;
+}
+
+table a {
+  color: var(--mat-sys-primary);
+  font-weight: 500;
+}
+
+td {
+  overflow-wrap: anywhere; // long titles and names
+}
+
+mat-paginator {
+  background: transparent;
+}

@@ -34,6 +34,8 @@ const serverSchema = commandSchema.extend({
   EMAIL_CHANGE_LIMIT: positive(3),
   LINK_LIMIT_MINUTES: positive(60),
   ADDRESS_BLOCK_MINUTES: positive(5),
+
+  REPORT_LIMIT_DAY: positive(30),
 });
 
 /** Settings for commands. They work before email is set up. */

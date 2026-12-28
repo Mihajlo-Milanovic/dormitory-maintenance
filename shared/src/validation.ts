@@ -14,3 +14,14 @@ export { z };
 export function toFieldErrorCode(message: string): FieldErrorCode {
   return FIELD_ERROR_CODES.find((code) => code === message) ?? 'INVALID_VALUE';
 }
+
+/** An empty number field has the value null. */
+export function wholeNumber(min: number, max: number) {
+  return z
+    .number({
+      error: ({ input }) => (input === undefined || input === null ? 'REQUIRED' : 'INVALID_VALUE'),
+    })
+    .int()
+    .min(min, 'OUT_OF_RANGE')
+    .max(max, 'OUT_OF_RANGE');
+}

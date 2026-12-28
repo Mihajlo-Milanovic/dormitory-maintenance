@@ -5,10 +5,15 @@ export interface MenuItem {
   /** Key of the text. */
   label: string;
   roles: readonly Role[];
+  /** The item is not marked as open on pages below its address. */
+  exact?: boolean;
 }
 
 const MENU: readonly MenuItem[] = [
-  { path: '/', label: 'menu.home', roles: ROLES },
+  { path: '/', label: 'menu.home', roles: ROLES, exact: true },
+  { path: '/reports', label: 'menu.reports', roles: ROLES, exact: true },
+  { path: '/reports/all', label: 'menu.allReports', roles: ['janitor_supervisor'] },
+  { path: '/jobs', label: 'menu.jobs', roles: ['janitor'] },
   { path: '/accounts', label: 'menu.accounts', roles: MANAGER_ROLES },
   { path: '/rooms', label: 'menu.rooms', roles: ['dorm_manager'] },
   { path: '/settings', label: 'menu.settings', roles: ROLES },

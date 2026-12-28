@@ -1,0 +1,174 @@
+import { HttpErrorResponse } from '@angular/common/http';
+import { inject } from '@angular/core';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { Router } from '@angular/router';
+import type { ReportDetails } from '@dormitory/shared';
+import { TranslocoService } from '@jsverse/transloco';
+import { Actions, createEffect, ofType } from '@ngrx/effects';
+import {
+  catchError,
+  exhaustMap,
+  filter,
+  map,
+  merge,
+  of,
+  switchMap,
+  tap,
+  type Observable,
+} from 'rxjs';
+import { errorText, serverError } from '../../core/api-error';
+import { whileLoggedIn } from '../../core/session/while-logged-in';
+import { ReportsActions } from './reports.actions';
+import { ReportsApi } from './reports.api';
+
+/** The page shows an old state: someone has changed the report, or it can no longer be opened. */
+function isOutdated(error: unknown): boolean {
+  return error instanceof HttpErrorResponse && [404, 409].includes(error.status);
+}
+
+export const loadList = createEffect(
+  (actions = inject(Actions), api = inject(ReportsApi)) =>
+    actions.pipe(
+      ofType(ReportsActions.loadList),
+      // Only the answer to the newest query counts.
+      switchMap(({ query }) =>
+        api.list(query).pipe(
+          map((list) => ReportsActions.listLoaded({ list })),
+          catchError((error: unknown) =>
+            of(ReportsActions.loadListFailed({ error: errorText(error) })),
+          ),
+          whileLoggedIn(actions),
+        ),
+      ),
+    ),
+  { functional: true },
+);
+
+export const loadReport = createEffect(
+  (actions = inject(Actions), api = inject(ReportsApi)) =>
+    actions.pipe(
+      ofType(ReportsActions.loadReport),
+      switchMap(({ id }) =>
+        api.get(id).pipe(
+          map((report) => ReportsActions.reportLoaded({ report })),
+          catchError((error: unknown) =>
+            of(ReportsActions.loadReportFailed({ error: errorText(error) })),
+          ),
+          whileLoggedIn(actions),
+        ),
+      ),
+    ),
+  { functional: true },
+);
+
+export const save = createEffect(
+  (actions = inject(Actions), api = inject(ReportsApi)) =>
+    actions.pipe(
+      ofType(ReportsActions.create, ReportsActions.update),
+      exhaustMap((action) =>
+        (action.type === ReportsActions.create.type
+          ? api.create(action.data)
+          : api.update(action.id, action.data)
+        ).pipe(
+          map((report) => ReportsActions.saved({ report })),
+          catchError((error: unknown) =>
+            of(
+              action.type === ReportsActions.update.type && isOutdated(error)
+                ? ReportsActions.editRefused({ id: action.id, error: errorText(error) })
+                : ReportsActions.saveFailed({ error: serverError(error) }),
+            ),
+          ),
+          whileLoggedIn(actions),
+        ),
+      ),
+    ),
+  { functional: true },
+);
+
+type Change = ReturnType<
+  | typeof ReportsActions.cancel
+  | typeof ReportsActions.changeSeverity
+  | typeof ReportsActions.changeCategory
+>;
+
+function request(api: ReportsApi, action: Change): Observable<ReportDetails> {
+  const { id, comment } = action;
+  switch (action.type) {
+    case ReportsActions.cancel.type:
+      return api.cancel(id, { comment });
+    case ReportsActions.changeSeverity.type:
+      return api.changeSeverity(id, { severity: action.severity, comment });
+    case ReportsActions.changeCategory.type:
+      return api.changeCategory(id, { category: action.category, comment });
+  }
+}
+
+export const change = createEffect(
+  (actions = inject(Actions), api = inject(ReportsApi)) =>
+    actions.pipe(
+      ofType(ReportsActions.cancel, ReportsActions.changeSeverity, ReportsActions.changeCategory),
+      exhaustMap((action) =>
+        request(api, action).pipe(
+          map((report) => ReportsActions.changed({ report })),
+          catchError((error: unknown) =>
+            of(
+              ReportsActions.changeFailed({
+                id: action.id,
+                error: errorText(error),
+                outdated: isOutdated(error),
+              }),
+            ),
+          ),
+          whileLoggedIn(actions),
+        ),
+      ),
+    ),
+  { functional: true },
+);
+
+/** The reason of the refusal is shown together with the current state. */
+export const reloadOutdated = createEffect(
+  (actions = inject(Actions)) =>
+    actions.pipe(
+      ofType(ReportsActions.changeFailed),
+      filter(({ outdated }) => outdated),
+      map(({ id }) => ReportsActions.loadReport({ id })),
+    ),
+  { functional: true },
+);
+
+/** The form is left out of the history, so that Back does not open it again. */
+export const openDetails = createEffect(
+  (actions = inject(Actions), router = inject(Router)) =>
+    actions.pipe(
+      ofType(ReportsActions.saved, ReportsActions.editRefused),
+      map((action) => (action.type === ReportsActions.saved.type ? action.report.id : action.id)),
+      tap((id) => {
+        void router.navigate(['/reports', id], { replaceUrl: true });
+      }),
+    ),
+  { functional: true, dispatch: false },
+);
+
+export const showResult = createEffect(
+  (
+    actions = inject(Actions),
+    transloco = inject(TranslocoService),
+    snackBar = inject(MatSnackBar),
+  ) =>
+    merge(
+      actions.pipe(
+        ofType(ReportsActions.saved, ReportsActions.changed),
+        map(() => ({ key: 'reports.saved', params: {} })),
+      ),
+      actions.pipe(
+        ofType(ReportsActions.changeFailed, ReportsActions.editRefused),
+        map(({ error }) => error),
+      ),
+    ).pipe(
+      tap(({ key, params }) =>
+        snackBar.open(transloco.translate(key, params), undefined, { duration: 8000 }),
+      ),
+    ),
+  { functional: true, dispatch: false },
+);

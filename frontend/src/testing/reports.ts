@@ -1,0 +1,43 @@
+import type { Report, ReportDetails, ReportEvent } from '@dormitory/shared';
+
+const ana = { firstName: 'Ana', lastName: 'Ilić' };
+
+export const testReport: Report = {
+  id: '20',
+  title: 'Leaking tap',
+  category: 'plumbing',
+  severity: 'medium',
+  status: 'waiting',
+  location: 'Room 204',
+  createdAt: '2026-12-28T10:00:00.000Z',
+  reporter: ana,
+  janitor: null,
+  estimate: null,
+};
+
+export const testEvent: ReportEvent = {
+  id: '30',
+  type: 'report_created',
+  at: '2026-12-28T10:00:00.000Z',
+  comment: null,
+  actor: ana,
+  fromStatus: null,
+  toStatus: null,
+  fromSeverity: null,
+  toSeverity: null,
+  fromCategory: null,
+  toCategory: null,
+  janitor: null,
+  estimate: null,
+  supplyStatus: null,
+  expectedAt: null,
+  pauseReason: null,
+};
+
+/** As its reporter sees it. */
+export const testReportDetails: ReportDetails = {
+  ...testReport,
+  description: 'The tap does not close.\nIt drips all night.',
+  events: [testEvent],
+  actions: ['edit', 'cancel'],
+};

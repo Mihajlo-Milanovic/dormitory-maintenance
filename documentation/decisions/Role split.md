@@ -10,7 +10,7 @@ Each user has exactly one role.
 |---|---|
 | [[Student]] | Own reports, bookings and room exchange requests |
 | [[Janitor]] | Accepting and performing maintenance jobs, requesting supplies |
-| [[Janitor supervisor]] | Janitor accounts and specializations, report severity, job reassignment, supply requests |
+| [[Janitor supervisor]] | Janitor accounts and specializations, report severity and category, job reassignment, supply requests |
 | [[Porter]] | Security and order reports, discipline reports, keys for the laundry room and vacuum cleaner |
 | [[Dorm manager]] | Student accounts, rooms, approval of moves to a free bed, prices, monthly bills and payments, decisions on discipline reports, announcements |
 | Administrator | Accounts of dorm managers, janitor supervisors, porters and other administrators |
@@ -21,7 +21,7 @@ In addition, every role can create a [[Maintenance report]] and follow their own
 
 | Action | Role |
 |---|---|
-| Change severity of a maintenance report | Janitor supervisor |
+| Change severity and category of a maintenance report | Janitor supervisor |
 | Reassign a job | Janitor supervisor |
 | Order supplies and mark them delivered | Janitor supervisor |
 | Create and deactivate janitors, assign specializations | Janitor supervisor |
@@ -70,7 +70,7 @@ An account that is not activated has no password the user knows, so this error a
 
 **Student:** the room assignment is closed, and future bookings and pending room requests are cancelled. A student who still has a key cannot be deactivated until the [[Porter]] confirms its return.
 
-**Janitor:** the [[Janitor supervisor]] can first reassign their unfinished jobs by hand. On deactivation, the app gives each remaining one to a different janitor with the matching specialization and no active job. When there is none, the report goes back to `Waiting` and the supervisor is notified.
+**Janitor:** the [[Janitor supervisor]] can first reassign their unfinished jobs by hand. On deactivation, the app gives each remaining one to a different janitor with the matching specialization and no active job. If there are several, the one with the fewest unfinished jobs gets it, and among equals the one who was last given a job the longest ago. When there is none, the report goes back to `Waiting` and the supervisor is notified.
 
 ## Decided
 

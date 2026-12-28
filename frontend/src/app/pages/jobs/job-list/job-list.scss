@@ -1,0 +1,14 @@
+h1 {
+  margin: 8px 0;
+  font: var(--mat-sys-headline-medium);
+}
+
+// The space is always there, so that the list does not move while loading.
+.progress {
+  height: 4px;
+  margin: 8px 0;
+}
+
+mat-paginator {
+  background: transparent;
+}

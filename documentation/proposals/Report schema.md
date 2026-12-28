@@ -23,14 +23,15 @@ Everyone with an account can report broken infrastructure, students and staff, s
 Relations and foreign keys are named after the model they point to, for example `maintenanceReportId`. Plain fields such as `status`, `outcome` and `eventType` stay short, because the model they are in already says which report they belong to. Links to people are named after their part in the report, such as `reporter` or `handledBy`.
 
 ```prisma
+// The order matters: sorting by status puts a janitor's active job first.
 enum MaintenanceReportStatus {
-  Waiting
-  Accepted
-  Repair_in_progress   @map("Repair in progress")
-  Waiting_for_supplies @map("Waiting for supplies")
-  Paused
-  Finished
-  Cancelled
+  waiting
+  accepted
+  in_progress
+  paused
+  waiting_for_supplies
+  finished
+  cancelled
 }
 
 enum MaintenanceReportEventType {
@@ -39,6 +40,7 @@ enum MaintenanceReportEventType {
   report_cancelled
   status_change
   severity_change
+  category_change
   job_accepted
   job_assigned
   job_started
@@ -51,6 +53,11 @@ enum MaintenanceReportEventType {
   supply_updated
 }
 
+enum PauseReason {
+  urgent_job
+  other_job
+}
+
 model MaintenanceReport {
   id          String                  @id @default(uuid())
   reporterId  String                  // any role
@@ -59,7 +66,7 @@ model MaintenanceReport {
   description String
   location    String                  // free-form description
   severity    Severity
-  status      MaintenanceReportStatus @default(Waiting)
+  status      MaintenanceReportStatus @default(waiting)
   createdAt   DateTime                @default(now())
   updatedAt   DateTime                @updatedAt
 
@@ -80,20 +87,30 @@ model MaintenanceReportEvent {
   maintenanceReportId String
   actorId             String
   eventType           MaintenanceReportEventType
-  title               String
   fromStatus          MaintenanceReportStatus?
   toStatus            MaintenanceReportStatus?
   fromSeverity        Severity?
   toSeverity          Severity?
+  fromCategory        Category?
+  toCategory          Category?
+  janitorId           String?                    // who got the job
+  estimateValue       Int?                       // the new estimate
+  estimateUnit        EstimateUnit?
+  supplyStatus        SupplyRequestStatus?       // the new status of the supply request
+  expectedAt          DateTime?                  @db.Date // when supplies are ordered or the date changes
+  pauseReason         PauseReason?               // why the job was paused automatically
   comment             String?
   at                  DateTime                   @default(now())
 
   maintenanceReport MaintenanceReport @relation(fields: [maintenanceReportId], references: [id], onDelete: Cascade)
-  actor             User              @relation(fields: [actorId], references: [id])
+  actor             User              @relation("MaintenanceReportEventsDone", fields: [actorId], references: [id])
+  janitor           User?             @relation("MaintenanceReportEventsAbout", fields: [janitorId], references: [id])
 
   @@index([maintenanceReportId, at])
 }
 ```
+
+An event has no saved title. The page builds the text from the type and the values, in the reader's language. Documents write statuses as users see them, for example `Repair in progress` for `in_progress`.
 
 `Job`, `SupplyRequest` and `Attachment` belong to a report, so each of them has the fields below. Their other fields are described in [[Job]], [[Supply request]] and [[Attachment]].
 
@@ -182,7 +199,8 @@ model DisciplineReport {
 
 ```prisma
   maintenanceReports       MaintenanceReport[]      @relation("MaintenanceReportsReported")
-  maintenanceReportEvents  MaintenanceReportEvent[]
+  maintenanceReportEvents  MaintenanceReportEvent[] @relation("MaintenanceReportEventsDone")
+  maintenanceReportEventsAbout MaintenanceReportEvent[] @relation("MaintenanceReportEventsAbout")
   securityReportsReported  SecurityReport[]   @relation("SecurityReportsReported")
   securityReportsHandled   SecurityReport[]   @relation("SecurityReportsHandled")
   securityReportEvents     SecurityReportEvent[]

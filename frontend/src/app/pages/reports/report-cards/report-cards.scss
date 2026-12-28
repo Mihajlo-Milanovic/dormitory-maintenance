@@ -1,0 +1,26 @@
+ul {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--mat-sys-surface-container-low);
+  overflow-wrap: anywhere; // long titles and names
+}
+
+a {
+  color: var(--mat-sys-primary);
+  font-weight: 500;
+}
+
+li > span {
+  color: var(--mat-sys-on-surface-variant);
+}

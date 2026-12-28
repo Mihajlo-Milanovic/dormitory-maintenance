@@ -27,6 +27,9 @@
   "menu": {
     "label": "Glavni meni",
     "home": "Početna",
+    "reports": "Moje prijave",
+    "allReports": "Sve prijave",
+    "jobs": "Poslovi",
     "accounts": "Nalozi",
     "rooms": "Sobe",
     "logOut": "Odjavi se",
@@ -49,6 +52,107 @@
     "furniture": "Nameštaj",
     "heating": "Grejanje",
     "other": "Ostalo"
+  },
+  "estimates": {
+    "minutes": "{count, plural, one {# minut} few {# minuta} other {# minuta}}",
+    "hours": "{count, plural, one {# sat} few {# sata} other {# sati}}",
+    "days": "{count, plural, one {# dan} few {# dana} other {# dana}}"
+  },
+  "comments": {
+    "label": "Komentar (nije obavezan)",
+    "requiredLabel": "Komentar",
+    "hint": "Ovaj tekst će videti svi koji mogu da otvore prijavu, uključujući i onoga ko je prijavio kvar. Kasnije ne može da se promeni."
+  },
+  "reports": {
+    "own": "Moje prijave",
+    "all": "Sve prijave",
+    "waiting": "Prijave na čekanju",
+    "new": "Prijavi kvar",
+    "edit": "Izmena prijave",
+    "title": "Naslov",
+    "titleField": "Kratak naslov",
+    "category": "Kategorija",
+    "severity": "Hitnost",
+    "status": "Status",
+    "location": "Mesto",
+    "locationHint": "Na primer soba, sprat i gde se tačno nalazi",
+    "description": "Opis",
+    "reporter": "Prijavio/la",
+    "created": "Prijavljeno",
+    "janitor": "Domar",
+    "estimate": "Procenjeno vreme",
+    "any": "Sve",
+    "empty": "Nema prijava.",
+    "emptyFiltered": "Nijedna prijava ne odgovara filterima.",
+    "send": "Pošalji",
+    "save": "Sačuvaj",
+    "saved": "Prijava je sačuvana.",
+    "statuses": {
+      "waiting": "Na čekanju",
+      "accepted": "Prihvaćeno",
+      "in_progress": "Popravka u toku",
+      "paused": "Pauzirano",
+      "waiting_for_supplies": "Čeka se materijal",
+      "finished": "Završeno",
+      "cancelled": "Otkazano"
+    },
+    "severities": {
+      "low": "Niska",
+      "medium": "Srednja",
+      "high": "Visoka",
+      "critical": "Kritična"
+    },
+    "actions": {
+      "edit": "Izmeni",
+      "cancel": "Otkaži prijavu",
+      "change_severity": "Promeni hitnost",
+      "change_category": "Promeni kategoriju",
+      "accept": "Prihvati",
+      "start": "Započni",
+      "finish": "Završi",
+      "estimate": "Unesi procenjeno vreme",
+      "assign": "Dodeli domaru",
+      "request_supplies": "Zatraži materijal"
+    },
+    "cancelTitle": "Otkazati ovu prijavu?",
+    "cancelText": "Niko neće raditi na njoj i ne može ponovo da se otvori.",
+    "keep": "Zadrži prijavu",
+    "history": "Istorija",
+    "events": {
+      "report_created": "Prijava je napravljena",
+      "report_updated": "Prijava je izmenjena",
+      "report_cancelled": "Prijava je otkazana",
+      "status_change": "Prijava čeka drugog domara",
+      "severity_change": "Hitnost je promenjena",
+      "category_change": "Kategorija je promenjena",
+      "job_accepted": "Posao je prihvaćen",
+      "job_assigned": "Posao je dodeljen, domar: {janitor}",
+      "job_started": "Popravka je započeta",
+      "job_paused": "Popravka je pauzirana",
+      "job_resumed": "Popravka je nastavljena",
+      "job_finished": "Popravka je završena",
+      "job_reassigned": "Posao je predat, novi domar: {janitor}",
+      "time_estimate_updated": "Procenjeno vreme je promenjeno",
+      "supply_requested": "Zatražen je materijal",
+      "supply_updated": "Zahtev za materijal je promenjen"
+    },
+    "change": "{from} → {to}",
+    "pauseReasons": {
+      "urgent_job": "Pauzirano jer je domar raspoređen na hitnu popravku.",
+      "other_job": "Pauzirano jer domar radi na drugoj popravci."
+    },
+    "supplyStatuses": {
+      "requested": "Zatraženo",
+      "ordered": "Naručeno",
+      "delivered": "Isporučeno",
+      "rejected": "Odbijeno"
+    },
+    "expectedAt": "Očekuje se: {date}"
+  },
+  "jobs": {
+    "title": "Poslovi",
+    "waitingText": "Prijave koje čekaju domara i odgovaraju vašim specijalizacijama. Najhitnije su prve.",
+    "empty": "Nijedna prijava ne čeka na vas."
   },
   "login": {
     "title": "Prijava",
@@ -218,7 +322,10 @@
     "CAPACITY_TOO_LOW": "U sobi živi više studenata od novog broja kreveta.",
     "ALREADY_IN_ROOM": "Student već živi u ovoj sobi.",
     "STUDENT_DEACTIVATED": "Nalog ovog studenta je deaktiviran.",
+    "REPORT_NOT_WAITING": "Prijava više nije na čekanju, pa ne možete da je menjate.",
+    "REPORT_CHANGED": "Prijava je u međuvremenu promenjena, pa ovo više nije moguće.",
     "TOO_MANY_ATTEMPTS": "Previše pokušaja. Pokušajte ponovo za {retryAfterSeconds, plural, one {# sekundu} few {# sekunde} other {# sekundi}}.",
+    "TOO_MANY_REPORTS": "Poslali ste previše prijava u poslednja 24 sata. Pokušajte ponovo kasnije.",
     "INTERNAL_ERROR": "Došlo je do greške na serveru. Pokušajte ponovo kasnije.",
     "DATABASE_UNAVAILABLE": "Aplikacija trenutno nije dostupna. Pokušajte ponovo kasnije."
   },

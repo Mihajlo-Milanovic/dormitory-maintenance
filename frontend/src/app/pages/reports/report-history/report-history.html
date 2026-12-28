@@ -1,0 +1,49 @@
+<ol>
+  @for (event of events(); track event.id) {
+    <li>
+      <strong>{{ titleKey(event) | transloco: titleParams(event) }}</strong>
+      @if (event.fromSeverity && event.toSeverity) {
+        <span
+          >{{ 'reports.severity' | transloco }}:
+          {{
+            'reports.change'
+              | transloco
+                : {
+                    from: 'reports.severities.' + event.fromSeverity | transloco,
+                    to: 'reports.severities.' + event.toSeverity | transloco,
+                  }
+          }}</span
+        >
+      }
+      @if (event.fromCategory && event.toCategory) {
+        <span
+          >{{ 'reports.category' | transloco }}:
+          {{
+            'reports.change'
+              | transloco
+                : {
+                    from: 'categories.' + event.fromCategory | transloco,
+                    to: 'categories.' + event.toCategory | transloco,
+                  }
+          }}</span
+        >
+      }
+      @if (event.estimate; as estimate) {
+        <span>{{ 'estimates.' + estimate.unit | transloco: { count: estimate.value } }}</span>
+      }
+      @if (event.supplyStatus; as status) {
+        <span>{{ 'reports.supplyStatuses.' + status | transloco }}</span>
+      }
+      @if (event.expectedAt; as date) {
+        <span>{{ 'reports.expectedAt' | transloco: { date: date | localizedDate } }}</span>
+      }
+      @if (event.comment; as comment) {
+        <p>{{ comment }}</p>
+      }
+      <small
+        >{{ event.actor.firstName }} {{ event.actor.lastName }},
+        <time [attr.datetime]="event.at">{{ event.at | localizedDate: 'dateTime' }}</time></small
+      >
+    </li>
+  }
+</ol>

@@ -1,4 +1,4 @@
-import type { Role } from '@dormitory/shared';
+import type { Category, Role } from '@dormitory/shared';
 import { randomUUID } from 'node:crypto';
 import { AccountCreator } from '../../src/accounts/account-creator.js';
 import { PasswordService } from '../../src/auth/password.service.js';
@@ -50,6 +50,20 @@ export async function createCaller(
   role: Role,
 ): Promise<{ user: User; headers: { Cookie: string } }> {
   const user = await createUser(app, { role });
+  return { user, headers: { Cookie: await logIn(app, user.email) } };
+}
+
+/** An activated janitor who takes these kinds of repairs. */
+export async function createJanitor(
+  app: TestApp,
+  specializations: Category[],
+  data: Partial<Prisma.UserCreateInput> = {},
+): Promise<{ user: User; headers: { Cookie: string } }> {
+  const user = await createUser(app, {
+    role: 'janitor',
+    specializations: { create: specializations.map((category) => ({ category })) },
+    ...data,
+  });
   return { user, headers: { Cookie: await logIn(app, user.email) } };
 }
 

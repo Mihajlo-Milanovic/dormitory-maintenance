@@ -13,6 +13,8 @@ export const testUser: Me = {
 
 export const testManager: Me = { ...testUser, id: '2', role: 'janitor_supervisor' };
 
+export const testJanitor: Me = { ...testUser, id: '5', role: 'janitor' };
+
 export const testAdmin: Me = { ...testUser, id: '3', role: 'admin' };
 
 export const testAccount: Account = {

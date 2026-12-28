@@ -1,0 +1,89 @@
+<a matButton class="back" [routerLink]="back().path">{{ back().label | transloco }}</a>
+
+<div aria-live="polite">
+  @if (error(); as error) {
+    <p class="error-text">{{ error.key | transloco: error.params }}</p>
+  }
+</div>
+
+@if (report(); as report) {
+  <h1>{{ report.title }}</h1>
+  <app-report-status [status]="report.status" />
+
+  <p class="description">{{ report.description }}</p>
+
+  <dl>
+    <div>
+      <dt>{{ 'reports.location' | transloco }}</dt>
+      <dd>{{ report.location }}</dd>
+    </div>
+    <div>
+      <dt>{{ 'reports.severity' | transloco }}</dt>
+      <dd>{{ 'reports.severities.' + report.severity | transloco }}</dd>
+    </div>
+    <div>
+      <dt>{{ 'reports.category' | transloco }}</dt>
+      <dd>{{ 'categories.' + report.category | transloco }}</dd>
+    </div>
+    <div>
+      <dt>{{ 'reports.reporter' | transloco }}</dt>
+      <dd>{{ report.reporter.firstName }} {{ report.reporter.lastName }}</dd>
+    </div>
+    <div>
+      <dt>{{ 'reports.created' | transloco }}</dt>
+      <dd>{{ report.createdAt | localizedDate: 'dateTime' }}</dd>
+    </div>
+    @if (report.janitor; as janitor) {
+      <div>
+        <dt>{{ 'reports.janitor' | transloco }}</dt>
+        <dd>{{ janitor.firstName }} {{ janitor.lastName }}</dd>
+      </div>
+    }
+    @if (report.estimate; as estimate) {
+      <div>
+        <dt>{{ 'reports.estimate' | transloco }}</dt>
+        <dd>{{ 'estimates.' + estimate.unit | transloco: { count: estimate.value } }}</dd>
+      </div>
+    }
+  </dl>
+
+  @if (report.actions.length > 0) {
+    <div class="buttons">
+      @if (report.actions.includes('edit')) {
+        <a matButton="filled" [routerLink]="['/reports', report.id, 'edit']">{{
+          'reports.actions.edit' | transloco
+        }}</a>
+      }
+      @if (report.actions.includes('cancel')) {
+        <button matButton="outlined" type="button" [disabled]="changing()" (click)="cancel(report)">
+          {{ 'reports.actions.cancel' | transloco }}
+        </button>
+      }
+      @if (report.actions.includes('change_severity')) {
+        <button
+          matButton="outlined"
+          type="button"
+          [disabled]="changing()"
+          (click)="changeSeverity(report)"
+        >
+          {{ 'reports.actions.change_severity' | transloco }}
+        </button>
+      }
+      @if (report.actions.includes('change_category')) {
+        <button
+          matButton="outlined"
+          type="button"
+          [disabled]="changing()"
+          (click)="changeCategory(report)"
+        >
+          {{ 'reports.actions.change_category' | transloco }}
+        </button>
+      }
+    </div>
+  }
+
+  <section>
+    <h2>{{ 'reports.history' | transloco }}</h2>
+    <app-report-history [events]="report.events" />
+  </section>
+}

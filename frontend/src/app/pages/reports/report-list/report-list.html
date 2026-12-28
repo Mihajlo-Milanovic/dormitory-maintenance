@@ -1,0 +1,124 @@
+<div class="heading">
+  <h1>{{ 'reports.' + view | transloco }}</h1>
+  <a matButton="filled" routerLink="/reports/new">{{ 'reports.new' | transloco }}</a>
+</div>
+
+@if (view === 'all') {
+  <div class="filters">
+    <mat-form-field subscriptSizing="dynamic">
+      <mat-label>{{ 'reports.status' | transloco }}</mat-label>
+      <mat-select
+        multiple
+        [value]="query().status ?? []"
+        (selectionChange)="change({ status: $event.value })"
+      >
+        @for (status of statuses; track status) {
+          <mat-option [value]="status">{{ 'reports.statuses.' + status | transloco }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field subscriptSizing="dynamic">
+      <mat-label>{{ 'reports.severity' | transloco }}</mat-label>
+      <mat-select
+        [value]="query().severity ?? ''"
+        (valueChange)="change({ severity: $event || undefined })"
+      >
+        <mat-option value="">{{ 'reports.any' | transloco }}</mat-option>
+        @for (severity of severities; track severity) {
+          <mat-option [value]="severity">{{
+            'reports.severities.' + severity | transloco
+          }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field subscriptSizing="dynamic">
+      <mat-label>{{ 'reports.category' | transloco }}</mat-label>
+      <mat-select
+        [value]="query().category ?? ''"
+        (valueChange)="change({ category: $event || undefined })"
+      >
+        <mat-option value="">{{ 'reports.any' | transloco }}</mat-option>
+        @for (category of categories; track category) {
+          <mat-option [value]="category">{{ 'categories.' + category | transloco }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  </div>
+}
+
+<div class="progress">
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate" [attr.aria-label]="'reports.' + view | transloco" />
+  }
+</div>
+
+<div aria-live="polite">
+  @if (error(); as error) {
+    <p class="error-text">{{ error.key | transloco: error.params }}</p>
+  } @else if (list()?.total === 0) {
+    <p>{{ (filtered() ? 'reports.emptyFiltered' : 'reports.empty') | transloco }}</p>
+  }
+</div>
+
+@if (list(); as list) {
+  @if (view === 'own' || narrow()) {
+    <app-report-cards [reports]="list.items" />
+  } @else if (list.items.length > 0) {
+    <table mat-table [dataSource]="list.items">
+      <ng-container matColumnDef="title">
+        <th *matHeaderCellDef mat-header-cell>{{ 'reports.title' | transloco }}</th>
+        <td *matCellDef="let report" mat-cell>
+          <a [routerLink]="['/reports', report.id]">{{ report.title }}</a>
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="status">
+        <th *matHeaderCellDef mat-header-cell>{{ 'reports.status' | transloco }}</th>
+        <td *matCellDef="let report" mat-cell><app-report-status [status]="report.status" /></td>
+      </ng-container>
+      <ng-container matColumnDef="severity">
+        <th *matHeaderCellDef mat-header-cell>{{ 'reports.severity' | transloco }}</th>
+        <td *matCellDef="let report" mat-cell>
+          {{ 'reports.severities.' + report.severity | transloco }}
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="category">
+        <th *matHeaderCellDef mat-header-cell>{{ 'reports.category' | transloco }}</th>
+        <td *matCellDef="let report" mat-cell>
+          {{ 'categories.' + report.category | transloco }}
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="location">
+        <th *matHeaderCellDef mat-header-cell>{{ 'reports.location' | transloco }}</th>
+        <td *matCellDef="let report" mat-cell>{{ report.location }}</td>
+      </ng-container>
+      <ng-container matColumnDef="reporter">
+        <th *matHeaderCellDef mat-header-cell>{{ 'reports.reporter' | transloco }}</th>
+        <td *matCellDef="let report" mat-cell>
+          {{ report.reporter.firstName }} {{ report.reporter.lastName }}
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="created">
+        <th *matHeaderCellDef mat-header-cell>{{ 'reports.created' | transloco }}</th>
+        <td *matCellDef="let report" mat-cell>
+          {{ report.createdAt | localizedDate: 'dateTime' }}
+        </td>
+      </ng-container>
+
+      <tr *matHeaderRowDef="columns" mat-header-row></tr>
+      <tr *matRowDef="let report; columns: columns" mat-row></tr>
+    </table>
+  }
+
+  @if (list.total > 0) {
+    <mat-paginator
+      [length]="list.total"
+      [pageIndex]="query().page - 1"
+      [pageSize]="query().pageSize"
+      [pageSizeOptions]="pageSizes"
+      [hidePageSize]="narrow()"
+      (page)="change({ page: $event.pageIndex + 1, pageSize: $event.pageSize })"
+    />
+  }
+}

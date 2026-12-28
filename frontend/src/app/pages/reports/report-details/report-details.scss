@@ -1,0 +1,48 @@
+.back {
+  margin-left: -12px; // the text is in line with the rest of the page
+}
+
+h1 {
+  margin: 8px 0;
+  font: var(--mat-sys-headline-medium);
+  overflow-wrap: anywhere;
+}
+
+h2 {
+  margin: 0 0 12px;
+  font: var(--mat-sys-title-large);
+}
+
+.description {
+  max-width: 700px;
+  margin: 24px 0;
+  overflow-wrap: anywhere;
+  white-space: pre-line; // the lines as they were typed
+}
+
+dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 32px;
+  margin: 24px 0;
+}
+
+dt {
+  color: var(--mat-sys-on-surface-variant);
+  font: var(--mat-sys-label-large);
+}
+
+dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+section {
+  margin-top: 32px;
+}

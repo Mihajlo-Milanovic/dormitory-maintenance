@@ -20,6 +20,7 @@ Notification {
 - Notifications are shown in the app and arrive live. They are saved, so a user who was offline sees them later.
 - The payload never contains a whole report or another record, see [[Report schema]].
 - A user sees only their own notifications and can mark one or all of them as read.
+- Nobody is notified about something they did themselves. The only exception is a report returned to `Waiting`: every supervisor is notified, including the one who deactivated the janitor.
 - Email is used only for account activation, password reset and changing the email address.
 
 ## Adding email later
@@ -30,12 +31,12 @@ Features only say what happened and who should know. Delivery is a separate part
 
 | Event | Recipient |
 |---|---|
-| New maintenance report | Janitors with the matching specialization, janitor supervisor |
+| New maintenance report, or a changed category while it is `Waiting` | Janitors with the matching specialization, janitor supervisor |
 | Maintenance report status changed | Reporter |
 | Job assigned or reassigned | The new and the previous janitor |
 | Report returned to `Waiting` because no janitor was free | Janitor supervisor |
 | Supplies requested | Janitor supervisor |
-| Supplies ordered, delivered or rejected | Janitor on the job |
+| Supplies ordered, delivered or rejected, or their expected date changed | Janitor on the job |
 | New security report | All porters |
 | New discipline report | Dorm manager |
 | Discipline report decided | Porter who wrote it, student |

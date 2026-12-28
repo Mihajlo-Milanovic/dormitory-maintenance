@@ -9,7 +9,7 @@ datasource db {
   provider = "postgresql"
 }
 
-// The lists of roles, languages and categories must be the same as in shared. The build checks this.
+// The lists that are also in shared must be the same there. The build checks this.
 enum Role {
   student
   janitor
@@ -30,6 +30,62 @@ enum Category {
   furniture
   heating
   other
+}
+
+// The order matters, because reports are sorted by it
+enum Severity {
+  low
+  medium
+  high
+  critical
+}
+
+// The order matters: sorting by status puts a janitor's active job first
+enum MaintenanceReportStatus {
+  waiting
+  accepted
+  in_progress
+  paused
+  waiting_for_supplies
+  finished
+  cancelled
+}
+
+enum MaintenanceReportEventType {
+  report_created
+  report_updated
+  report_cancelled
+  status_change
+  severity_change
+  category_change
+  job_accepted
+  job_assigned
+  job_started
+  job_paused
+  job_resumed
+  job_finished
+  job_reassigned
+  time_estimate_updated
+  supply_requested
+  supply_updated
+}
+
+enum EstimateUnit {
+  minutes
+  hours
+  days
+}
+
+enum PauseReason {
+  urgent_job
+  other_job
+}
+
+enum SupplyRequestStatus {
+  requested
+  ordered
+  delivered
+  rejected
 }
 
 enum EmailTokenPurpose {
@@ -55,6 +111,10 @@ model User {
   sessions        Session[]
   specializations JanitorSpecialization[]
   roomAssignments RoomAssignment[]
+
+  reportedReports   MaintenanceReport[]
+  reportEventsDone  MaintenanceReportEvent[] @relation("MaintenanceReportEventsDone")
+  reportEventsAbout MaintenanceReportEvent[] @relation("MaintenanceReportEventsAbout")
 
   @@index([role, lastName, firstName])
 }
@@ -88,6 +148,55 @@ model RoomAssignment {
   room      Room      @relation(fields: [roomId], references: [id])
   from      DateTime  @db.Timestamptz(3)
   to        DateTime? @db.Timestamptz(3) // null = current assignment
+}
+
+model MaintenanceReport {
+  id          String                  @id @default(uuid()) @db.Uuid
+  reporterId  String                  @db.Uuid // any role
+  reporter    User                    @relation(fields: [reporterId], references: [id])
+  category    Category
+  title       String
+  description String
+  location    String // written by the reporter, not a room from the database
+  severity    Severity
+  status      MaintenanceReportStatus @default(waiting)
+  createdAt   DateTime                @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime                @updatedAt @db.Timestamptz(3)
+
+  events MaintenanceReportEvent[]
+
+  @@index([reporterId, createdAt])
+  @@index([status, createdAt])
+  @@index([category, createdAt])
+  @@index([createdAt])
+}
+
+// One step in the history of a report. It has no text, because the page writes it in the language
+// of the reader.
+model MaintenanceReportEvent {
+  id                  String                     @id @default(uuid()) @db.Uuid
+  maintenanceReportId String                     @db.Uuid
+  maintenanceReport   MaintenanceReport          @relation(fields: [maintenanceReportId], references: [id], onDelete: Cascade)
+  actorId             String                     @db.Uuid
+  actor               User                       @relation("MaintenanceReportEventsDone", fields: [actorId], references: [id])
+  eventType           MaintenanceReportEventType
+  fromStatus          MaintenanceReportStatus?
+  toStatus            MaintenanceReportStatus?
+  fromSeverity        Severity?
+  toSeverity          Severity?
+  fromCategory        Category?
+  toCategory          Category?
+  janitorId           String?                    @db.Uuid // who got the job
+  janitor             User?                      @relation("MaintenanceReportEventsAbout", fields: [janitorId], references: [id])
+  estimateValue       Int? // the new estimate
+  estimateUnit        EstimateUnit?
+  supplyStatus        SupplyRequestStatus? // the new status of the supply request
+  expectedAt          DateTime?                  @db.Date // when supplies are ordered or the date changes
+  pauseReason         PauseReason? // why the job was paused automatically
+  comment             String?
+  at                  DateTime                   @db.Timestamptz(3)
+
+  @@index([maintenanceReportId, at])
 }
 
 // A link sent by email

@@ -13,25 +13,18 @@ import {
   type UpdateAccount,
 } from '@dormitory/shared';
 import type { Observable } from 'rxjs';
+import { toParams } from '../../core/to-params';
 
-const DEFAULTS = accountQuerySchema.parse({});
-
-/** A query as text for an address. Values that are missing or are the default are left out. */
-export function toParams(query: Partial<AccountQuery>): Record<string, string> {
-  return Object.fromEntries(
-    Object.entries(query)
-      .filter(([, value]) => value !== undefined && value !== '')
-      .filter(([name, value]) => value !== DEFAULTS[name as keyof AccountQuery])
-      .map(([name, value]) => [name, String(value)]),
-  );
-}
+export const ACCOUNT_QUERY_DEFAULTS = accountQuerySchema.parse({});
 
 @Injectable({ providedIn: 'root' })
 export class AccountsApi {
   private readonly http = inject(HttpClient);
 
   list(query: AccountQuery): Observable<AccountList> {
-    return this.http.get<AccountList>('/api/accounts', { params: toParams(query) });
+    return this.http.get<AccountList>('/api/accounts', {
+      params: toParams(query, ACCOUNT_QUERY_DEFAULTS),
+    });
   }
 
   get(id: string): Observable<Account> {

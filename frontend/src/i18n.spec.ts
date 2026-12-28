@@ -1,4 +1,16 @@
-import { ERROR_CODES, FIELD_ERROR_CODES, IMPORT_ERROR_CODES } from '@dormitory/shared';
+import {
+  CATEGORIES,
+  ERROR_CODES,
+  ESTIMATE_UNITS,
+  FIELD_ERROR_CODES,
+  IMPORT_ERROR_CODES,
+  PAUSE_REASONS,
+  REPORT_ACTIONS,
+  REPORT_EVENT_TYPES,
+  REPORT_STATUSES,
+  SEVERITIES,
+  SUPPLY_STATUSES,
+} from '@dormitory/shared';
 import en from '../public/i18n/en.json';
 import sr from '../public/i18n/sr.json';
 
@@ -67,11 +79,19 @@ test.each(Object.keys(english))('%s uses the same variables in both languages', 
   expect(variables(serbian[key] ?? '')).toEqual(variables(english[key] ?? ''));
 });
 
-test('every code from the server has a text', () => {
+test('every code and list from the server has a text', () => {
   const keys = [
     ...ERROR_CODES.map((code) => `errors.${code}`),
     ...FIELD_ERROR_CODES.map((code) => `fieldErrors.${code}`),
     ...IMPORT_ERROR_CODES.map((code) => `importErrors.${code}`),
+    ...CATEGORIES.map((category) => `categories.${category}`),
+    ...SEVERITIES.map((severity) => `reports.severities.${severity}`),
+    ...REPORT_STATUSES.map((status) => `reports.statuses.${status}`),
+    ...REPORT_ACTIONS.map((action) => `reports.actions.${action}`),
+    ...REPORT_EVENT_TYPES.map((type) => `reports.events.${type}`),
+    ...PAUSE_REASONS.map((reason) => `reports.pauseReasons.${reason}`),
+    ...SUPPLY_STATUSES.map((status) => `reports.supplyStatuses.${status}`),
+    ...ESTIMATE_UNITS.map((unit) => `estimates.${unit}`),
   ];
 
   expect(keys.filter((key) => !(key in english))).toEqual([]);
