@@ -26,6 +26,7 @@ export class TestPage<Page> {
     providers: (Provider | EnvironmentProviders)[] = [],
     user: Me | null = null,
     state: object = {},
+    inputs: Record<string, unknown> = {},
   ): Promise<TestPage<Page>> {
     TestBed.configureTestingModule({
       providers: [
@@ -40,6 +41,9 @@ export class TestPage<Page> {
     await TestBed.inject(LanguageService).use('en');
     const dispatch = vi.spyOn(TestBed.inject(MockStore), 'dispatch');
     const fixture = TestBed.createComponent(page);
+    for (const [name, value] of Object.entries(inputs)) {
+      fixture.componentRef.setInput(name, value);
+    }
     await fixture.whenStable();
     return new TestPage(fixture, dispatch);
   }

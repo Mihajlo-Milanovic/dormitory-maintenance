@@ -1,0 +1,61 @@
+<h1>{{ (id === null ? 'reports.new' : 'reports.edit') | transloco }}</h1>
+
+<div aria-live="polite">
+  @if (loadError() ?? error(); as error) {
+    <p class="error-text">{{ error.key | transloco: error.params }}</p>
+  }
+</div>
+
+@if (id === null || report()) {
+  <form [formRoot]="form">
+    <mat-form-field>
+      <mat-label>{{ 'reports.titleField' | transloco }}</mat-label>
+      <input matInput autocomplete="off" [formField]="form.title" />
+      <mat-error>{{ fieldErrorKey(form.title()) | transloco }}</mat-error>
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>{{ 'reports.category' | transloco }}</mat-label>
+      <mat-select [formField]="form.category">
+        @for (category of categories; track category) {
+          <mat-option [value]="category">{{ 'categories.' + category | transloco }}</mat-option>
+        }
+      </mat-select>
+      <mat-error>{{ fieldErrorKey(form.category()) | transloco }}</mat-error>
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>{{ 'reports.severity' | transloco }}</mat-label>
+      <mat-select [formField]="form.severity">
+        @for (severity of severities; track severity) {
+          <mat-option [value]="severity">{{
+            'reports.severities.' + severity | transloco
+          }}</mat-option>
+        }
+      </mat-select>
+      <mat-error>{{ fieldErrorKey(form.severity()) | transloco }}</mat-error>
+    </mat-form-field>
+
+    <mat-form-field subscriptSizing="dynamic">
+      <mat-label>{{ 'reports.location' | transloco }}</mat-label>
+      <input matInput autocomplete="off" [formField]="form.location" />
+      <mat-hint>{{ 'reports.locationHint' | transloco }}</mat-hint>
+      <mat-error>{{ fieldErrorKey(form.location()) | transloco }}</mat-error>
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>{{ 'reports.description' | transloco }}</mat-label>
+      <textarea matInput rows="5" [formField]="form.description"></textarea>
+      <mat-error>{{ fieldErrorKey(form.description()) | transloco }}</mat-error>
+    </mat-form-field>
+
+    <div class="buttons">
+      <button matButton="filled" type="submit" [disabled]="form().submitting()">
+        {{ (id === null ? 'reports.send' : 'reports.save') | transloco }}
+      </button>
+      <a matButton [routerLink]="id === null ? '/reports' : ['/reports', id]">{{
+        'common.cancel' | transloco
+      }}</a>
+    </div>
+  </form>
+}

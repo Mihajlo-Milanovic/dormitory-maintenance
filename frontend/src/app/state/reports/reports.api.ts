@@ -1,0 +1,50 @@
+import { HttpClient } from '@angular/common/http';
+import { inject, Injectable } from '@angular/core';
+import {
+  pagingSchema,
+  type CancelReport,
+  type ChangeCategory,
+  type ChangeSeverity,
+  type CreateReport,
+  type ReportDetails,
+  type ReportList,
+  type ReportQuery,
+  type UpdateReport,
+} from '@dormitory/shared';
+import type { Observable } from 'rxjs';
+import { toParams } from '../../core/to-params';
+
+const DEFAULTS = pagingSchema.parse({});
+
+@Injectable({ providedIn: 'root' })
+export class ReportsApi {
+  private readonly http = inject(HttpClient);
+
+  list(query: ReportQuery): Observable<ReportList> {
+    return this.http.get<ReportList>('/api/reports', { params: toParams(query, DEFAULTS) });
+  }
+
+  get(id: string): Observable<ReportDetails> {
+    return this.http.get<ReportDetails>(`/api/reports/${id}`);
+  }
+
+  create(data: CreateReport): Observable<ReportDetails> {
+    return this.http.post<ReportDetails>('/api/reports', data);
+  }
+
+  update(id: string, data: UpdateReport): Observable<ReportDetails> {
+    return this.http.patch<ReportDetails>(`/api/reports/${id}`, data);
+  }
+
+  cancel(id: string, body: CancelReport): Observable<ReportDetails> {
+    return this.http.post<ReportDetails>(`/api/reports/${id}/cancel`, body);
+  }
+
+  changeSeverity(id: string, body: ChangeSeverity): Observable<ReportDetails> {
+    return this.http.post<ReportDetails>(`/api/reports/${id}/severity`, body);
+  }
+
+  changeCategory(id: string, body: ChangeCategory): Observable<ReportDetails> {
+    return this.http.post<ReportDetails>(`/api/reports/${id}/category`, body);
+  }
+}

@@ -1,0 +1,13 @@
+mat-dialog-content {
+  display: grid;
+  gap: 12px;
+}
+
+p {
+  margin: 0 0 4px;
+}
+
+// Without this, the label of the first field is cut off at the top.
+mat-form-field:first-child {
+  padding-top: 8px;
+}

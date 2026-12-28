@@ -110,6 +110,41 @@ test('pages of the dorm manager fit the width of the screen', async ({ page }) =
   await expectToFit(page);
 });
 
+test('pages of reports fit the width of the screen', async ({ page }) => {
+  await logIn(page, 'student@dorm.test');
+  await expect(page).toHaveURL('/');
+  await page.goto('/reports/new');
+  await expect(page.getByLabel('Short title')).toBeVisible();
+  await expectToFit(page);
+  await page.goto('/reports');
+  await page.getByRole('link', { name: 'Leaking tap' }).click();
+  await expect(page.getByText('Report created')).toBeVisible();
+  await expectToFit(page);
+  await page.getByRole('button', { name: 'Cancel the report' }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await expectToFit(page);
+  await page.getByRole('button', { name: 'Keep the report' }).click();
+  await page.getByRole('link', { name: 'Edit' }).click();
+  await expect(page.getByLabel('Short title')).toHaveValue('Leaking tap');
+  await expectToFit(page);
+  await page.getByRole('button', { name: 'Log out' }).click();
+  await expect(page).toHaveURL('/login');
+
+  await logIn(page, 'janitor@dorm.test');
+  await expect(page).toHaveURL('/');
+  await page.goto('/jobs');
+  await expect(page.getByRole('link', { name: 'Leaking tap' })).toBeVisible();
+  await expectToFit(page);
+  await page.getByRole('button', { name: 'Log out' }).click();
+  await expect(page).toHaveURL('/login');
+
+  await logIn(page, 'janitor-supervisor@dorm.test');
+  await expect(page).toHaveURL('/');
+  await page.goto('/reports/all');
+  await expect(page.getByRole('link', { name: 'No light in the hall' })).toBeVisible();
+  await expectToFit(page);
+});
+
 test('pages fit the width of the screen', async ({ page }) => {
   for (const address of [
     '/login',

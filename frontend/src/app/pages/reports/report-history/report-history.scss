@@ -1,0 +1,32 @@
+ol {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  display: grid;
+  gap: 4px;
+  padding-left: 16px;
+  border-left: 3px solid var(--mat-sys-outline-variant);
+  overflow-wrap: anywhere; // long names and comments
+}
+
+strong {
+  font: var(--mat-sys-title-medium);
+}
+
+p {
+  margin: 4px 0;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--mat-sys-surface-container);
+  white-space: pre-line;
+}
+
+small {
+  color: var(--mat-sys-on-surface-variant);
+  font: var(--mat-sys-body-medium);
+}

@@ -1,0 +1,17 @@
+<ul>
+  @for (report of reports(); track report.id) {
+    <li>
+      <a [routerLink]="['/reports', report.id]">{{ report.title }}</a>
+      <app-report-status [status]="report.status" />
+      <span>{{ report.location }}</span>
+      <span
+        >{{ 'categories.' + report.category | transloco }} · {{ 'reports.severity' | transloco }}:
+        {{ 'reports.severities.' + report.severity | transloco }}</span
+      >
+      <span
+        >{{ report.reporter.firstName }} {{ report.reporter.lastName }},
+        {{ report.createdAt | localizedDate: 'dateTime' }}</span
+      >
+    </li>
+  }
+</ul>

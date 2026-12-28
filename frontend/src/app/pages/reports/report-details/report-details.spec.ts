@@ -1,0 +1,125 @@
+import { MatDialog } from '@angular/material/dialog';
+import { ActivatedRoute, convertToParamMap } from '@angular/router';
+import type { Me, ReportDetails as Details } from '@dormitory/shared';
+import { of } from 'rxjs';
+import { TestPage } from '../../../../testing/page';
+import { testReportDetails } from '../../../../testing/reports';
+import { testJanitor, testManager, testUser } from '../../../../testing/users';
+import type { CommentDialogData } from '../../../shared/comment-dialog/comment-dialog';
+import { ReportsActions } from '../../../state/reports/reports.actions';
+import { initialReportsState } from '../../../state/reports/reports.reducer';
+import { ReportDetails } from './report-details';
+
+const openDialog = vi.fn();
+
+function open(report: Details | null, user: Me = testUser, state: object = {}) {
+  openDialog.mockReset();
+  return TestPage.open(
+    ReportDetails,
+    [
+      {
+        provide: ActivatedRoute,
+        useValue: { snapshot: { paramMap: convertToParamMap({ id: '20' }) } },
+      },
+      { provide: MatDialog, useValue: { open: openDialog } },
+    ],
+    user,
+    { reports: { ...initialReportsState, report, ...state } },
+  );
+}
+
+const answerDialog = (answer?: object) =>
+  openDialog.mockReturnValue({ afterClosed: () => of(answer) });
+const dialogData = () =>
+  (openDialog.mock.lastCall?.[1] as { data: CommentDialogData<string> }).data;
+
+const forSupervisor: Details = {
+  ...testReportDetails,
+  actions: ['change_severity', 'change_category'],
+};
+
+test('loads and shows the report with its history', async () => {
+  const page = await open(testReportDetails);
+
+  expect(page.dispatch).toHaveBeenCalledExactlyOnceWith(ReportsActions.loadReport({ id: '20' }));
+  for (const text of ['Leaking tap', 'It drips all night.', 'Room 204', 'Plumbing', 'Medium']) {
+    expect(page.text).toContain(text);
+  }
+  expect(page.text).toContain('Report created');
+  expect(page.text).not.toContain('Janitor');
+  expect(page.controls).toEqual(['My reports', 'Edit', 'Cancel the report']);
+});
+
+test('only the actions from the server are offered', async () => {
+  const page = await open({ ...testReportDetails, actions: [] });
+
+  expect(page.controls).toEqual(['My reports']);
+});
+
+test('the janitor and the estimate are shown when there are any', async () => {
+  const page = await open({
+    ...testReportDetails,
+    janitor: { id: '5', firstName: 'Dragan', lastName: 'Domarić' },
+    estimate: { value: 3, unit: 'hours' },
+  });
+
+  expect(page.text).toContain('Dragan Domarić');
+  expect(page.text).toContain('3 hours');
+});
+
+test('is cancelled only after confirmation, with a comment', async () => {
+  const page = await open(testReportDetails);
+  answerDialog(undefined);
+  await page.click('Cancel the report');
+  expect(page.dispatch).toHaveBeenCalledTimes(1); // only loading
+
+  answerDialog({ choice: '', comment: 'Works again' });
+  await page.click('Cancel the report');
+  expect(page.dispatch).toHaveBeenLastCalledWith(
+    ReportsActions.cancel({ id: '20', comment: 'Works again' }),
+  );
+});
+
+test('the supervisor changes the severity', async () => {
+  const page = await open(forSupervisor, testManager);
+  answerDialog({ choice: 'critical', comment: null });
+  await page.click('Change severity');
+
+  expect(dialogData().choice?.current).toBe('medium');
+  expect(page.dispatch).toHaveBeenLastCalledWith(
+    ReportsActions.changeSeverity({ id: '20', severity: 'critical', comment: null }),
+  );
+});
+
+test('the supervisor changes the category', async () => {
+  const page = await open(forSupervisor, testManager);
+  answerDialog(undefined);
+  await page.click('Change category');
+  expect(page.dispatch).toHaveBeenCalledTimes(1);
+
+  answerDialog({ choice: 'heating', comment: 'Radiator' });
+  await page.click('Change category');
+  expect(dialogData().choice?.current).toBe('plumbing');
+  expect(page.dispatch).toHaveBeenLastCalledWith(
+    ReportsActions.changeCategory({ id: '20', category: 'heating', comment: 'Radiator' }),
+  );
+});
+
+test.each([
+  [testUser, null, 'My reports'],
+  [testJanitor, null, 'Waiting reports'],
+  [testManager, null, 'All reports'],
+  [testManager, 'own', 'My reports'],
+])('leads back to the right list', async (user, view, label) => {
+  const page = await open({ ...testReportDetails, actions: [] }, user, { view });
+
+  expect(page.controls).toEqual([label]);
+});
+
+test('says when the report cannot be opened', async () => {
+  const reportError = { key: 'errors.NOT_FOUND', params: {} };
+  const page = await open(null, testUser, { reportError });
+
+  expect(page.text).toContain('This no longer exists or you do not have access to it.');
+  expect(page.controls).toEqual(['My reports']);
+});

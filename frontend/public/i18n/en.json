@@ -27,6 +27,9 @@
   "menu": {
     "label": "Main menu",
     "home": "Home",
+    "reports": "My reports",
+    "allReports": "All reports",
+    "jobs": "Jobs",
     "accounts": "Accounts",
     "rooms": "Rooms",
     "logOut": "Log out",
@@ -49,6 +52,107 @@
     "furniture": "Furniture",
     "heating": "Heating",
     "other": "Other"
+  },
+  "estimates": {
+    "minutes": "{count, plural, one {# minute} other {# minutes}}",
+    "hours": "{count, plural, one {# hour} other {# hours}}",
+    "days": "{count, plural, one {# day} other {# days}}"
+  },
+  "comments": {
+    "label": "Comment (optional)",
+    "requiredLabel": "Comment",
+    "hint": "Everyone who can open the report, including the reporter, will see this text. It cannot be changed later."
+  },
+  "reports": {
+    "own": "My reports",
+    "all": "All reports",
+    "waiting": "Waiting reports",
+    "new": "Report a problem",
+    "edit": "Edit report",
+    "title": "Title",
+    "titleField": "Short title",
+    "category": "Category",
+    "severity": "Severity",
+    "status": "Status",
+    "location": "Location",
+    "locationHint": "For example, the room, the floor and where exactly",
+    "description": "Description",
+    "reporter": "Reported by",
+    "created": "Reported",
+    "janitor": "Janitor",
+    "estimate": "Estimated time",
+    "any": "All",
+    "empty": "There are no reports.",
+    "emptyFiltered": "No reports match the filters.",
+    "send": "Send",
+    "save": "Save",
+    "saved": "The report was saved.",
+    "statuses": {
+      "waiting": "Waiting",
+      "accepted": "Accepted",
+      "in_progress": "Repair in progress",
+      "paused": "Paused",
+      "waiting_for_supplies": "Waiting for supplies",
+      "finished": "Finished",
+      "cancelled": "Cancelled"
+    },
+    "severities": {
+      "low": "Low",
+      "medium": "Medium",
+      "high": "High",
+      "critical": "Critical"
+    },
+    "actions": {
+      "edit": "Edit",
+      "cancel": "Cancel the report",
+      "change_severity": "Change severity",
+      "change_category": "Change category",
+      "accept": "Accept",
+      "start": "Start",
+      "finish": "Finish",
+      "estimate": "Enter the estimated time",
+      "assign": "Assign a janitor",
+      "request_supplies": "Request supplies"
+    },
+    "cancelTitle": "Cancel this report?",
+    "cancelText": "Nobody will work on it, and it cannot be opened again.",
+    "keep": "Keep the report",
+    "history": "History",
+    "events": {
+      "report_created": "Report created",
+      "report_updated": "Report edited",
+      "report_cancelled": "Report cancelled",
+      "status_change": "The report is waiting for another janitor",
+      "severity_change": "Severity changed",
+      "category_change": "Category changed",
+      "job_accepted": "Job accepted",
+      "job_assigned": "Job assigned to {janitor}",
+      "job_started": "Repair started",
+      "job_paused": "Repair paused",
+      "job_resumed": "Repair continued",
+      "job_finished": "Repair finished",
+      "job_reassigned": "Job handed over to {janitor}",
+      "time_estimate_updated": "Estimated time changed",
+      "supply_requested": "Supplies requested",
+      "supply_updated": "Supply request changed"
+    },
+    "change": "{from} → {to}",
+    "pauseReasons": {
+      "urgent_job": "Paused because the janitor was assigned to an urgent repair.",
+      "other_job": "Paused because the janitor is working on another repair."
+    },
+    "supplyStatuses": {
+      "requested": "Requested",
+      "ordered": "Ordered",
+      "delivered": "Delivered",
+      "rejected": "Rejected"
+    },
+    "expectedAt": "Expected on {date}"
+  },
+  "jobs": {
+    "title": "Jobs",
+    "waitingText": "Reports that are waiting for a janitor and match your specializations. The most severe are first.",
+    "empty": "No reports are waiting for you."
   },
   "login": {
     "title": "Log in",
@@ -218,7 +322,10 @@
     "CAPACITY_TOO_LOW": "More students live in the room than the new number of beds.",
     "ALREADY_IN_ROOM": "The student already lives in this room.",
     "STUDENT_DEACTIVATED": "The account of this student is deactivated.",
+    "REPORT_NOT_WAITING": "The report is no longer waiting, so you cannot change it.",
+    "REPORT_CHANGED": "The report has changed in the meantime, so this is no longer possible.",
     "TOO_MANY_ATTEMPTS": "Too many attempts. Try again in {retryAfterSeconds, plural, one {# second} other {# seconds}}.",
+    "TOO_MANY_REPORTS": "You have sent too many reports in the last 24 hours. Please try again later.",
     "INTERNAL_ERROR": "Something went wrong on the server. Please try again later.",
     "DATABASE_UNAVAILABLE": "The application is not available right now. Please try again later."
   },

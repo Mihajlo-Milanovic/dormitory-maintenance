@@ -1,7 +1,12 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatToolbarModule } from '@angular/material/toolbar';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import {
+  RouterLink,
+  RouterLinkActive,
+  RouterOutlet,
+  type IsActiveMatchOptions,
+} from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { Store } from '@ngrx/store';
 import { SessionActions } from '../../core/session/session.actions';
@@ -31,6 +36,15 @@ export class Shell {
     const user = this.user();
     return user ? menuFor(user.role) : [];
   });
+
+  /** The filters and the page number in the address do not matter. */
+  protected readonly exactPath: IsActiveMatchOptions = {
+    paths: 'exact',
+    queryParams: 'ignored',
+    matrixParams: 'ignored',
+    fragment: 'ignored',
+  };
+  protected readonly anyPath: IsActiveMatchOptions = { ...this.exactPath, paths: 'subset' };
 
   protected logOut(): void {
     this.store.dispatch(SessionActions.logOut());

@@ -1,0 +1,35 @@
+<form [formRoot]="form">
+  <h2 mat-dialog-title>{{ data.title | transloco }}</h2>
+  <mat-dialog-content>
+    @if (data.text; as text) {
+      <p>{{ text | transloco }}</p>
+    }
+    @if (data.choice; as choice) {
+      <mat-form-field>
+        <mat-label>{{ choice.label | transloco }}</mat-label>
+        <mat-select [formField]="form.choice">
+          @for (option of choice.options; track option.value) {
+            <mat-option [value]="option.value" [disabled]="option.value === choice.current">{{
+              option.label | transloco
+            }}</mat-option>
+          }
+        </mat-select>
+        <mat-error>{{ fieldErrorKey(form.choice()) | transloco }}</mat-error>
+      </mat-form-field>
+    }
+    <mat-form-field subscriptSizing="dynamic">
+      <mat-label>{{
+        (data.commentRequired ? 'comments.requiredLabel' : 'comments.label') | transloco
+      }}</mat-label>
+      <textarea matInput rows="3" [formField]="form.comment"></textarea>
+      <mat-hint>{{ 'comments.hint' | transloco }}</mat-hint>
+      <mat-error>{{ fieldErrorKey(form.comment()) | transloco }}</mat-error>
+    </mat-form-field>
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button matButton type="button" mat-dialog-close>
+      {{ data.dismiss ?? 'common.cancel' | transloco }}
+    </button>
+    <button matButton="filled" type="submit">{{ data.confirm | transloco }}</button>
+  </mat-dialog-actions>
+</form>

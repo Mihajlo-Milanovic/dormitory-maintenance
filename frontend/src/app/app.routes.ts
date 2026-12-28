@@ -39,6 +39,16 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/home/home').then((file) => file.Home),
       },
       {
+        path: 'reports',
+        loadChildren: () =>
+          import('./pages/reports/reports.routes').then((file) => file.reportsRoutes),
+      },
+      {
+        path: 'jobs',
+        canActivate: [loggedIn(['janitor'])],
+        loadChildren: () => import('./pages/jobs/jobs.routes').then((file) => file.jobsRoutes),
+      },
+      {
         path: 'accounts',
         canActivate: [loggedIn(MANAGER_ROLES)],
         loadChildren: () =>

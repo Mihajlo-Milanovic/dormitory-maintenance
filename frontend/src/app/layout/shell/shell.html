@@ -10,7 +10,7 @@
         routerLinkActive="active"
         ariaCurrentWhenActive="page"
         [routerLink]="item.path"
-        [routerLinkActiveOptions]="{ exact: item.path === '/' }"
+        [routerLinkActiveOptions]="item.exact ? exactPath : anyPath"
         >{{ item.label | transloco }}</a
       >
     }

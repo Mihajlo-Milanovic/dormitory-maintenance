@@ -20,17 +20,18 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
   ACCOUNT_STATUSES,
   accountQuerySchema,
-  ACCOUNTS_PAGE_SIZE,
-  ACCOUNTS_PAGE_SIZE_MAX,
   MANAGED_ROLES,
+  PAGE_SIZE,
+  PAGE_SIZE_MAX,
   type AccountQuery,
 } from '@dormitory/shared';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { Store } from '@ngrx/store';
 import { debounceTime, map, Subject } from 'rxjs';
 import { selectUser } from '../../../core/session/session.selectors';
+import { toParams } from '../../../core/to-params';
 import { AccountsActions } from '../../../state/accounts/accounts.actions';
-import { toParams } from '../../../state/accounts/accounts.api';
+import { ACCOUNT_QUERY_DEFAULTS } from '../../../state/accounts/accounts.api';
 import {
   selectAccountList,
   selectAccountListError,
@@ -80,7 +81,7 @@ export class AccountList {
   protected readonly error = this.store.selectSignal(selectAccountListError);
 
   protected readonly statuses = ACCOUNT_STATUSES;
-  protected readonly pageSizes = [ACCOUNTS_PAGE_SIZE, 50, ACCOUNTS_PAGE_SIZE_MAX];
+  protected readonly pageSizes = [PAGE_SIZE, 50, PAGE_SIZE_MAX];
   protected readonly roles = computed(() => {
     const user = this.user();
     return user ? MANAGED_ROLES[user.role] : [];
@@ -113,6 +114,7 @@ export class AccountList {
   /** Any change of the filters starts again from the first page. */
   protected change(change: Partial<AccountQuery>): void {
     const query = { ...this.query(), search: this.searchText(), page: 1, ...change };
-    void this.router.navigate([], { queryParams: toParams(query), replaceUrl: true });
+    const queryParams = toParams(query, ACCOUNT_QUERY_DEFAULTS);
+    void this.router.navigate([], { queryParams, replaceUrl: true });
   }
 }

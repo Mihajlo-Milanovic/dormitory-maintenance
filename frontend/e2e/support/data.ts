@@ -1,5 +1,5 @@
 import { test } from '@playwright/test';
-import type { Role } from '@dormitory/shared';
+import type { Category, Role } from '@dormitory/shared';
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { Client, type QueryResultRow } from 'pg';
 
@@ -10,6 +10,11 @@ export interface Account {
   id: string;
   firstName: string;
   email: string;
+}
+
+export interface Report {
+  id: string;
+  title: string;
 }
 
 export interface Room {
@@ -86,6 +91,26 @@ export async function createRoom(capacity: number): Promise<Room> {
     capacity,
   ]);
   return room;
+}
+
+/** A waiting report with a title that no other test has. */
+export async function createReport(
+  reporter: Account,
+  { category = 'plumbing' }: { category?: Category } = {},
+): Promise<Report> {
+  const report: Report = { id: randomUUID(), title: `Report ${randomBytes(4).toString('hex')}` };
+  await query(
+    `INSERT INTO "MaintenanceReport" (id, "reporterId", category, title, description, location,
+                                      severity, "updatedAt")
+     VALUES ($1, $2, $3::"Category", $4, 'It is broken.', 'Second floor', 'medium', now())`,
+    [report.id, reporter.id, category, report.title],
+  );
+  await query(
+    `INSERT INTO "MaintenanceReportEvent" (id, "maintenanceReportId", "actorId", "eventType", at)
+     VALUES ($1, $2, $3, 'report_created', now())`,
+    [randomUUID(), report.id, reporter.id],
+  );
+  return report;
 }
 
 /** An activation link that was sent five days ago. Returns the address of its page. */
