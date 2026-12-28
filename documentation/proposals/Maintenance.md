@@ -571,7 +571,7 @@ ReportEvent {
 | `backend/prisma/migrations/` | New | The migration |
 | `backend/src/config/config.ts` (t), `.env.example`, `README.md` | Changed | `REPORT_LIMIT_DAY`, the current step and the test data |
 | `backend/src/maintenance/maintenance.module.ts`, `reports.controller.ts`, `reports.service.ts` (t) | New | The endpoints above |
-| `backend/src/maintenance/visible-reports.ts` (t) | New | `visibleTo(user)`, the only place that says who can open a report. Every query uses it |
+| `backend/src/maintenance/visible-reports.ts` (t) | New | `visibleTo(client, user)`, the only place that says who can open a report. Every query uses it |
 | `backend/src/maintenance/report-lock.ts` | New | `lockReports(tx, ids)`, in order of id |
 | `backend/src/maintenance/report-actions.ts` (t) | New | `actionsFor(user, report)`. The services use the same function to refuse an action |
 | `backend/src/maintenance/report-history.ts` (t) | New | `record(tx, event)`, the only place that writes events. Takes the time from `Clock`, after the locks |
@@ -580,10 +580,10 @@ ReportEvent {
 | `backend/test/reports.api-spec.ts`, `backend/test/support/reports.ts` | New | See [Test cases](#test-cases) |
 | `backend/test/support/accounts.ts` | Changed | Janitors with chosen specializations |
 | `frontend/src/app/core/to-params.ts` (t), `frontend/src/app/state/accounts/accounts.api.ts` | New, Changed | Turning a query into an address, moved out of the accounts |
-| `frontend/src/testing/reports.ts` | New | Test reports for unit tests |
+| `frontend/src/testing/reports.ts`, `users.ts`, `page.ts` | New, Changed | Test reports and a test janitor for unit tests, and opening a component with inputs |
 | `frontend/src/app/state/reports/reports.api.ts`, `reports.actions.ts`, `reports.reducer.ts` (t), `reports.effects.ts` (t), `reports.selectors.ts`, `provide-reports.ts` | New | NgRx state of reports. It holds one list together with its view, and clears it when the view changes |
 | `frontend/src/app/pages/reports/reports.routes.ts`, `report-list/`, `report-form/`, `report-details/` | New | Pages of the area |
-| `frontend/src/app/pages/reports/report-history/`, `report-status/` | New | Components: the history in the reader's language, and the status with its colour and text |
+| `frontend/src/app/pages/reports/report-history/`, `report-status/`, `report-cards/` | New | Components: the history in the reader's language, the status with its colour and text, and a list of reports for phones, also used by `job-list` |
 | `frontend/src/app/pages/jobs/jobs.routes.ts`, `job-list/` | New | The waiting reports |
 | `frontend/src/app/shared/comment-dialog/` | New | Component: a comment with the note about who will see it. The comment can be optional or required, and the dialog can also offer a choice of severity or category |
 | `frontend/src/app/app.routes.ts`, `frontend/src/app/layout/menu.ts`, `frontend/src/app/layout/shell/`, `frontend/src/app/pages/home/`, `frontend/public/i18n/en.json`, `frontend/public/i18n/sr.json`, `frontend/src/i18n.spec.ts` | Changed | New pages, menu and texts. The tests of the header and home page expect the new entries. The language test also checks that every status, severity, category, event type and action has a text |

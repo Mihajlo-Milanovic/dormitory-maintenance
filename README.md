@@ -1,6 +1,6 @@
 # Dormitory
 
-A web application for one student dormitory: accounts, rooms and maintenance reports. It is being rewritten from scratch, so only a part of it exists. What is planned is described in [documentation](documentation/), and the current step in [Foundation](documentation/proposals/Foundation.md).
+A web application for one student dormitory: accounts, rooms and maintenance reports. It is being rewritten from scratch, so only a part of it exists. What is planned is described in [documentation](documentation/). The first step, [Foundation](documentation/proposals/Foundation.md), is finished, and the current one is [Maintenance](documentation/proposals/Maintenance.md).
 
 | Folder | Content |
 |---|---|
@@ -55,7 +55,7 @@ You need Node.js 24.2 or newer and Docker.
 | `admin@dorm.test` | Administrator |
 | `new-student@dorm.test` | Student who has not activated the account. Try to log in to request a link, then open it from http://localhost:8025 |
 
-It also creates 12 rooms on 3 floors. Both students live in room 204.
+It also creates 12 rooms on 3 floors. Both students live in room 204. There are also 6 maintenance reports from different users.
 
 If the application reports an error after you download new changes, the tables may have changed. Run `npm run db:reset` and `npm run db:seed` again.
 
@@ -89,7 +89,7 @@ Run them in the root folder.
 | `npm run test:api` | API tests. They empty the database `dormitory_test` |
 | `npm run test:e2e` | Browser tests. They empty the database `dormitory_e2e` |
 | `npm run db:reset` | **Deletes everything** in the development database and creates the tables again |
-| `npm run db:seed` | Loads the test accounts and rooms |
+| `npm run db:seed` | Loads the test accounts, rooms and maintenance reports |
 
 The browser tests need a browser, which is downloaded once:
 
