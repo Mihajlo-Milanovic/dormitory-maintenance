@@ -11,6 +11,7 @@ const WEEK = 7 * 24 * HOUR;
 
 const session = {
   findUnique: vi.fn(),
+  findMany: vi.fn(),
   updateMany: vi.fn(),
   create: vi.fn(),
   deleteMany: vi.fn(),
@@ -54,7 +55,34 @@ test.each([
   session.findUnique.mockResolvedValue(found);
 
   expect(await service().find('token')).toBeUndefined();
+  expect(await service().peek('token')).toBeUndefined();
   expect(session.updateMany).not.toHaveBeenCalled();
+});
+
+test('peeking does not renew the session', async () => {
+  session.findUnique.mockResolvedValue({
+    id: 'session',
+    userId: 'user',
+    user,
+    lastUsedAt: ago(HOUR),
+  });
+
+  expect(await service().peek('token')).toEqual({ id: 'session', userId: 'user' });
+  expect(session.updateMany).not.toHaveBeenCalled();
+});
+
+test('finds which of several sessions have not ended', async () => {
+  session.findMany.mockResolvedValue([{ id: 'b' }]);
+
+  expect(await service().stillValid(['a', 'b'])).toEqual(new Set(['b']));
+  expect(session.findMany).toHaveBeenCalledExactlyOnceWith({
+    where: {
+      id: { in: ['a', 'b'] },
+      lastUsedAt: { gt: ago(WEEK) },
+      user: { deactivatedAt: null },
+    },
+    select: { id: true },
+  });
 });
 
 test('the cookie is Secure whenever the application uses https', () => {

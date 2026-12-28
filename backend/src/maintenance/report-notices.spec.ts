@@ -1,0 +1,55 @@
+import { beforeEach, expect, test, vi } from 'vitest';
+import type { MaintenanceReport, Prisma } from '../generated/prisma/client.js';
+import { aboutNewCategory, aboutNewReport } from './report-notices.js';
+
+const findMany = vi.fn();
+const tx = { user: { findMany } } as unknown as Prisma.TransactionClient;
+const report = {
+  id: 'tap',
+  title: 'Tap',
+  category: 'plumbing',
+  severity: 'low',
+  status: 'waiting',
+} as MaintenanceReport;
+const heating: MaintenanceReport = { ...report, category: 'heating' };
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  findMany.mockResolvedValue([{ id: 'dragan' }, { id: 'nada' }]);
+});
+
+test('a new report says only what its text needs', async () => {
+  expect(await aboutNewReport(tx, report, 'ana')).toEqual([
+    {
+      type: 'report_created',
+      payload: { reportId: 'tap', title: 'Tap', category: 'plumbing', severity: 'low' },
+      recipients: ['dragan', 'nada'],
+    },
+  ]);
+});
+
+test('neither the one who did it nor a deactivated user is asked for', async () => {
+  await aboutNewReport(tx, report, 'ana');
+  await aboutNewCategory(tx, report, heating, 'nada');
+
+  const others = (id: string) => ({
+    where: { AND: [expect.anything(), { deactivatedAt: null, id: { not: id } }] },
+    select: { id: true },
+  });
+  expect(findMany).toHaveBeenNthCalledWith(1, others('ana'));
+  expect(findMany).toHaveBeenNthCalledWith(2, others('nada'));
+});
+
+test('a new category is a new report for others', async () => {
+  expect(await aboutNewCategory(tx, report, heating, 'nada')).toMatchObject([
+    { type: 'report_created', payload: { category: 'heating' } },
+  ]);
+});
+
+test('nobody hears about the same category, or about a report that is not waiting', async () => {
+  expect(await aboutNewCategory(tx, report, { ...report, title: 'Drain' }, 'ana')).toEqual([]);
+  expect(await aboutNewCategory(tx, report, { ...heating, status: 'accepted' }, 'nada')).toEqual(
+    [],
+  );
+  expect(findMany).not.toHaveBeenCalled();
+});

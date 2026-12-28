@@ -7,7 +7,19 @@ import type { Prisma, User } from '../generated/prisma/client.js';
  * requests for the same account run one after the other.
  */
 export async function lockUser(tx: Prisma.TransactionClient, userId: string): Promise<User> {
-  await tx.$queryRaw`SELECT 1 FROM "User" WHERE id = ${userId}::uuid FOR UPDATE`;
+  await lockUsers(tx, [userId]);
   // A separate query after the lock, so that it sees what the previous request saved.
   return tx.user.findUniqueOrThrow({ where: { id: userId } });
+}
+
+/**
+ * Locks several users in order of id, so two requests for the same users cannot wait for each
+ * other forever.
+ *
+ * `NO KEY` lets other requests save rows that belong to a locked user, such as notifications.
+ * Without it, two janitors who accept each other's reports could wait for each other.
+ */
+export async function lockUsers(tx: Prisma.TransactionClient, ids: string[]): Promise<void> {
+  await tx.$queryRaw`
+    SELECT 1 FROM "User" WHERE id = ANY(${ids}::uuid[]) ORDER BY id FOR NO KEY UPDATE`;
 }

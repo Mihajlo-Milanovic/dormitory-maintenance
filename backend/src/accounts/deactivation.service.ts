@@ -87,7 +87,7 @@ function checkRoom(role: Role, roomId: string | undefined): void {
  * for each other.
  */
 async function lockAdministrators(tx: Prisma.TransactionClient, caller: User): Promise<void> {
-  await tx.$queryRaw`SELECT 1 FROM "User" WHERE role = 'admin' ORDER BY id FOR UPDATE`;
+  await tx.$queryRaw`SELECT 1 FROM "User" WHERE role = 'admin' ORDER BY id FOR NO KEY UPDATE`;
   const { deactivatedAt } = await tx.user.findUniqueOrThrow({ where: { id: caller.id } });
   if (deactivatedAt) {
     throw new AppError('NOT_LOGGED_IN');

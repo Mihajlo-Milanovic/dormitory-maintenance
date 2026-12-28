@@ -88,6 +88,16 @@ enum SupplyRequestStatus {
   rejected
 }
 
+enum NotificationType {
+  report_created
+  report_status_changed
+  job_assigned
+  job_taken_away
+  report_returned
+  supplies_requested
+  supplies_updated
+}
+
 enum EmailTokenPurpose {
   activation
   password_reset
@@ -111,6 +121,7 @@ model User {
   sessions        Session[]
   specializations JanitorSpecialization[]
   roomAssignments RoomAssignment[]
+  notifications   Notification[]
 
   reportedReports   MaintenanceReport[]
   reportEventsDone  MaintenanceReportEvent[] @relation("MaintenanceReportEventsDone")
@@ -197,6 +208,19 @@ model MaintenanceReportEvent {
   at                  DateTime                   @db.Timestamptz(3)
 
   @@index([maintenanceReportId, at])
+}
+
+// The migration adds an index that cannot be written here, for the unread notifications of a user
+model Notification {
+  id        String           @id @default(uuid()) @db.Uuid
+  userId    String           @db.Uuid
+  user      User             @relation(fields: [userId], references: [id])
+  type      NotificationType
+  payload   Json // the ids and values needed to show it, a different set for each type
+  readAt    DateTime?        @db.Timestamptz(3)
+  createdAt DateTime         @db.Timestamptz(3)
+
+  @@index([userId, createdAt])
 }
 
 // A link sent by email
