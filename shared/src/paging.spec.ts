@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
-import { PAGE_SIZE_MAX, pagingSchema } from './paging.js';
+import { PAGE_SIZE_MAX } from './limits.js';
+import { pagingSchema } from './paging.js';
 
 const errors = (query: object) =>
   pagingSchema

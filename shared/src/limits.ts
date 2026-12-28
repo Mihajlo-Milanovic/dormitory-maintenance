@@ -1,3 +1,8 @@
+// This file has no validation rules, so the first page can use it without loading the package for
+// them.
+export const PAGE_SIZE = 25;
+export const PAGE_SIZE_MAX = 100;
+
 export const PASSWORD_MIN_LENGTH = 8;
 export const PASSWORD_MAX_LENGTH = 128;
 export const NAME_MAX_LENGTH = 100;
