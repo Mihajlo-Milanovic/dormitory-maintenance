@@ -27,6 +27,16 @@ export class NotificationTextPipe implements PipeTransform {
         };
       case 'report_status_changed':
         return { status: this.text(`reports.statuses.${payload.status}`) };
+      case 'report_severity_changed':
+        return {
+          from: this.text(`reports.severities.${payload.from}`),
+          to: this.text(`reports.severities.${payload.to}`),
+        };
+      case 'report_category_changed':
+        return {
+          from: this.text(`categories.${payload.from}`),
+          to: this.text(`categories.${payload.to}`),
+        };
       // Without a dot at the end, because a date in Serbian already has one.
       case 'supplies_updated': {
         const status = this.text(`reports.supplyStatuses.${payload.status}`);

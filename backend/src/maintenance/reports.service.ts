@@ -22,7 +22,7 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import { requireAction } from './report-actions.js';
 import { ReportHistory } from './report-history.js';
 import { lockReports } from './report-lock.js';
-import { aboutNewCategory, aboutNewReport } from './report-notices.js';
+import { aboutNewCategory, aboutNewReport, aboutNewSeverity } from './report-notices.js';
 import { REPORT, REPORT_DETAILS, toReport, toReportDetails } from './to-report.js';
 import { visibleTo, waitingFor } from './visible-reports.js';
 
@@ -140,7 +140,7 @@ export class ReportsService {
       if (severity === report.severity) {
         return [];
       }
-      await tx.maintenanceReport.update({ where: { id }, data: { severity } });
+      const changed = await tx.maintenanceReport.update({ where: { id }, data: { severity } });
       await this.history.record(tx, {
         reportId: id,
         actorId: caller.id,
@@ -148,7 +148,7 @@ export class ReportsService {
         ...changedSeverity(report, severity),
         comment,
       });
-      return [];
+      return aboutNewSeverity(tx, report, changed, caller.id);
     });
   }
 

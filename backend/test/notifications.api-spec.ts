@@ -90,7 +90,7 @@ test('nobody is notified about their own report', async () => {
   expect(await recipients()).toEqual(['Other']);
 });
 
-test('a changed category is announced only to the newly concerned janitors', async () => {
+test('a changed category is a new report only for the newly concerned janitors', async () => {
   const supervisor = await createCaller(app(), 'janitor_supervisor');
   await createUser(app(), { role: 'janitor_supervisor', firstName: 'Second' });
   await createJanitor(app(), ['plumbing'], { firstName: 'Plumber' });
@@ -99,27 +99,61 @@ test('a changed category is announced only to the newly concerned janitors', asy
   const student = await createCaller(app(), 'student');
   const { id } = await createReport(app(), student.user.id);
 
-  await app().post(`/reports/${id}/category`, { category: 'heating' }, supervisor.headers);
+  // The reporter changes it, so only others are notified.
+  await app().patch(`/reports/${id}`, { category: 'heating' }, student.headers);
   expect(await recipients()).toEqual(['Heater']);
-
-  // The reporter can change it too. The same category again is not a change.
+  // The same category again is not a change.
   await app().patch(`/reports/${id}`, { category: 'heating', title: 'Pipe' }, student.headers);
   expect(await recipients()).toEqual(['Heater']);
-  await app().patch(`/reports/${id}`, { category: 'plumbing' }, student.headers);
-  expect(await recipients()).toEqual(['Heater', 'Plumber']);
+
+  await app().post(`/reports/${id}/category`, { category: 'plumbing' }, supervisor.headers);
+  expect(await recipients()).toEqual(['Ana', 'Heater', 'Plumber']); // Ana is the reporter
 });
 
-test('a category changed after the report is taken is not announced', async () => {
+test('the reporter is notified when the supervisor changes the severity or category', async () => {
   const supervisor = await createCaller(app(), 'janitor_supervisor');
-  await createJanitor(app(), ['heating']);
-  const { id } = await createReport(app(), supervisor.user.id, { status: 'accepted' });
+  const student = await createCaller(app(), 'student');
+  const { id: reportId } = await createReport(app(), student.user.id, { status: 'in_progress' });
+  const change = async (what: string, body: object) => {
+    const answer = await app().post(`/reports/${reportId}/${what}`, body, supervisor.headers);
+    expect(answer.status).toBe(200);
+  };
+  await change('severity', { severity: 'high', comment: 'Water is everywhere.' });
+  await change('severity', { severity: 'high' }); // the same again
+  await change('category', { category: 'heating' });
 
-  const answer = await app().post(
-    `/reports/${id}/category`,
-    { category: 'heating' },
-    supervisor.headers,
-  );
-  expect(answer.status).toBe(200);
+  const { items, unread } = await list(student.headers);
+  expect(unread).toBe(2);
+  const title = 'Leaking tap';
+  expect(items.map(({ type, payload }) => ({ type, payload }))).toEqual([
+    {
+      type: 'report_category_changed',
+      payload: { reportId, title, from: 'plumbing', to: 'heating' },
+    },
+    { type: 'report_severity_changed', payload: { reportId, title, from: 'medium', to: 'high' } },
+  ]);
+  expect(await list(supervisor.headers)).toMatchObject({ total: 0 });
+});
+
+test('a janitor gets one notification about a change of their own report', async () => {
+  const supervisor = await createCaller(app(), 'janitor_supervisor');
+  const heater = await createJanitor(app(), ['heating']);
+  const { id } = await createReport(app(), heater.user.id);
+  await app().post(`/reports/${id}/category`, { category: 'heating' }, supervisor.headers);
+
+  const { items } = await list(heater.headers);
+  expect(items.map(({ type }) => type)).toEqual(['report_category_changed']);
+});
+
+test('supervisors and deactivated reporters hear nothing about their reports', async () => {
+  const supervisor = await createCaller(app(), 'janitor_supervisor');
+  const former = await createUser(app(), { deactivatedAt: new Date() });
+  for (const reporterId of [supervisor.user.id, former.id]) {
+    const { id } = await createReport(app(), reporterId, { status: 'accepted' });
+    await app().post(`/reports/${id}/severity`, { severity: 'high' }, supervisor.headers);
+    await app().post(`/reports/${id}/category`, { category: 'heating' }, supervisor.headers);
+  }
+
   expect(await recipients()).toEqual([]);
 });
 
@@ -128,7 +162,7 @@ test('other changes and refused ones save no notification', async () => {
   await createJanitor(app(), ['plumbing', 'heating']);
   const student = await createCaller(app(), 'student');
   const { id } = await createReport(app(), student.user.id);
-  await app().post(`/reports/${id}/severity`, { severity: 'high' }, supervisor.headers);
+  await app().patch(`/reports/${id}`, { severity: 'high', title: 'Tap' }, student.headers);
   await app().post(`/reports/${id}/cancel`, {}, student.headers);
 
   const refused = [

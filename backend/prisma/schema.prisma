@@ -91,6 +91,8 @@ enum SupplyRequestStatus {
 enum NotificationType {
   report_created
   report_status_changed
+  report_severity_changed
+  report_category_changed
   job_assigned
   job_taken_away
   report_returned

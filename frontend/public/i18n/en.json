@@ -163,6 +163,8 @@
     "types": {
       "report_created": "New report: “{title}”. Category: {category}. Severity: {severity}.",
       "report_status_changed": "Your report “{title}” has a new status: {status}.",
+      "report_severity_changed": "The severity of your report “{title}” was changed: {from} → {to}.",
+      "report_category_changed": "The category of your report “{title}” was changed: {from} → {to}.",
       "job_assigned": "You were assigned the job “{title}”.",
       "job_taken_away": "The job “{title}” was given to another janitor.",
       "report_returned": "The report “{title}” is waiting again, because no janitor was available.",

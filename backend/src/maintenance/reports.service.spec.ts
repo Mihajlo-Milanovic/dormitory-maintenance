@@ -102,19 +102,22 @@ test('an edit saves only the fields that were sent', async () => {
   });
 });
 
-test('a new report and a new category are announced after they are saved', async () => {
+test('changes are announced after they are saved', async () => {
   await service.create(ana, values);
   await service.update(ana, 'tap', { category: 'other', title: 'Drain' });
   await service.changeCategory(nada, 'tap', 'heating', null);
+  await service.changeSeverity(nada, 'tap', 'high', null);
 
-  const about = { reportId: 'tap', title: 'Tap', severity: 'low' };
-  const type = 'report_created';
-  expect(save.mock.calls.map(([, notices]) => notices as unknown)).toEqual([
-    [{ type, recipients: ['dragan'], payload: { ...about, category: 'plumbing' } }],
-    [{ type, recipients: ['dragan'], payload: { ...about, category: 'other', title: 'Drain' } }],
-    [{ type, recipients: ['dragan'], payload: { ...about, category: 'heating' } }],
+  const notices = save.mock.calls.map(([, saved]) => saved as { type: string; payload: object }[]);
+  expect(notices.map((list) => list.map(({ type }) => type))).toEqual([
+    ['report_created'],
+    ['report_category_changed', 'report_created'],
+    ['report_category_changed', 'report_created'],
+    ['report_severity_changed'],
   ]);
-  expect(deliver).toHaveBeenCalledTimes(3);
+  // The values after the change.
+  expect(notices[1]?.[1]?.payload).toMatchObject({ category: 'other', title: 'Drain' });
+  expect(deliver).toHaveBeenCalledTimes(4);
   expect(deliver).toHaveBeenCalledWith(['saved']);
 });
 

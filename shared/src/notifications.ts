@@ -6,6 +6,8 @@ import { z } from './validation.js';
 export const NOTIFICATION_TYPES = [
   'report_created',
   'report_status_changed',
+  'report_severity_changed',
+  'report_category_changed',
   'job_assigned',
   'job_taken_away',
   'report_returned',
@@ -24,6 +26,8 @@ interface AboutReport {
 export interface NotificationPayloads {
   report_created: AboutReport & { category: Category; severity: Severity };
   report_status_changed: AboutReport & { status: ReportStatus };
+  report_severity_changed: AboutReport & { from: Severity; to: Severity };
+  report_category_changed: AboutReport & { from: Category; to: Category };
   job_assigned: AboutReport;
   job_taken_away: AboutReport;
   report_returned: AboutReport;

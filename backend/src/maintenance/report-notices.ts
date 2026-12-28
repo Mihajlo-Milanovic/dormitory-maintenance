@@ -19,21 +19,53 @@ export async function aboutNewReport(
   return [created(report, recipients)];
 }
 
-/** For the janitors who can take the report only since the change, it is a new report. */
+/** The reporter chose the severity, so they should know that someone else has changed it. */
+export async function aboutNewSeverity(
+  tx: Prisma.TransactionClient,
+  before: MaintenanceReport,
+  after: MaintenanceReport,
+  actorId: string,
+): Promise<NewNotification[]> {
+  if (after.severity === before.severity) {
+    return [];
+  }
+  const { id: reportId, title } = after;
+  return [
+    {
+      type: 'report_severity_changed',
+      payload: { reportId, title, from: before.severity, to: after.severity },
+      recipients: await findUsers(tx, actorId, { id: after.reporterId }),
+    },
+  ];
+}
+
+/**
+ * The reporter is told about the change. For the janitors who can take the report only since then,
+ * it is a new report. A reporter who is such a janitor gets only the first one.
+ */
 export async function aboutNewCategory(
   tx: Prisma.TransactionClient,
   before: MaintenanceReport,
   after: MaintenanceReport,
   actorId: string,
 ): Promise<NewNotification[]> {
-  if (after.status !== 'waiting' || after.category === before.category) {
+  if (after.category === before.category) {
     return [];
   }
-  const recipients = await findUsers(tx, actorId, {
+  const { id: reportId, title, reporterId } = after;
+  const changed: NewNotification = {
+    type: 'report_category_changed',
+    payload: { reportId, title, from: before.category, to: after.category },
+    recipients: await findUsers(tx, actorId, { id: reporterId }),
+  };
+  if (after.status !== 'waiting') {
+    return [changed];
+  }
+  const janitors = await findUsers(tx, actorId, {
     ...janitorsFor(after.category),
-    NOT: janitorsFor(before.category),
+    NOT: [janitorsFor(before.category), { id: reporterId }],
   });
-  return [created(after, recipients)];
+  return [changed, created(after, janitors)];
 }
 
 function created(report: MaintenanceReport, recipients: string[]): NewNotification {

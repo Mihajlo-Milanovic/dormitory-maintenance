@@ -163,6 +163,8 @@
     "types": {
       "report_created": "Nova prijava: „{title}“. Kategorija: {category}. Hitnost: {severity}.",
       "report_status_changed": "Vaša prijava „{title}“ ima novi status: {status}.",
+      "report_severity_changed": "Promenjena je hitnost vaše prijave „{title}“: {from} → {to}.",
+      "report_category_changed": "Promenjena je kategorija vaše prijave „{title}“: {from} → {to}.",
       "job_assigned": "Dodeljen vam je posao „{title}“.",
       "job_taken_away": "Posao „{title}“ je dodeljen drugom domaru.",
       "report_returned": "Prijava „{title}“ ponovo čeka, jer nijedan domar nije bio slobodan.",

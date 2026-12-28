@@ -23,6 +23,14 @@ test.each<[NotificationContent, string]>([
     { type: 'report_status_changed', payload: { ...about, status: 'in_progress' } },
     'Your report “Leaking {tap}” has a new status: Repair in progress.',
   ],
+  [
+    { type: 'report_severity_changed', payload: { ...about, from: 'medium', to: 'high' } },
+    'The severity of your report “Leaking {tap}” was changed: Medium → High.',
+  ],
+  [
+    { type: 'report_category_changed', payload: { ...about, from: 'heating', to: 'plumbing' } },
+    'The category of your report “Leaking {tap}” was changed: Heating → Plumbing.',
+  ],
   [{ type: 'job_assigned', payload: about }, 'You were assigned the job “Leaking {tap}”.'],
   [
     {

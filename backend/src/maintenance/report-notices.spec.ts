@@ -1,6 +1,6 @@
 import { beforeEach, expect, test, vi } from 'vitest';
 import type { MaintenanceReport, Prisma } from '../generated/prisma/client.js';
-import { aboutNewCategory, aboutNewReport } from './report-notices.js';
+import { aboutNewCategory, aboutNewReport, aboutNewSeverity } from './report-notices.js';
 
 const findMany = vi.fn();
 const tx = { user: { findMany } } as unknown as Prisma.TransactionClient;
@@ -10,6 +10,7 @@ const report = {
   category: 'plumbing',
   severity: 'low',
   status: 'waiting',
+  reporterId: 'ana',
 } as MaintenanceReport;
 const heating: MaintenanceReport = { ...report, category: 'heating' };
 
@@ -31,25 +32,60 @@ test('a new report says only what its text needs', async () => {
 test('neither the one who did it nor a deactivated user is asked for', async () => {
   await aboutNewReport(tx, report, 'ana');
   await aboutNewCategory(tx, report, heating, 'nada');
+  await aboutNewSeverity(tx, report, { ...report, severity: 'high' }, 'nada');
 
   const others = (id: string) => ({
     where: { AND: [expect.anything(), { deactivatedAt: null, id: { not: id } }] },
     select: { id: true },
   });
   expect(findMany).toHaveBeenNthCalledWith(1, others('ana'));
+  // Both for the reporter and for the janitors.
   expect(findMany).toHaveBeenNthCalledWith(2, others('nada'));
+  expect(findMany).toHaveBeenNthCalledWith(3, others('nada'));
+  expect(findMany).toHaveBeenNthCalledWith(4, others('nada'));
 });
 
-test('a new category is a new report for others', async () => {
-  expect(await aboutNewCategory(tx, report, heating, 'nada')).toMatchObject([
-    { type: 'report_created', payload: { category: 'heating' } },
+test('the reporter hears what the severity was and what it is now', async () => {
+  findMany.mockResolvedValue([{ id: 'ana' }]);
+
+  expect(await aboutNewSeverity(tx, report, { ...report, severity: 'high' }, 'nada')).toEqual([
+    {
+      type: 'report_severity_changed',
+      payload: { reportId: 'tap', title: 'Tap', from: 'low', to: 'high' },
+      recipients: ['ana'],
+    },
   ]);
 });
 
-test('nobody hears about the same category, or about a report that is not waiting', async () => {
-  expect(await aboutNewCategory(tx, report, { ...report, title: 'Drain' }, 'ana')).toEqual([]);
-  expect(await aboutNewCategory(tx, report, { ...heating, status: 'accepted' }, 'nada')).toEqual(
-    [],
-  );
+test('a new category is a change for the reporter and a new report for others', async () => {
+  findMany.mockResolvedValueOnce([{ id: 'ana' }]).mockResolvedValueOnce([{ id: 'dragan' }]);
+
+  expect(await aboutNewCategory(tx, report, heating, 'nada')).toEqual([
+    {
+      type: 'report_category_changed',
+      payload: { reportId: 'tap', title: 'Tap', from: 'plumbing', to: 'heating' },
+      recipients: ['ana'],
+    },
+    {
+      type: 'report_created',
+      payload: { reportId: 'tap', title: 'Tap', category: 'heating', severity: 'low' },
+      recipients: ['dragan'],
+    },
+  ]);
+});
+
+test('a report that is not waiting is not new for anybody', async () => {
+  const accepted: MaintenanceReport = { ...heating, status: 'accepted' };
+
+  expect(await aboutNewCategory(tx, report, accepted, 'nada')).toMatchObject([
+    { type: 'report_category_changed' },
+  ]);
+});
+
+test('nobody hears about a value that stays the same', async () => {
+  const renamed = { ...report, title: 'Drain' };
+
+  expect(await aboutNewCategory(tx, report, renamed, 'ana')).toEqual([]);
+  expect(await aboutNewSeverity(tx, report, renamed, 'ana')).toEqual([]);
   expect(findMany).not.toHaveBeenCalled();
 });
