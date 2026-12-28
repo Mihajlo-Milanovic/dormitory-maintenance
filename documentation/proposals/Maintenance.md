@@ -89,7 +89,7 @@ The statuses of a report are `Waiting`, `Accepted`, `Repair in progress`, `Pause
 3.  Supplies can be requested only while the report is `Repair in progress`, and a report has at most one open request.
 4.  A job can be finished only after it was started.
 5.  A janitor who loses a specialization keeps the jobs they already have in it.
-6.  When the category of a `Waiting` report changes, janitors with the new specialization are notified as about a new report.
+6.  When the category of a `Waiting` report changes, janitors with the new specialization are notified as about a new report. When the supervisor changes the severity or category of any report, its reporter is notified.
 7.  When a reporter is deactivated, their reports stay, and the repairs continue.
 8.  Reports, photos and notifications are never deleted automatically.
 9.  A comment is saved only on the report it was written for. When a change to one report pauses another, the paused report can have a different reporter. The comment is therefore not copied to it, and it gets an automatic explanation:
@@ -108,7 +108,7 @@ These were made when this design was accepted:
 |---|---|
 | [[Maintenance report]] | The supervisor can change the category. Comments and what is visible on a report, as decided above. Its copy of the event model is replaced with a link to [[Report schema]] |
 | [[Role split]] | Changing the category is added to the supervisor's actions. How a janitor is chosen on deactivation |
-| [[Notification]] | Janitors are also notified when a `Waiting` report gets their category. Nobody is notified about their own action, with the one exception. The janitor is also notified when the expected date of supplies changes |
+| [[Notification]] | Janitors are also notified when a `Waiting` report gets their category. The reporter is also notified when the supervisor changes the severity or category. Nobody is notified about their own action, with the one exception. The janitor is also notified when the expected date of supplies changes |
 | [[Attachment]] | Photos are made smaller and turned into JPEG in the browser, and the server accepts only JPEG up to 2048 pixels wide and high. `mimeType` is removed |
 | [[Supply request]] | The expected date can be changed, and an ordered request can be rejected. A request rejected because the report was cancelled has no reason |
 | [[Report schema]] | The changes to `MaintenanceReportEvent` listed under [Data](#data). Statuses are written like all other lists, for example `in_progress`, and `paused` comes before `waiting_for_supplies` |
@@ -446,7 +446,7 @@ The work is done in six pull requests into the branch `rewrite`. After each one,
 | Pull request | Result | Journeys tested |
 |---|---|---|
 | 1. Reports | Everyone can create, edit and cancel reports. The supervisor and janitors see the ones meant for them | None completely |
-| 2. Notifications | New reports, and waiting reports whose category changed, are announced live | 1, without photos |
+| 2. Notifications | New reports, waiting reports whose category changed, and changes of severity and category are announced live | 1, without photos |
 | 3. Jobs | Janitors accept, start, switch and finish jobs | 2, 3, 4, 10 |
 | 4. Assigning and deactivation | The supervisor assigns and reassigns jobs, and a deactivated janitor's jobs are handed over | 6, 8 |
 | 5. Supplies | Janitors request supplies and the supervisor orders them | 5, 7 |
@@ -595,7 +595,7 @@ ReportEvent {
 
 **Checked first:** a Socket.IO connection works through the development proxy with `ws: true`, and the `Origin` header reaches the server unchanged. This was tried in a browser. The browser also sends the session cookie when a page from another address on the same computer connects, so the check of `Origin` is necessary.
 
-**Database:** `Notification`, with an index on the user and time, and one on the user for unread rows only, which is written into the migration by hand. All seven types and their texts are created now. The last column of the table says when each is first sent.
+**Database:** `Notification`, with an index on the user and time, and one on the user for unread rows only, which is written into the migration by hand. All nine types and their texts are created now. The last column of the table says when each is first sent.
 
 ```text
 Notification { id, type, payload, readAt, createdAt }
@@ -605,6 +605,8 @@ Notification { id, type, payload, readAt, createdAt }
 |---|---|---|---|
 | `report_created` | `category`, `severity` | Janitors with the specialization, all supervisors | 2 |
 | `report_status_changed` | `status` | Reporter, if the status is different from before | 3 |
+| `report_severity_changed` | `from`, `to` | Reporter | 2 |
+| `report_category_changed` | `from`, `to` | Reporter | 2 |
 | `job_assigned` | | The new janitor | 4 |
 | `job_taken_away` | | The previous janitor | 4 |
 | `report_returned` | | All supervisors, also the one who deactivated the janitor | 4 |
@@ -619,8 +621,8 @@ Notification { id, type, payload, readAt, createdAt }
 
 - Only users whose account is not deactivated get notifications.
 - `until` is included. It prevents a notification that arrives at that moment from being marked as read without being seen.
-- When the category changes while the report is `Waiting`, only janitors who have the new specialization and did not have the old one get `report_created`.
-- Whoever gets another notification about the same report from the same action does not also get `report_status_changed`. No other two types can meet.
+- When the category changes while the report is `Waiting`, only janitors who have the new specialization and did not have the old one get `report_created`. If the reporter is such a janitor, they get only `report_category_changed`.
+- Whoever gets another notification about the same report from the same action does not also get `report_status_changed`. No other types can meet, except the two above.
 
 **Live connection.** The address is `/api/live`. The server sends one message, `notification`, with the notification and the new number of unread ones. It ignores all messages from the browser.
 
@@ -809,7 +811,7 @@ These are the cases the API tests must cover, in addition to the normal path of 
 | Test file | Cases |
 |---|---|
 | `reports` | Every role against reports of others, for each view, details and action. A janitor sees only waiting reports of their specializations. The server accepts every listed action, except `accept` while the janitor has an active job. Editing without a change writes no event. Changing severity and category after the end is refused. An edit that does not name the severity keeps the one the supervisor has just set. Filters and pages. The 31st report in 24 hours is refused, also when several are sent at once, and other users are not affected. A deactivated reporter's report stays. No email of any person is in an answer |
-| `notifications` | Recipients of a new report: matching janitors and supervisors, but not the reporter, deactivated users or other janitors. A changed category notifies only the newly concerned janitors. Someone else's notification is `NOT_FOUND`. `read-all` leaves newer ones unread. A refused change saves no notification |
+| `notifications` | Recipients of a new report: matching janitors and supervisors, but not the reporter, deactivated users or other janitors. A changed category notifies the reporter and only the newly concerned janitors, and a changed severity only the reporter. Nobody is notified about their own change. Someone else's notification is `NOT_FOUND`. `read-all` leaves newer ones unread. A refused change saves no notification |
 | `live` | A visitor, an expired session and a foreign `Origin` cannot connect. Only the recipient gets the message. After logout, a password reset or deactivation nothing more is sent, and the next check closes the connection. Connecting does not renew the session. A message from the browser changes nothing |
 | `jobs` | Each action in every status, as in [Actions and statuses](#actions-and-statuses). Only the janitor who has the job can take a step. Accepting is refused with an active job, and allowed with a paused one or one that is `Waiting for supplies`. Switching pauses the other job with the right reason, and the comment is only on the chosen report. Two janitors accept one report at the same moment: one succeeds. Accepting a minute later gives `REPORT_TAKEN`, or `REPORT_CHANGED` after a cancellation. A report the janitor created outside their specializations is refused with `FORBIDDEN`. A cancel or edit and an accept at the same moment: one of them is refused, or the janitor gets the edited report. One janitor accepts two reports at the same moment: one succeeds. Two janitors accept each other's reports at the same moment: both succeed. The janitor and estimate stay visible after the end. The unique index exists |
 | `assignments` | A janitor without the specialization, not activated, deactivated, or who already has the job is refused with `JANITOR_NOT_AVAILABLE`. The active job is paused with the right reason. A wrong `currentJanitorId` is refused with `REPORT_CHANGED`. Assigning while the janitor accepts another report leaves one active job. Two supervisors reassign two jobs in opposite directions at the same moment: neither blocks the other. The previous janitor can still open the report but take no step. A janitor who gets a report back sees it only under current jobs |
