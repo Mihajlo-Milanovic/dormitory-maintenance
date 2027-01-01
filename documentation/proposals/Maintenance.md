@@ -698,6 +698,7 @@ Notification { id, type, payload, readAt, createdAt }
 - `currentJanitorId` is `janitor.id` from the report, as it was when the supervisor opened the dialog. The server locks both janitors from the request. If someone else has the job by then, the answer is `REPORT_CHANGED`. Otherwise a job accepted a moment ago would be taken away without anyone noticing.
 - Assigning writes `job_assigned`, and reassigning `job_reassigned`. A report paused by it gets `job_paused` with the reason `urgent_job`.
 - `JobHandoverService.handOver(tx, janitorId, supervisor)` runs inside the deactivation, as described in [Jobs](#jobs). It writes `job_reassigned`, or `status_change` for a report that returns to `Waiting`. It returns a function that sends the notifications, and the deactivation calls it after the transaction. `accounts` therefore does not depend on `notifications`.
+- A reporter who is also the new or the previous janitor, or a supervisor who is told about a returned report, does not get a second notification about the new status of the same report.
 - The transaction can last up to 30 seconds, like the import. If the caller is a supervisor, it locks all janitors before anything else.
 
 | File | Action | Content |
@@ -705,12 +706,14 @@ Notification { id, type, payload, readAt, createdAt }
 | `shared/src/jobs.ts` (t), `shared/src/accounts.ts`, `shared/src/errors.ts`, `backend/src/common/app-error.ts` | Changed | Schemas, `unfinishedJobs` and the code |
 | `backend/src/maintenance/assignments.controller.ts`, `assignments.service.ts` (t) | New | The first two endpoints |
 | `backend/src/maintenance/job-handover.service.ts` (t) | New | Handing over the jobs of a janitor |
+| `backend/src/maintenance/job-changes.ts` | New | The steps that accepting, assigning and handing over have in common. `jobs.service.ts` (t) uses it too |
+| `backend/src/maintenance/available-janitors.ts` (t) | New | The only place that says who can be given a job and how busy they are |
 | `backend/src/maintenance/report-notices.ts` (t), `report-actions.ts` (t), `maintenance.module.ts` | Changed | Notifications to both janitors and the supervisors, and the action |
 | `backend/src/accounts/deactivation.service.ts` (t), `to-account.ts` (t), `accounts.module.ts`, `accounts.service.spec.ts` | Changed | Locks all janitors, then hands over the jobs. The number of unfinished jobs, counted in the same query as the account |
 | `backend/src/cli/seed.ts`, `README.md` | Changed | A second test janitor for plumbing and electrical repairs |
 | `backend/test/assignments.api-spec.ts`, `backend/test/job-handover.api-spec.ts` | New | See [Test cases](#test-cases) |
 | `frontend/src/app/state/reports/` (all files) | Changed | Janitors to choose from, and assigning |
-| `backend/test/support/reports.ts`, `frontend/e2e/support/data.ts`, `frontend/src/testing/users.ts` | Changed | Jobs of chosen janitors, removing a specialization from all other janitors, and `unfinishedJobs` |
+| `frontend/e2e/support/data.ts`, `frontend/src/testing/users.ts`, `reports.ts` | Changed | Removing a specialization from all other janitors, and `unfinishedJobs` |
 | `frontend/src/app/pages/reports/assign-dialog/`, `report-details/` | New, Changed | Choosing a janitor, with a warning if their active job will be paused |
 | `frontend/src/app/pages/accounts/account-details/` | Changed | Unfinished jobs, also in the confirmation |
 | `frontend/public/i18n/en.json`, `frontend/public/i18n/sr.json` | Changed | Texts |
