@@ -9,6 +9,7 @@ export const PASSWORD = 'dormitory';
 export interface Account {
   id: string;
   firstName: string;
+  lastName: string;
   email: string;
 }
 
@@ -55,6 +56,7 @@ export async function createAccount(options: {
   const account: Account = {
     id: randomUUID(),
     firstName: 'Test',
+    lastName: options.lastName ?? 'Testić',
     email: `${test.info().project.name}-${randomBytes(4).toString('hex')}@dorm.test`,
   };
   await query(
@@ -66,7 +68,7 @@ export async function createAccount(options: {
             CASE WHEN $5 = 'deactivated' THEN now() END,
             now()
      FROM "User" seeded WHERE seeded.email = 'student@dorm.test'`,
-    [account.id, account.firstName, account.email, role, state, options.lastName ?? 'Testić'],
+    [account.id, account.firstName, account.email, role, state, account.lastName],
   );
   if (role === 'janitor') {
     await query(
@@ -138,4 +140,9 @@ export async function createExpiredActivationLink(account: Account): Promise<str
     [randomUUID(), account.id, createHash('sha256').update(token).digest('hex')],
   );
   return `/activate#token=${token}`;
+}
+
+/** From now on, only janitors created later take these repairs. */
+export async function removeSpecialization(category: Category): Promise<void> {
+  await query('DELETE FROM "JanitorSpecialization" WHERE category = $1::"Category"', [category]);
 }

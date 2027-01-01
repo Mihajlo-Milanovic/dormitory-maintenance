@@ -29,6 +29,7 @@ export const testAccount: Account = {
   activated: true,
   emailNotSent: false,
   specializations: ['plumbing', 'heating'],
+  unfinishedJobs: 0,
   room: null,
 };
 
@@ -37,6 +38,7 @@ export const testStudent: Account = {
   id: '11',
   role: 'student',
   specializations: null,
+  unfinishedJobs: null,
   room: { id: ROOM_ID, number: '204' },
 };
 

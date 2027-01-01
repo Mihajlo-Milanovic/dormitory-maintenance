@@ -2,6 +2,8 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import {
   pagingSchema,
+  type AssignJob,
+  type AvailableJanitor,
   type CancelReport,
   type ChangeCategory,
   type ChangeSeverity,
@@ -60,6 +62,15 @@ export class ReportsApi {
 
   finish(id: string, body: JobStep): Observable<ReportDetails> {
     return this.http.post<ReportDetails>(`/api/reports/${id}/finish`, body);
+  }
+
+  /** Who can get the job. */
+  janitors(id: string): Observable<AvailableJanitor[]> {
+    return this.http.get<AvailableJanitor[]>(`/api/reports/${id}/janitors`);
+  }
+
+  assign(id: string, body: AssignJob): Observable<ReportDetails> {
+    return this.http.post<ReportDetails>(`/api/reports/${id}/assign`, body);
   }
 
   setEstimate(id: string, body: SetEstimate): Observable<ReportDetails> {

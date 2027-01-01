@@ -1,0 +1,18 @@
+mat-dialog-content {
+  display: grid;
+  gap: 4px;
+}
+
+// Always there, so that the dialog does not move when the list arrives.
+.progress {
+  height: 4px;
+  margin-bottom: 4px;
+}
+
+p {
+  margin: 0 0 12px;
+}
+
+mat-form-field {
+  min-width: 0;
+}

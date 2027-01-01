@@ -76,6 +76,11 @@
           {{ 'reports.actions.estimate' | transloco }}
         </button>
       }
+      @if (report.actions.includes('assign')) {
+        <button matButton="filled" type="button" [disabled]="changing()" (click)="assign(report)">
+          {{ (report.janitor ? 'reports.reassign' : 'reports.actions.assign') | transloco }}
+        </button>
+      }
       @if (report.actions.includes('edit')) {
         <a matButton="filled" [routerLink]="['/reports', report.id, 'edit']">{{
           'reports.actions.edit' | transloco

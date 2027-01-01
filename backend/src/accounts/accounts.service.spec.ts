@@ -19,6 +19,7 @@ const saved = {
   createdAt: new Date(),
   specializations: [],
   emailTokens: [],
+  _count: { jobs: 0 },
   roomAssignments: [],
 };
 const link = { id: 'link', url: 'https://dorm.example/activate#token=secret' };

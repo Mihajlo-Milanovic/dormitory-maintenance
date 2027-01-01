@@ -61,6 +61,29 @@ export const loadReport = createEffect(
   { functional: true },
 );
 
+export const loadJanitors = createEffect(
+  (actions = inject(Actions), api = inject(ReportsApi)) =>
+    actions.pipe(
+      ofType(ReportsActions.loadJanitors),
+      switchMap(({ id }) =>
+        api.janitors(id).pipe(
+          map((janitors) => ReportsActions.janitorsLoaded({ janitors })),
+          catchError((error: unknown) =>
+            of(
+              ReportsActions.loadJanitorsFailed({
+                id,
+                error: errorText(error),
+                outdated: isOutdated(error),
+              }),
+            ),
+          ),
+          whileLoggedIn(actions),
+        ),
+      ),
+    ),
+  { functional: true },
+);
+
 export const save = createEffect(
   (actions = inject(Actions), api = inject(ReportsApi)) =>
     actions.pipe(
@@ -93,6 +116,7 @@ type Change = ReturnType<
   | typeof ReportsActions.start
   | typeof ReportsActions.finish
   | typeof ReportsActions.setEstimate
+  | typeof ReportsActions.assign
 >;
 
 function request(api: ReportsApi, action: Change): Observable<ReportDetails> {
@@ -112,6 +136,10 @@ function request(api: ReportsApi, action: Change): Observable<ReportDetails> {
       return api.finish(id, { comment });
     case ReportsActions.setEstimate.type:
       return api.setEstimate(id, { value: action.value, unit: action.unit, comment });
+    case ReportsActions.assign.type: {
+      const { janitorId, currentJanitorId } = action;
+      return api.assign(id, { janitorId, currentJanitorId, comment });
+    }
   }
 }
 
@@ -126,6 +154,7 @@ export const change = createEffect(
         ReportsActions.start,
         ReportsActions.finish,
         ReportsActions.setEstimate,
+        ReportsActions.assign,
       ),
       exhaustMap((action) =>
         request(api, action).pipe(
@@ -152,7 +181,7 @@ export const change = createEffect(
 export const reloadOutdated = createEffect(
   (actions = inject(Actions)) =>
     actions.pipe(
-      ofType(ReportsActions.changeFailed),
+      ofType(ReportsActions.changeFailed, ReportsActions.loadJanitorsFailed),
       filter(({ outdated }) => outdated),
       map(({ id }) => ReportsActions.loadReport({ id })),
     ),

@@ -4,6 +4,7 @@ import type { EmailTokenService } from '../auth/email-token.service.js';
 import type { SessionService } from '../auth/session.service.js';
 import { Clock } from '../common/clock.js';
 import type { User } from '../generated/prisma/client.js';
+import type { JobHandoverService } from '../maintenance/job-handover.service.js';
 import type { PrismaService } from '../prisma/prisma.service.js';
 import type { RoomAssignmentsService } from '../rooms/room-assignments.service.js';
 import type { AccountsService } from './accounts.service.js';
@@ -21,6 +22,9 @@ const endAll = vi.fn();
 const sendLink = vi.fn();
 const assign = vi.fn();
 const close = vi.fn();
+const lockJanitors = vi.fn();
+const handOver = vi.fn();
+const notify = vi.fn();
 
 const tx = {
   $queryRaw: vi.fn(),
@@ -32,6 +36,7 @@ const service = new DeactivationService(
   { invalidateAll, create: createLink } as unknown as EmailTokenService,
   { endAll } as unknown as SessionService,
   { assign, close } as unknown as RoomAssignmentsService,
+  { lockJanitors, handOver } as unknown as JobHandoverService,
   { get: vi.fn(), sendLink } as unknown as AccountsService,
 );
 
@@ -45,6 +50,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   saved({});
   update.mockResolvedValue(target);
+  handOver.mockResolvedValue(notify);
 });
 
 test('deactivating ends links and sessions and is logged with both ids', async () => {
@@ -57,11 +63,24 @@ test('deactivating ends links and sessions and is logged with both ids', async (
   expect(log).toHaveBeenCalledExactlyOnceWith('Account user was deactivated by caller.');
 });
 
+test('jobs are handed over after the janitor is saved as deactivated', async () => {
+  const supervisor = { id: 'caller', role: 'janitor_supervisor' } as User;
+  await service.deactivate(supervisor, 'user');
+
+  expect(handOver).toHaveBeenCalledExactlyOnceWith(tx, 'user', supervisor);
+  const order = [lockJanitors, findUniqueOrThrow, update, handOver, notify].map(
+    (step) => step.mock.invocationCallOrder[0] ?? 0,
+  );
+  expect(order).toEqual(order.toSorted((a, b) => a - b));
+  expect(order[0]).toBeGreaterThan(0);
+});
+
 test('repeating it changes and logs nothing', async () => {
   saved({ deactivatedAt: new Date() });
   await service.deactivate(admin, 'user');
 
   expect(update).not.toHaveBeenCalled();
+  expect(handOver).not.toHaveBeenCalled();
   expect(log).not.toHaveBeenCalled();
 });
 

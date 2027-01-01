@@ -171,22 +171,33 @@ try {
     role: 'student' as const,
   };
 
+  const secondJanitor = {
+    firstName: 'Mira',
+    lastName: 'Majstorović',
+    email: 'janitor-2@dorm.test',
+    role: 'janitor' as const,
+    passwordHash,
+    activatedAt: new Date(),
+  };
+
   const { count } = await prisma.user.createMany({
-    data: [...activated, notActivated],
+    data: [...activated, secondJanitor, notActivated],
     skipDuplicates: true, // accounts that already exist stay as they are
   });
 
-  const janitor = await prisma.user.findUnique({
-    where: { email: 'janitor@dorm.test' },
-    include: { specializations: true },
-  });
-  if (janitor?.specializations.length === 0) {
-    await prisma.janitorSpecialization.createMany({
-      data: (['plumbing', 'heating'] as const).map((category) => ({
-        janitorId: janitor.id,
-        category,
-      })),
+  for (const [email, categories] of [
+    [emailOf('janitor'), ['plumbing', 'heating']],
+    [secondJanitor.email, ['plumbing', 'electrical']],
+  ] as const) {
+    const janitor = await prisma.user.findUnique({
+      where: { email },
+      include: { specializations: true },
     });
+    if (janitor?.specializations.length === 0) {
+      await prisma.janitorSpecialization.createMany({
+        data: categories.map((category) => ({ janitorId: janitor.id, category })),
+      });
+    }
   }
 
   if ((await prisma.room.count()) === 0) {

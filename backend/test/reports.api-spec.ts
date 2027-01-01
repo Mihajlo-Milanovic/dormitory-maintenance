@@ -146,7 +146,9 @@ describe('who can open a report', () => {
   test('the supervisor sees everything, but cannot edit or cancel for the reporter', async () => {
     const { id } = await createReport(app(), ana.user.id);
 
-    expect(await get(nada, id)).toMatchObject({ actions: ['change_severity', 'change_category'] });
+    expect(await get(nada, id)).toMatchObject({
+      actions: ['change_severity', 'change_category', 'assign'],
+    });
     expect(await ACTIONS.edit?.(nada, id)).toEqual({ http: 403, code: 'FORBIDDEN' });
     expect(await ACTIONS.cancel?.(nada, id)).toEqual({ http: 403, code: 'FORBIDDEN' });
   });

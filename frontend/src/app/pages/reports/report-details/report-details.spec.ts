@@ -37,7 +37,7 @@ const dialogData = () =>
 
 const forSupervisor: Details = {
   ...testReportDetails,
-  actions: ['change_severity', 'change_category'],
+  actions: ['change_severity', 'change_category', 'assign'],
 };
 
 test('loads and shows the report with its history', async () => {
@@ -118,6 +118,23 @@ test('a janitor enters the estimated time', async () => {
   expect(page.dispatch).toHaveBeenLastCalledWith(
     ReportsActions.setEstimate({ id: '20', ...estimate }),
   );
+});
+
+test.each([
+  ['Assign a janitor', forSupervisor],
+  ['Give to another janitor', { ...testJob, actions: forSupervisor.actions }],
+])('the supervisor can choose "%s"', async (label, report) => {
+  const page = await open(report, testManager);
+  expect(page.controls).toEqual(['All reports', label, 'Change severity', 'Change category']);
+  answerDialog(undefined);
+  await page.click(label);
+  expect(page.dispatch).toHaveBeenCalledTimes(1); // only loading
+
+  const answer = { janitorId: '6', currentJanitorId: report.janitor?.id ?? null, comment: null };
+  answerDialog(answer);
+  await page.click(label);
+  expect(openDialog.mock.lastCall?.[1]).toMatchObject({ data: report });
+  expect(page.dispatch).toHaveBeenLastCalledWith(ReportsActions.assign({ id: '20', ...answer }));
 });
 
 test('the supervisor changes the severity', async () => {

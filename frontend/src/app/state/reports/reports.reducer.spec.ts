@@ -1,4 +1,4 @@
-import { testReport, testReportDetails } from '../../../testing/reports';
+import { testAvailableJanitor, testReport, testReportDetails } from '../../../testing/reports';
 import { ReportsActions } from './reports.actions';
 import { initialReportsState as start, reportsReducer } from './reports.reducer';
 
@@ -55,4 +55,16 @@ test('a change replaces the open report, but not another one', () => {
   const failed = ReportsActions.changeFailed({ id: report.id, error, outdated: false });
   expect(reportsReducer(waiting, failed)).toEqual(open);
   expect(reportsReducer(waiting, ReportsActions.jobTaken({ error }))).toEqual(open);
+});
+
+test('an earlier list of janitors is never shown', () => {
+  const janitors = [testAvailableJanitor];
+  const loaded = reportsReducer(start, ReportsActions.janitorsLoaded({ janitors }));
+  expect(loaded.janitors).toEqual(janitors);
+
+  const again = reportsReducer(loaded, ReportsActions.loadJanitors({ id: '20' }));
+  expect(again).toMatchObject({ janitors: null, janitorsError: null });
+  const failure = { id: '20', error, outdated: false };
+  const failed = reportsReducer(again, ReportsActions.loadJanitorsFailed(failure));
+  expect(failed).toMatchObject({ janitors: null, janitorsError: error });
 });

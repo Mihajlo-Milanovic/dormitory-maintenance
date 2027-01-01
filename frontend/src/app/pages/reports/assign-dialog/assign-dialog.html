@@ -1,0 +1,64 @@
+<form [formRoot]="form">
+  <h2 mat-dialog-title>
+    {{ (report.janitor ? 'reports.reassign' : 'reports.actions.assign') | transloco }}
+  </h2>
+  <mat-dialog-content>
+    <div class="progress">
+      @if (!janitors() && !error()) {
+        <mat-progress-bar
+          mode="indeterminate"
+          [attr.aria-label]="'reports.actions.assign' | transloco"
+        />
+      }
+    </div>
+    <div aria-live="polite">
+      @if (error(); as error) {
+        <p class="error-text">{{ error.key | transloco: error.params }}</p>
+      } @else if (janitors()?.length === 0) {
+        <p>{{ 'reports.assignEmpty' | transloco }}</p>
+      }
+    </div>
+    @if (janitors()?.length) {
+      <mat-form-field>
+        <mat-label>{{ 'reports.janitor' | transloco }}</mat-label>
+        <mat-select [formField]="form.janitorId">
+          <mat-select-trigger
+            >{{ chosen()?.firstName }} {{ chosen()?.lastName }}</mat-select-trigger
+          >
+          @for (janitor of janitors(); track janitor.id) {
+            <mat-option [value]="janitor.id"
+              >{{ janitor.firstName }} {{ janitor.lastName }} ({{
+                'reports.janitorJobs' | transloco: { count: janitor.unfinishedJobs }
+              }})</mat-option
+            >
+          }
+        </mat-select>
+        <mat-error>{{ fieldErrorKey(form.janitorId()) | transloco }}</mat-error>
+      </mat-form-field>
+      <div aria-live="polite">
+        @if (chosen(); as janitor) {
+          @if (janitor.hasActiveJob) {
+            <p>
+              {{
+                'reports.assignPauses'
+                  | transloco: { name: janitor.firstName + ' ' + janitor.lastName }
+              }}
+            </p>
+          }
+        }
+      </div>
+      <mat-form-field subscriptSizing="dynamic">
+        <mat-label>{{ 'comments.label' | transloco }}</mat-label>
+        <textarea matInput rows="3" [formField]="form.comment"></textarea>
+        <mat-hint>{{ 'comments.hint' | transloco }}</mat-hint>
+        <mat-error>{{ fieldErrorKey(form.comment()) | transloco }}</mat-error>
+      </mat-form-field>
+    }
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button matButton type="button" mat-dialog-close>{{ 'common.cancel' | transloco }}</button>
+    @if (janitors()?.length) {
+      <button matButton="filled" type="submit">{{ 'reports.save' | transloco }}</button>
+    }
+  </mat-dialog-actions>
+</form>

@@ -1,4 +1,4 @@
-import type { Report, ReportDetails, ReportEvent } from '@dormitory/shared';
+import type { AvailableJanitor, Report, ReportDetails, ReportEvent } from '@dormitory/shared';
 
 const ana = { firstName: 'Ana', lastName: 'Ilić' };
 
@@ -13,6 +13,14 @@ export const testReport: Report = {
   reporter: ana,
   janitor: null,
   estimate: null,
+};
+
+export const testAvailableJanitor: AvailableJanitor = {
+  id: '0b8f6a52-6a3c-4e0c-9a5e-3f0f5b1c2d3f',
+  firstName: 'Mira',
+  lastName: 'Mirić',
+  unfinishedJobs: 0,
+  hasActiveJob: false,
 };
 
 export const testEvent: ReportEvent = {
