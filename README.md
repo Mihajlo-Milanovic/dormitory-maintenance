@@ -55,7 +55,7 @@ You need Node.js 24.2 or newer and Docker.
 | `admin@dorm.test` | Administrator |
 | `new-student@dorm.test` | Student who has not activated the account. Try to log in to request a link, then open it from http://localhost:8025 |
 
-It also creates 12 rooms on 3 floors. Both students live in room 204. There are also 6 maintenance reports from different users.
+It also creates 12 rooms on 3 floors. Both students live in room 204. There are also 7 maintenance reports from different users. The janitor is working on one of them and has paused another.
 
 If the application reports an error after you download new changes, the tables may have changed. Run `npm run db:reset` and `npm run db:seed` again.
 
