@@ -24,7 +24,11 @@ test('the reporter can edit and cancel only a waiting report', () => {
 
 test('the supervisor can change the severity and category until the end', () => {
   for (const status of REPORT_STATUSES.slice(0, 5)) {
-    expect(actionsFor(nada, report(status))).toEqual(['change_severity', 'change_category']);
+    expect(actionsFor(nada, report(status))).toEqual([
+      'change_severity',
+      'change_category',
+      'assign',
+    ]);
   }
   for (const status of ['finished', 'cancelled'] as const) {
     expect(actionsFor(nada, report(status))).toEqual([]);
@@ -38,6 +42,7 @@ test('a supervisor who is also the reporter can do both', () => {
     'cancel',
     'change_severity',
     'change_category',
+    'assign',
   ]);
 });
 

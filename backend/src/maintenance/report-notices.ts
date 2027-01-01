@@ -19,14 +19,18 @@ export async function aboutNewReport(
   return [created(report, recipients)];
 }
 
-/** The reporter follows the repair, so they are told about every new status. */
+/**
+ * The reporter follows the repair, so they are told about every new status, unless the same action
+ * already tells them something else about the report.
+ */
 export async function aboutNewStatus(
   tx: Prisma.TransactionClient,
   before: MaintenanceReport,
   after: MaintenanceReport,
   actorId: string,
+  alreadyTold: readonly string[] = [],
 ): Promise<NewNotification[]> {
-  if (after.status === before.status) {
+  if (after.status === before.status || alreadyTold.includes(after.reporterId)) {
     return [];
   }
   const { id: reportId, title, status, reporterId } = after;
@@ -36,6 +40,45 @@ export async function aboutNewStatus(
       payload: { reportId, title, status },
       recipients: await findUsers(tx, actorId, { id: reporterId }),
     },
+  ];
+}
+
+/** Someone else gave a report to a janitor, and maybe took it from another one. */
+export async function aboutGivenJob(
+  tx: Prisma.TransactionClient,
+  before: MaintenanceReport,
+  after: MaintenanceReport,
+  { janitorId, previousId }: { janitorId: string; previousId: string | null },
+  actorId: string,
+): Promise<NewNotification[]> {
+  const payload = { reportId: after.id, title: after.title };
+  const assigned = await findUsers(tx, actorId, { id: janitorId });
+  const takenAway = previousId ? await findUsers(tx, actorId, { id: previousId }) : [];
+  return [
+    { type: 'job_assigned', payload, recipients: assigned },
+    { type: 'job_taken_away', payload, recipients: takenAway },
+    ...(await aboutNewStatus(tx, before, after, actorId, [...assigned, ...takenAway])),
+  ];
+}
+
+/**
+ * Nobody was free, so the report waits again. Whoever deactivated the janitor is also told, because
+ * they could not know that.
+ */
+export async function aboutReturnedReport(
+  tx: Prisma.TransactionClient,
+  before: MaintenanceReport,
+  after: MaintenanceReport,
+  actorId: string,
+): Promise<NewNotification[]> {
+  const supervisors = await findUsers(tx, null, { role: 'janitor_supervisor' });
+  return [
+    {
+      type: 'report_returned',
+      payload: { reportId: after.id, title: after.title },
+      recipients: supervisors,
+    },
+    ...(await aboutNewStatus(tx, before, after, actorId, supervisors)),
   ];
 }
 
@@ -97,13 +140,14 @@ function janitorsFor(category: Category): Prisma.UserWhereInput {
   return { role: 'janitor', specializations: { some: { category } } };
 }
 
+/** Without the one who did it, if `actorId` is given, and without deactivated users. */
 async function findUsers(
   tx: Prisma.TransactionClient,
-  actorId: string,
+  actorId: string | null,
   where: Prisma.UserWhereInput,
 ): Promise<string[]> {
   const users = await tx.user.findMany({
-    where: { AND: [where, { deactivatedAt: null, id: { not: actorId } }] },
+    where: { AND: [where, { deactivatedAt: null, ...(actorId && { id: { not: actorId } }) }] },
     select: { id: true },
   });
   return users.map(({ id }) => id);

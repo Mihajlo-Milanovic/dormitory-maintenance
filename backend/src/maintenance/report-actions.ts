@@ -56,6 +56,7 @@ const RULES: Partial<Record<ReportAction, Rule>> = {
   },
   finish: { who: isJanitor, when: ['in_progress'], ownJob: true, otherwise: changed },
   estimate: { who: isJanitor, when: OPEN, ownJob: true, otherwise: changed },
+  assign: { who: isSupervisor, when: OPEN, otherwise: changed },
 };
 
 /** Why a user cannot do something with a report now, or undefined if they can. */

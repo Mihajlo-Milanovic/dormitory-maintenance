@@ -5,10 +5,14 @@ import { SessionService } from '../auth/session.service.js';
 import { AppError } from '../common/app-error.js';
 import { Clock } from '../common/clock.js';
 import type { Prisma, User } from '../generated/prisma/client.js';
+import { JobHandoverService } from '../maintenance/job-handover.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { RoomAssignmentsService } from '../rooms/room-assignments.service.js';
 import { AccountsService } from './accounts.service.js';
 import { lockManaged } from './managed-accounts.js';
+
+/** Handing over many jobs takes longer than the usual limit for a transaction. */
+const TIMEOUT_MS = 30_000;
 
 @Injectable()
 export class DeactivationService {
@@ -20,6 +24,7 @@ export class DeactivationService {
     private readonly tokens: EmailTokenService,
     private readonly sessions: SessionService,
     private readonly assignments: RoomAssignmentsService,
+    private readonly jobs: JobHandoverService,
     private readonly accounts: AccountsService,
   ) {}
 
@@ -28,23 +33,31 @@ export class DeactivationService {
       throw new AppError('CANNOT_DEACTIVATE_SELF');
     }
 
-    const changed = await this.prisma.$transaction(async (tx) => {
-      if (caller.role === 'admin') {
-        await lockAdministrators(tx, caller);
-      }
-      const user = await lockManaged(tx, caller, id);
-      if (user.deactivatedAt) {
-        return false;
-      }
-      await tx.user.update({ where: { id }, data: { deactivatedAt: this.clock.now() } });
-      await this.tokens.invalidateAll(tx, id);
-      await this.sessions.endAll(tx, id);
-      await this.assignments.close(tx, id);
-      return true;
-    });
+    const notify = await this.prisma.$transaction(
+      async (tx) => {
+        if (caller.role === 'admin') {
+          await lockAdministrators(tx, caller);
+        }
+        if (caller.role === 'janitor_supervisor') {
+          await this.jobs.lockJanitors(tx);
+        }
+        const user = await lockManaged(tx, caller, id);
+        if (user.deactivatedAt) {
+          return undefined;
+        }
+        await tx.user.update({ where: { id }, data: { deactivatedAt: this.clock.now() } });
+        await this.tokens.invalidateAll(tx, id);
+        await this.sessions.endAll(tx, id);
+        await this.assignments.close(tx, id);
+        // Last, so that the janitor is no longer among those who can get a job.
+        return this.jobs.handOver(tx, id, caller);
+      },
+      { timeout: TIMEOUT_MS },
+    );
 
-    if (changed) {
+    if (notify) {
       this.logger.log(`Account ${id} was deactivated by ${caller.id}.`);
+      await notify();
     }
     return this.accounts.get(caller, id);
   }

@@ -1,9 +1,4 @@
-import {
-  ACTIVE_STATUSES,
-  type ReportAction,
-  type ReportDetails,
-  type SetEstimate,
-} from '@dormitory/shared';
+import type { ReportAction, ReportDetails, SetEstimate } from '@dormitory/shared';
 import { Injectable } from '@nestjs/common';
 import { AppError } from '../common/app-error.js';
 import { Clock } from '../common/clock.js';
@@ -14,10 +9,10 @@ import {
   type NewNotification,
 } from '../notifications/notifications.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { JobChanges } from './job-changes.js';
 import { requireAction } from './report-actions.js';
 import { ReportHistory } from './report-history.js';
 import { jobOf, LAST_JOB } from './report-job.js';
-import { lockReports } from './report-lock.js';
 import { aboutNewStatus } from './report-notices.js';
 import { ReportsService } from './reports.service.js';
 import { specializationsOf, visibleTo } from './visible-reports.js';
@@ -38,6 +33,7 @@ export class JobsService {
     private readonly prisma: PrismaService,
     private readonly reports: ReportsService,
     private readonly history: ReportHistory,
+    private readonly changes: JobChanges,
     private readonly notifications: NotificationsService,
     private readonly clock: Clock,
   ) {}
@@ -47,14 +43,11 @@ export class JobsService {
       if (active) {
         throw new AppError('ACTIVE_JOB_EXISTS');
       }
-      await tx.job.create({
-        data: { maintenanceReportId: id, janitorId: caller.id, createdAt: this.clock.now() },
-      });
-      return this.changeStatus(tx, caller, report, 'accepted', {
+      const after = await this.changes.give(tx, caller.id, report, caller.id, {
         eventType: 'job_accepted',
-        janitorId: caller.id,
         comment,
       });
+      return aboutNewStatus(tx, report, after, caller.id);
     });
   }
 
@@ -63,30 +56,36 @@ export class JobsService {
     return this.step(caller, id, 'start', async ({ tx, report, job, active }) => {
       // The comment is only about the chosen report, so the other one gets an explanation.
       const paused = active
-        ? await this.changeStatus(tx, caller, active, 'paused', {
-            eventType: 'job_paused',
-            pauseReason: 'other_job',
-          })
+        ? await aboutNewStatus(
+            tx,
+            active,
+            await this.changes.changeStatus(tx, caller.id, active, 'paused', {
+              eventType: 'job_paused',
+              pauseReason: 'other_job',
+            }),
+            caller.id,
+          )
         : [];
       const first = !job?.startedAt;
       if (first) {
-        await changeJob(tx, id, { startedAt: this.clock.now() });
+        await this.changes.update(tx, id, { startedAt: this.clock.now() });
       }
-      const started = await this.changeStatus(tx, caller, report, 'in_progress', {
+      const after = await this.changes.changeStatus(tx, caller.id, report, 'in_progress', {
         eventType: first ? 'job_started' : 'job_resumed',
         comment,
       });
-      return [...paused, ...started];
+      return [...paused, ...(await aboutNewStatus(tx, report, after, caller.id))];
     });
   }
 
   finish(caller: User, id: string, comment: string | null): Promise<ReportDetails> {
     return this.step(caller, id, 'finish', async ({ tx, report }) => {
-      await changeJob(tx, id, { endedAt: this.clock.now() });
-      return this.changeStatus(tx, caller, report, 'finished', {
+      await this.changes.end(tx, id);
+      const after = await this.changes.changeStatus(tx, caller.id, report, 'finished', {
         eventType: 'job_finished',
         comment,
       });
+      return aboutNewStatus(tx, report, after, caller.id);
     });
   }
 
@@ -101,7 +100,7 @@ export class JobsService {
         return [];
       }
       const estimate = { estimateValue: value, estimateUnit: unit };
-      await changeJob(tx, id, estimate);
+      await this.changes.update(tx, id, estimate);
       await this.history.record(tx, {
         reportId: id,
         actorId: caller.id,
@@ -131,20 +130,8 @@ export class JobsService {
       if (deactivatedAt) {
         throw new AppError('NOT_LOGGED_IN');
       }
-      const other = await tx.maintenanceReport.findFirst({
-        where: {
-          id: { not: id },
-          status: { in: [...ACTIVE_STATUSES] },
-          jobs: { some: { janitorId: caller.id, endedAt: null } },
-        },
-        select: { id: true },
-      });
-      await lockReports(tx, other ? [id, other.id] : [id]);
-
+      const active = await this.changes.lockWithActive(tx, id, caller.id);
       const report = await this.find(tx, caller, id, action);
-      const active = other
-        ? await tx.maintenanceReport.findUniqueOrThrow({ where: { id: other.id } })
-        : null;
       return this.notifications.save(tx, await work({ tx, report, job: jobOf(report), active }));
     });
     await this.notifications.deliver(saved);
@@ -167,38 +154,4 @@ export class JobsService {
     requireAction({ ...caller, specializations }, report, action);
     return report;
   }
-
-  /** Changes the status, writes it into the history and prepares the notification about it. */
-  private async changeStatus(
-    tx: Prisma.TransactionClient,
-    caller: User,
-    report: MaintenanceReport,
-    status: MaintenanceReport['status'],
-    event: Pick<
-      Prisma.MaintenanceReportEventUncheckedCreateInput,
-      'eventType' | 'janitorId' | 'pauseReason' | 'comment'
-    >,
-  ): Promise<NewNotification[]> {
-    const after = await tx.maintenanceReport.update({
-      where: { id: report.id },
-      data: { status },
-    });
-    await this.history.record(tx, {
-      reportId: report.id,
-      actorId: caller.id,
-      fromStatus: report.status,
-      toStatus: status,
-      ...event,
-    });
-    return aboutNewStatus(tx, report, after, caller.id);
-  }
-}
-
-/** Changes the current job of a report. */
-async function changeJob(
-  tx: Prisma.TransactionClient,
-  reportId: string,
-  data: Prisma.JobUncheckedUpdateManyInput,
-): Promise<void> {
-  await tx.job.updateMany({ where: { maintenanceReportId: reportId, endedAt: null }, data });
 }

@@ -1,6 +1,8 @@
 import { beforeEach, expect, test, vi } from 'vitest';
 import type { MaintenanceReport, Prisma } from '../generated/prisma/client.js';
 import {
+  aboutGivenJob,
+  aboutReturnedReport,
   aboutNewCategory,
   aboutNewReport,
   aboutNewSeverity,
@@ -74,6 +76,49 @@ test('the reporter hears about a new status', async () => {
   ]);
   expect(findMany).toHaveBeenCalledExactlyOnceWith({
     where: { AND: [{ id: 'ana' }, { deactivatedAt: null, id: { not: 'dragan' } }] },
+    select: { id: true },
+  });
+});
+
+const only = (id: string) => [{ id }];
+
+test('both janitors and the reporter hear about a given job', async () => {
+  findMany
+    .mockResolvedValueOnce(only('mira'))
+    .mockResolvedValueOnce(only('dragan'))
+    .mockResolvedValueOnce(only('ana'));
+  const accepted: MaintenanceReport = { ...report, status: 'accepted' };
+  const paused: MaintenanceReport = { ...report, status: 'paused' };
+  const jobs = { janitorId: 'mira', previousId: 'dragan' };
+
+  expect(await aboutGivenJob(tx, paused, accepted, jobs, 'nada')).toMatchObject([
+    { type: 'job_assigned', recipients: ['mira'] },
+    { type: 'job_taken_away', recipients: ['dragan'] },
+    { type: 'report_status_changed', recipients: ['ana'] },
+  ]);
+});
+
+test('a reporter who gets or loses the job is told only that', async () => {
+  const accepted: MaintenanceReport = { ...report, status: 'accepted' };
+  findMany.mockResolvedValueOnce(only('ana'));
+  expect(
+    await aboutGivenJob(tx, report, accepted, { janitorId: 'ana', previousId: null }, 'nada'),
+  ).toMatchObject([
+    { type: 'job_assigned', recipients: ['ana'] },
+    { type: 'job_taken_away', recipients: [] },
+  ]);
+});
+
+test('every supervisor hears about a returned report, also the one who caused it', async () => {
+  const paused: MaintenanceReport = { ...report, status: 'paused' };
+  findMany.mockResolvedValueOnce(only('nada')).mockResolvedValueOnce(only('ana'));
+
+  expect(await aboutReturnedReport(tx, paused, report, 'nada')).toMatchObject([
+    { type: 'report_returned', recipients: ['nada'] },
+    { type: 'report_status_changed', payload: { status: 'waiting' }, recipients: ['ana'] },
+  ]);
+  expect(findMany).toHaveBeenNthCalledWith(1, {
+    where: { AND: [{ role: 'janitor_supervisor' }, { deactivatedAt: null }] },
     select: { id: true },
   });
 });

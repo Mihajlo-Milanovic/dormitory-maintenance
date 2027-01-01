@@ -2,6 +2,7 @@ import { beforeEach, expect, test, vi } from 'vitest';
 import type { User } from '../generated/prisma/client.js';
 import type { NotificationsService } from '../notifications/notifications.service.js';
 import type { PrismaService } from '../prisma/prisma.service.js';
+import { JobChanges } from './job-changes.js';
 import { JobsService } from './jobs.service.js';
 import type { ReportHistory } from './report-history.js';
 import type { ReportsService } from './reports.service.js';
@@ -32,10 +33,12 @@ const tx = {
   },
   job: { create: createJob, updateMany: updateJob },
 };
+const history = { record } as unknown as ReportHistory;
 const service = new JobsService(
   { $transaction: (work: (client: unknown) => unknown) => work(tx) } as unknown as PrismaService,
   { get: vi.fn().mockResolvedValue('details') } as unknown as ReportsService,
-  { record } as unknown as ReportHistory,
+  history,
+  new JobChanges(history, { now: () => now }),
   { save, deliver } as unknown as NotificationsService,
   { now: () => now },
 );

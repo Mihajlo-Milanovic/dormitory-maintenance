@@ -25,6 +25,7 @@ export const WITH_UNSENT_EMAIL = {
 /** Everything `toAccount` needs. */
 export const ACCOUNT_DETAILS = {
   specializations: { select: { category: true } },
+  _count: { select: { jobs: { where: { endedAt: null } } } },
   emailTokens: { where: UNSENT_LINK, select: { id: true }, take: 1 },
   roomAssignments: {
     where: { to: null },
@@ -54,6 +55,7 @@ export function toAccount(user: UserWithDetails): Account {
     // Always in the same order
     specializations:
       role === 'janitor' ? CATEGORIES.filter((category) => chosen.includes(category)) : null,
+    unfinishedJobs: role === 'janitor' ? user._count.jobs : null,
     room: user.roomAssignments[0]?.room ?? null,
   };
 }

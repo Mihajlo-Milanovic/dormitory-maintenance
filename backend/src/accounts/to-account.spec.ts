@@ -15,6 +15,7 @@ const user = {
   deactivatedAt: null,
   specializations: [],
   emailTokens: [],
+  _count: { jobs: 0 },
   roomAssignments: [],
 };
 const now = new Date();
@@ -33,6 +34,7 @@ test('the password hash is not in the answer', () => {
     activated: false,
     emailNotSent: false,
     specializations: null,
+    unfinishedJobs: null,
     room: null,
   });
 });
@@ -59,4 +61,11 @@ test('specializations of a janitor are always in the same order', () => {
     'plumbing',
     'other',
   ]);
+});
+
+test('unfinished jobs are counted only for a janitor', () => {
+  const _count = { jobs: 2 };
+
+  expect(toAccount({ ...user, role: 'janitor', _count }).unfinishedJobs).toBe(2);
+  expect(toAccount({ ...user, role: 'porter', _count }).unfinishedJobs).toBeNull();
 });
