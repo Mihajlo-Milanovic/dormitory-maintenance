@@ -24,6 +24,11 @@ export const reportsRoutes: Routes = [
           import('./report-details/report-details').then((file) => file.ReportDetails),
       },
       { path: ':id/edit', loadComponent: loadForm },
+      {
+        path: ':id/supplies',
+        canActivate: [loggedIn(['janitor'])],
+        loadComponent: () => import('./supply-form/supply-form').then((file) => file.SupplyForm),
+      },
     ],
   },
 ];

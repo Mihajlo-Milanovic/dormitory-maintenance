@@ -1,0 +1,72 @@
+<h1>{{ 'menu.supplyRequests' | transloco }}</h1>
+
+<div class="progress">
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate" [attr.aria-label]="'menu.supplyRequests' | transloco" />
+  }
+</div>
+
+<div aria-live="polite">
+  @if (error(); as error) {
+    <p class="error-text">{{ error.key | transloco: error.params }}</p>
+  } @else if (list()?.total === 0) {
+    <p>{{ 'supplies.empty' | transloco }}</p>
+  }
+</div>
+
+@if (list(); as list) {
+  <div class="requests">
+    @for (request of list.items; track request.id) {
+      <article>
+        <h2>
+          <a [routerLink]="['/reports', request.report.id]">{{ request.report.title }}</a>
+        </h2>
+        <p>
+          {{ request.report.location }} · {{ 'reports.severity' | transloco }}:
+          {{ 'reports.severities.' + request.report.severity | transloco }}
+        </p>
+        <app-supply-details [request]="request" />
+        <div class="buttons">
+          @if (request.status === 'ordered') {
+            <button
+              matButton="filled"
+              type="button"
+              [disabled]="changing()"
+              (click)="deliver(request)"
+            >
+              {{ 'supplies.deliver' | transloco }}
+            </button>
+          }
+          <button
+            type="button"
+            [matButton]="request.status === 'ordered' ? 'outlined' : 'filled'"
+            [disabled]="changing()"
+            (click)="order(request)"
+          >
+            {{
+              (request.status === 'ordered' ? 'supplies.changeDate' : 'supplies.order') | transloco
+            }}
+          </button>
+          <button
+            matButton="outlined"
+            type="button"
+            [disabled]="changing()"
+            (click)="reject(request)"
+          >
+            {{ 'supplies.reject' | transloco }}
+          </button>
+        </div>
+      </article>
+    }
+  </div>
+
+  @if (list.total > 0) {
+    <mat-paginator
+      [length]="list.total"
+      [pageIndex]="query().page - 1"
+      [pageSize]="query().pageSize"
+      [pageSizeOptions]="pageSizes"
+      (page)="turnPage($event)"
+    />
+  }
+}

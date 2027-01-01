@@ -4,7 +4,7 @@ import type { Me, ReportDetails as Details } from '@dormitory/shared';
 import { of } from 'rxjs';
 import { TestPage } from '../../../../testing/page';
 import { testMessage } from '../../../../testing/notifications';
-import { testJob, testReportDetails } from '../../../../testing/reports';
+import { testJob, testReportDetails, testSupplyRequest } from '../../../../testing/reports';
 import { testJanitor, testManager, testUser } from '../../../../testing/users';
 import type { CommentDialogData } from '../../../shared/comment-dialog/comment-dialog';
 import { NotificationsActions } from '../../../state/notifications/notifications.actions';
@@ -135,6 +135,18 @@ test.each([
   await page.click(label);
   expect(openDialog.mock.lastCall?.[1]).toMatchObject({ data: report });
   expect(page.dispatch).toHaveBeenLastCalledWith(ReportsActions.assign({ id: '20', ...answer }));
+});
+
+test('supplies are requested on another page, and shown here', async () => {
+  const page = await open({
+    ...testJob,
+    actions: ['request_supplies'],
+    supplyRequests: [testSupplyRequest],
+  });
+
+  expect(page.addresses).toContain('/reports/20/supplies');
+  expect(page.text).toContain('Supplies');
+  expect(page.text).toContain('Washer');
 });
 
 test('the supervisor changes the severity', async () => {

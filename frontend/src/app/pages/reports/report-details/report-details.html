@@ -66,6 +66,11 @@
           {{ 'reports.actions.finish' | transloco }}
         </button>
       }
+      @if (report.actions.includes('request_supplies')) {
+        <a matButton="outlined" [routerLink]="['/reports', report.id, 'supplies']">{{
+          'reports.actions.request_supplies' | transloco
+        }}</a>
+      }
       @if (report.actions.includes('estimate')) {
         <button
           matButton="outlined"
@@ -112,6 +117,13 @@
         </button>
       }
     </div>
+  }
+
+  @if (report.supplyRequests.length > 0) {
+    <section>
+      <h2>{{ 'supplies.title' | transloco }}</h2>
+      <app-report-supplies [requests]="report.supplyRequests" />
+    </section>
   }
 
   <section>

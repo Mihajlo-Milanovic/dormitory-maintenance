@@ -1,0 +1,16 @@
+<form [formRoot]="form">
+  <h2 mat-dialog-title>{{ 'supplies.orderTitle' | transloco }}</h2>
+  <mat-dialog-content>
+    <mat-form-field>
+      <mat-label>{{ 'supplies.expectedAt' | transloco }}</mat-label>
+      <input matInput type="date" [attr.min]="today" [formField]="form.expectedAt" />
+      <mat-error>{{ fieldErrorKey(form.expectedAt()) | transloco }}</mat-error>
+    </mat-form-field>
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button matButton type="button" mat-dialog-close>{{ 'common.cancel' | transloco }}</button>
+    <button matButton="filled" type="submit">
+      {{ (current ? 'reports.save' : 'supplies.order') | transloco }}
+    </button>
+  </mat-dialog-actions>
+</form>

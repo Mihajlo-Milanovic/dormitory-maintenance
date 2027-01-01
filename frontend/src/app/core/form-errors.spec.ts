@@ -53,3 +53,20 @@ test('other errors do not belong to a field', () => {
     text: { key: 'errors.INVALID_CREDENTIALS', params: {} },
   });
 });
+
+test('a field inside a list is found', () => {
+  const model = signal({ items: [{ name: 'Washer' }, { name: 'Pipe' }] });
+  const list = TestBed.runInInjectionContext(() => form(model));
+  const error = refused([{ field: 'items.1.name', code: 'TOO_LONG' }]);
+  const { fields, text } = formErrors(list, error);
+
+  expect(fields).toHaveLength(1);
+  expect(fields[0]?.fieldTree).toBe(list.items[1]?.name);
+  expect(text).toBeUndefined();
+
+  const unknown = refused([{ field: 'items.5.name', code: 'TOO_LONG' }]);
+  expect(formErrors(list, unknown)).toMatchObject({
+    fields: [],
+    text: { key: 'errors.VALIDATION_FAILED' },
+  });
+});

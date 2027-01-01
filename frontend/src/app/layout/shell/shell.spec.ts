@@ -11,7 +11,7 @@ import { Shell } from './shell';
 
 test.each([
   [testUser, ['Home', 'My reports', 'Settings']],
-  [testManager, ['Home', 'My reports', 'All reports', 'Accounts', 'Settings']],
+  [testManager, ['Home', 'My reports', 'All reports', 'Supply requests', 'Accounts', 'Settings']],
   [testJanitor, ['Home', 'My reports', 'Jobs', 'Settings']],
   [testDormManager, ['Home', 'My reports', 'Accounts', 'Rooms', 'Settings']],
 ])('shows the menu of the role and logs out', async (user, menu) => {

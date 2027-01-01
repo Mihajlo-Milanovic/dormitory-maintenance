@@ -1,0 +1,55 @@
+h1 {
+  margin: 8px 0;
+  font: var(--mat-sys-headline-medium);
+}
+
+// The space is always there, so that the list does not move while loading.
+.progress {
+  height: 4px;
+  margin: 8px 0;
+}
+
+.requests {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr));
+  gap: 12px;
+}
+
+article {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--mat-sys-surface-container-low);
+  overflow-wrap: anywhere; // long titles and names
+}
+
+h2,
+p {
+  margin: 0;
+}
+
+h2 {
+  font: var(--mat-sys-title-medium);
+
+  a {
+    color: var(--mat-sys-primary);
+  }
+}
+
+article > p {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: auto; // in one line with the buttons of the next request
+  padding-top: 8px;
+}
+
+mat-paginator {
+  background: transparent;
+}

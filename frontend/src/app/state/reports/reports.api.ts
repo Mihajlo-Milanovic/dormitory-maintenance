@@ -12,6 +12,7 @@ import {
   type ReportDetails,
   type ReportList,
   type ReportQuery,
+  type RequestSupplies,
   type SetEstimate,
   type UpdateReport,
 } from '@dormitory/shared';
@@ -62,6 +63,10 @@ export class ReportsApi {
 
   finish(id: string, body: JobStep): Observable<ReportDetails> {
     return this.http.post<ReportDetails>(`/api/reports/${id}/finish`, body);
+  }
+
+  requestSupplies(id: string, data: RequestSupplies): Observable<ReportDetails> {
+    return this.http.post<ReportDetails>(`/api/reports/${id}/supply-requests`, data);
   }
 
   /** Who can get the job. */

@@ -49,6 +49,14 @@ export const routes: Routes = [
         loadChildren: () => import('./pages/jobs/jobs.routes').then((file) => file.jobsRoutes),
       },
       {
+        path: 'supply-requests',
+        canActivate: [loggedIn(['janitor_supervisor'])],
+        loadChildren: () =>
+          import('./pages/supply-requests/supply-requests.routes').then(
+            (file) => file.supplyRequestsRoutes,
+          ),
+      },
+      {
         path: 'notifications',
         loadChildren: () =>
           import('./pages/notifications/notifications.routes').then(

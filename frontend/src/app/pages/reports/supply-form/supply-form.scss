@@ -1,0 +1,44 @@
+h1 {
+  margin: 8px 0 16px;
+  font: var(--mat-sys-headline-medium);
+}
+
+p {
+  max-width: 600px;
+  overflow-wrap: anywhere;
+}
+
+form {
+  display: grid;
+  gap: 16px;
+  max-width: 600px;
+}
+
+fieldset {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 12px;
+  min-width: 0;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 12px;
+}
+
+mat-form-field {
+  min-width: 0;
+}
+
+.name {
+  grid-column: 1 / -1;
+}
+
+fieldset button,
+.add {
+  justify-self: start;
+}
+
+.buttons {
+  display: flex;
+  gap: 8px;
+}

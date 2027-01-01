@@ -103,7 +103,11 @@ export async function createRoom(capacity: number): Promise<Room> {
 export async function createReport(
   reporter: Account,
   options: { category?: Category } & (
-    { janitor?: undefined } | { janitor: Account; status: 'accepted' | 'in_progress' | 'paused' }
+    | { janitor?: undefined }
+    | {
+        janitor: Account;
+        status: 'accepted' | 'in_progress' | 'paused' | 'waiting_for_supplies';
+      }
   ) = {},
 ): Promise<Report> {
   const { category = 'plumbing', janitor } = options;
@@ -128,6 +132,26 @@ export async function createReport(
     );
   }
   return report;
+}
+
+/** What a janitor asked for. The report has to be waiting for supplies. */
+export async function createSupplyRequest(
+  report: Report,
+  janitor: Account,
+  options: { item?: string; note?: string; expectedAt?: string } = {},
+): Promise<void> {
+  const { item = 'Washer', note = null, expectedAt = null } = options;
+  const id = randomUUID();
+  await query(
+    `INSERT INTO "SupplyRequest" (id, "maintenanceReportId", "janitorId", note, status,
+                                  "expectedAt", "createdAt", "updatedAt")
+     VALUES ($1, $2, $3, $4, $5::"SupplyRequestStatus", $6::date, now(), now())`,
+    [id, report.id, janitor.id, note, expectedAt ? 'ordered' : 'requested', expectedAt],
+  );
+  await query(
+    `INSERT INTO "SupplyRequestItem" (id, "supplyRequestId", name, quantity) VALUES ($1, $2, $3, 2)`,
+    [randomUUID(), id, item],
+  );
 }
 
 /** An activation link that was sent five days ago. Returns the address of its page. */

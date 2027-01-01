@@ -26,6 +26,7 @@ import { AssignDialog } from '../assign-dialog/assign-dialog';
 import { EstimateDialog } from '../estimate-dialog/estimate-dialog';
 import { ReportHistory } from '../report-history/report-history';
 import { ReportStatus } from '../report-status/report-status';
+import { ReportSupplies } from '../report-supplies/report-supplies';
 
 /** Where each list is, and the key of its name. */
 const LISTS: Readonly<
@@ -46,6 +47,7 @@ const LISTS: Readonly<
     MatButtonModule,
     ReportHistory,
     ReportStatus,
+    ReportSupplies,
     RouterLink,
     TranslocoPipe,
   ],
