@@ -59,6 +59,12 @@ test('the supervisor changes the category, and the right janitor sees the report
   const janitor = await createAccount({ role: 'janitor' }); // takes only plumbing
   const report = await createReport(student, { category: 'heating' });
 
+  const reporter = await browser.newPage();
+  await logIn(reporter, student.email);
+  await expect(reporter).toHaveURL('/');
+  await reporter.goto(`/reports/${report.id}`);
+  await expect(reporter.getByText('Report created')).toBeVisible();
+
   const phone = await browser.newPage();
   await logIn(phone, janitor.email);
   await expect(phone).toHaveURL('/');
@@ -77,6 +83,13 @@ test('the supervisor changes the category, and the right janitor sees the report
   await dialog.getByRole('button', { name: 'Save' }).click();
   await expect(page.getByText('Category: Heating → Plumbing')).toBeVisible();
   await expect(page.getByText('It is a pipe.')).toBeVisible();
+
+  // The open report of the student changes by itself, and the bell leads to the reason.
+  await expect(reporter.getByText('It is a pipe.')).toBeVisible();
+  await reporter.getByRole('link', { name: 'Notifications, 1 unread' }).click();
+  await reporter.getByRole('link', { name: 'was changed: Heating → Plumbing.' }).click();
+  await expect(reporter.getByRole('heading', { name: report.title })).toBeVisible();
+  await reporter.close();
 
   await menu(phone, 'Jobs').click();
   await phone.getByRole('link', { name: report.title }).click();

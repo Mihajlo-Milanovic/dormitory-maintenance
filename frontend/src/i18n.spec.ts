@@ -4,6 +4,7 @@ import {
   ESTIMATE_UNITS,
   FIELD_ERROR_CODES,
   IMPORT_ERROR_CODES,
+  NOTIFICATION_TYPES,
   PAUSE_REASONS,
   REPORT_ACTIONS,
   REPORT_EVENT_TYPES,
@@ -91,6 +92,7 @@ test('every code and list from the server has a text', () => {
     ...REPORT_EVENT_TYPES.map((type) => `reports.events.${type}`),
     ...PAUSE_REASONS.map((reason) => `reports.pauseReasons.${reason}`),
     ...SUPPLY_STATUSES.map((status) => `reports.supplyStatuses.${status}`),
+    ...NOTIFICATION_TYPES.map((type) => `notifications.types.${type}`),
     ...ESTIMATE_UNITS.map((unit) => `estimates.${unit}`),
   ];
 

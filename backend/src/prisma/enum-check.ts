@@ -2,6 +2,7 @@ import type {
   Category,
   EstimateUnit,
   Locale,
+  NotificationType,
   PauseReason,
   ReportEventType,
   ReportStatus,
@@ -15,6 +16,7 @@ import type {
   Locale as DatabaseLocale,
   MaintenanceReportEventType,
   MaintenanceReportStatus,
+  NotificationType as DatabaseNotificationType,
   PauseReason as DatabasePauseReason,
   Role as DatabaseRole,
   Severity as DatabaseSeverity,
@@ -33,3 +35,4 @@ export const reportEventsAreTheSame: Same<ReportEventType, MaintenanceReportEven
 export const estimateUnitsAreTheSame: Same<EstimateUnit, DatabaseEstimateUnit> = true;
 export const pauseReasonsAreTheSame: Same<PauseReason, DatabasePauseReason> = true;
 export const supplyStatusesAreTheSame: Same<SupplyStatus, SupplyRequestStatus> = true;
+export const notificationsAreTheSame: Same<NotificationType, DatabaseNotificationType> = true;

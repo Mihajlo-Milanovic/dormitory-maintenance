@@ -14,6 +14,7 @@ import { firstValueFrom } from 'rxjs';
 import { LocalizedDatePipe } from '../../../core/localized-date.pipe';
 import { selectUser } from '../../../core/session/session.selectors';
 import { CommentDialog } from '../../../shared/comment-dialog/comment-dialog';
+import { reloadOnNews } from '../../../state/notifications/reload-on-news';
 import { ReportsActions } from '../../../state/reports/reports.actions';
 import {
   selectReport,
@@ -65,7 +66,11 @@ export class ReportDetails {
 
   constructor() {
     const id = inject(ActivatedRoute).snapshot.paramMap.get('id') ?? '';
-    this.store.dispatch(ReportsActions.loadReport({ id }));
+    const load = () => {
+      this.store.dispatch(ReportsActions.loadReport({ id }));
+    };
+    load();
+    reloadOnNews(load);
   }
 
   protected async cancel({ id }: Details): Promise<void> {

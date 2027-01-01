@@ -1,7 +1,5 @@
+import { PAGE_SIZE, PAGE_SIZE_MAX } from './limits.js';
 import { z } from './validation.js';
-
-export const PAGE_SIZE = 25;
-export const PAGE_SIZE_MAX = 100;
 
 /** The part of a query that every list in pages has. Values in an address are text. */
 export const pagingSchema = z.object({
@@ -13,6 +11,8 @@ export const pagingSchema = z.object({
     .max(PAGE_SIZE_MAX, 'OUT_OF_RANGE')
     .default(PAGE_SIZE),
 });
+
+export type Paging = z.infer<typeof pagingSchema>;
 
 export interface Page<Item> {
   items: Item[];

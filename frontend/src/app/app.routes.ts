@@ -49,6 +49,13 @@ export const routes: Routes = [
         loadChildren: () => import('./pages/jobs/jobs.routes').then((file) => file.jobsRoutes),
       },
       {
+        path: 'notifications',
+        loadChildren: () =>
+          import('./pages/notifications/notifications.routes').then(
+            (file) => file.notificationsRoutes,
+          ),
+      },
+      {
         path: 'accounts',
         canActivate: [loggedIn(MANAGER_ROLES)],
         loadChildren: () =>

@@ -1,5 +1,6 @@
 import { beforeEach, expect, test, vi } from 'vitest';
 import type { User } from '../generated/prisma/client.js';
+import type { NotificationsService } from '../notifications/notifications.service.js';
 import type { PrismaService } from '../prisma/prisma.service.js';
 import type { ReportHistory } from './report-history.js';
 import { ReportsService } from './reports.service.js';
@@ -14,19 +15,22 @@ const table = {
 };
 const findUser = vi.fn();
 const record = vi.fn();
+const save = vi.fn();
+const deliver = vi.fn();
 const prisma = {
   $queryRaw: vi.fn(),
   $transaction: (work: unknown) =>
     typeof work === 'function'
       ? (work as (tx: unknown) => unknown)(prisma)
       : Promise.all(work as []),
-  user: { findUniqueOrThrow: findUser },
+  user: { findUniqueOrThrow: findUser, findMany: vi.fn().mockResolvedValue([{ id: 'dragan' }]) },
   janitorSpecialization: { findMany: vi.fn().mockResolvedValue([]) },
   maintenanceReport: table,
 };
 const service = new ReportsService(
   prisma as unknown as PrismaService,
   { record } as unknown as ReportHistory,
+  { save, deliver } as unknown as NotificationsService,
   { now: () => now },
   { REPORT_LIMIT_DAY: 2 },
 );
@@ -53,6 +57,10 @@ beforeEach(() => {
   vi.clearAllMocks();
   table.findFirst.mockResolvedValue(report);
   table.create.mockResolvedValue(report);
+  table.update.mockImplementation(({ data }: { data: object }) =>
+    Promise.resolve({ ...report, ...data }),
+  );
+  save.mockResolvedValue(['saved']);
   table.count.mockResolvedValue(0);
   findUser.mockResolvedValue({ deactivatedAt: null });
 });
@@ -94,6 +102,25 @@ test('an edit saves only the fields that were sent', async () => {
   });
 });
 
+test('changes are announced after they are saved', async () => {
+  await service.create(ana, values);
+  await service.update(ana, 'tap', { category: 'other', title: 'Drain' });
+  await service.changeCategory(nada, 'tap', 'heating', null);
+  await service.changeSeverity(nada, 'tap', 'high', null);
+
+  const notices = save.mock.calls.map(([, saved]) => saved as { type: string; payload: object }[]);
+  expect(notices.map((list) => list.map(({ type }) => type))).toEqual([
+    ['report_created'],
+    ['report_category_changed', 'report_created'],
+    ['report_category_changed', 'report_created'],
+    ['report_severity_changed'],
+  ]);
+  // The values after the change.
+  expect(notices[1]?.[1]?.payload).toMatchObject({ category: 'other', title: 'Drain' });
+  expect(deliver).toHaveBeenCalledTimes(4);
+  expect(deliver).toHaveBeenCalledWith(['saved']);
+});
+
 test('nothing is saved when nothing changes', async () => {
   await service.update(ana, 'tap', {});
   await service.update(ana, 'tap', { ...values });
@@ -114,6 +141,7 @@ test('a refused action saves nothing', async () => {
   await expect(service.cancel(ana, 'tap', null)).rejects.toThrow('NOT_FOUND');
   await expect(service.get(ana, 'tap')).rejects.toThrow('NOT_FOUND');
   expect(table.update).not.toHaveBeenCalled();
+  expect(save).not.toHaveBeenCalled();
 });
 
 test('two views belong to one role each', async () => {

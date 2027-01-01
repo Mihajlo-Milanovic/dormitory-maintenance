@@ -14,6 +14,7 @@ import { PAGE_SIZE, PAGE_SIZE_MAX, reportQuerySchema, type ReportQuery } from '@
 import { TranslocoPipe } from '@jsverse/transloco';
 import { Store } from '@ngrx/store';
 import { toParams } from '../../../core/to-params';
+import { reloadOnNews } from '../../../state/notifications/reload-on-news';
 import { ReportsActions } from '../../../state/reports/reports.actions';
 import {
   selectReportList,
@@ -52,6 +53,9 @@ export class JobList {
     effect(() => {
       const query = this.query();
       untracked(() => this.store.dispatch(ReportsActions.loadList({ query })));
+    });
+    reloadOnNews(() => {
+      this.store.dispatch(ReportsActions.loadList({ query: this.query() }));
     });
   }
 

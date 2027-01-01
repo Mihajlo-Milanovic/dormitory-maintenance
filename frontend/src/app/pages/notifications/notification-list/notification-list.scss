@@ -1,0 +1,58 @@
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+h1 {
+  margin: 8px 0;
+  font: var(--mat-sys-headline-medium);
+}
+
+// The space is always there, so that the list does not move while loading.
+.progress {
+  height: 4px;
+  margin: 8px 0;
+}
+
+ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  display: grid;
+  gap: 6px;
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--mat-sys-surface-container-low);
+  overflow-wrap: anywhere; // long titles
+
+  &.unread {
+    background: var(--mat-sys-secondary-container);
+    color: var(--mat-sys-on-secondary-container);
+
+    a {
+      font-weight: 500;
+    }
+  }
+}
+
+a {
+  color: inherit;
+}
+
+small {
+  display: flex;
+  gap: 8px;
+  font: var(--mat-sys-body-medium);
+}
+
+mat-paginator {
+  background: transparent;
+}

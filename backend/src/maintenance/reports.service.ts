@@ -14,10 +14,15 @@ import { Clock } from '../common/clock.js';
 import { lockUser } from '../common/user-lock.js';
 import { CONFIG, type ServerConfig } from '../config/config.js';
 import type { MaintenanceReport, Prisma, User } from '../generated/prisma/client.js';
+import {
+  NotificationsService,
+  type NewNotification,
+} from '../notifications/notifications.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { requireAction } from './report-actions.js';
 import { ReportHistory } from './report-history.js';
 import { lockReports } from './report-lock.js';
+import { aboutNewCategory, aboutNewReport, aboutNewSeverity } from './report-notices.js';
 import { REPORT, REPORT_DETAILS, toReport, toReportDetails } from './to-report.js';
 import { visibleTo, waitingFor } from './visible-reports.js';
 
@@ -30,6 +35,7 @@ export class ReportsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly history: ReportHistory,
+    private readonly notifications: NotificationsService,
     private readonly clock: Clock,
     @Inject(CONFIG) private readonly config: Pick<ServerConfig, 'REPORT_LIMIT_DAY'>,
   ) {}
@@ -61,7 +67,7 @@ export class ReportsService {
   }
 
   async create(caller: User, data: CreateReport): Promise<ReportDetails> {
-    const id = await this.prisma.$transaction(async (tx) => {
+    const { id, saved } = await this.prisma.$transaction(async (tx) => {
       // The lock makes the count reliable when several requests arrive at once.
       const reporter = await lockUser(tx, caller.id);
       if (reporter.deactivatedAt) {
@@ -83,8 +89,10 @@ export class ReportsService {
         actorId: caller.id,
         eventType: 'report_created',
       });
-      return report.id;
+      const notices = await aboutNewReport(tx, report, caller.id);
+      return { id: report.id, saved: await this.notifications.save(tx, notices) };
     });
+    await this.notifications.deliver(saved);
     return this.get(caller, id);
   }
 
@@ -93,9 +101,9 @@ export class ReportsService {
     return this.change(caller, id, 'edit', async (tx, report) => {
       const fields = Object.keys(data) as (keyof UpdateReport)[];
       if (fields.every((field) => data[field] === report[field])) {
-        return;
+        return [];
       }
-      await tx.maintenanceReport.update({ where: { id }, data });
+      const changed = await tx.maintenanceReport.update({ where: { id }, data });
       await this.history.record(tx, {
         reportId: id,
         actorId: caller.id,
@@ -103,6 +111,7 @@ export class ReportsService {
         ...(data.severity && changedSeverity(report, data.severity)),
         ...(data.category && changedCategory(report, data.category)),
       });
+      return aboutNewCategory(tx, report, changed, caller.id);
     });
   }
 
@@ -117,6 +126,7 @@ export class ReportsService {
         toStatus: 'cancelled',
         comment,
       });
+      return [];
     });
   }
 
@@ -128,9 +138,9 @@ export class ReportsService {
   ): Promise<ReportDetails> {
     return this.change(caller, id, 'change_severity', async (tx, report) => {
       if (severity === report.severity) {
-        return;
+        return [];
       }
-      await tx.maintenanceReport.update({ where: { id }, data: { severity } });
+      const changed = await tx.maintenanceReport.update({ where: { id }, data: { severity } });
       await this.history.record(tx, {
         reportId: id,
         actorId: caller.id,
@@ -138,6 +148,7 @@ export class ReportsService {
         ...changedSeverity(report, severity),
         comment,
       });
+      return aboutNewSeverity(tx, report, changed, caller.id);
     });
   }
 
@@ -149,9 +160,9 @@ export class ReportsService {
   ): Promise<ReportDetails> {
     return this.change(caller, id, 'change_category', async (tx, report) => {
       if (category === report.category) {
-        return;
+        return [];
       }
-      await tx.maintenanceReport.update({ where: { id }, data: { category } });
+      const changed = await tx.maintenanceReport.update({ where: { id }, data: { category } });
       await this.history.record(tx, {
         reportId: id,
         actorId: caller.id,
@@ -159,17 +170,21 @@ export class ReportsService {
         ...changedCategory(report, category),
         comment,
       });
+      return aboutNewCategory(tx, report, changed, caller.id);
     });
   }
 
-  /** Locks a report, checks that the caller can do the action now, and answers with the result. */
+  /**
+   * Locks a report, checks that the caller can do the action now, and answers with the result.
+   * `work` returns the notifications about the change.
+   */
   private async change(
     caller: User,
     id: string,
     action: ReportAction,
-    work: (tx: Prisma.TransactionClient, report: MaintenanceReport) => Promise<void>,
+    work: (tx: Prisma.TransactionClient, report: MaintenanceReport) => Promise<NewNotification[]>,
   ): Promise<ReportDetails> {
-    await this.prisma.$transaction(async (tx) => {
+    const saved = await this.prisma.$transaction(async (tx) => {
       await lockReports(tx, [id]);
       const report = await tx.maintenanceReport.findFirst({
         where: { AND: [{ id }, await visibleTo(tx, caller)] },
@@ -178,8 +193,9 @@ export class ReportsService {
         throw new AppError('NOT_FOUND');
       }
       requireAction(caller, report, action);
-      await work(tx, report);
+      return this.notifications.save(tx, await work(tx, report));
     });
+    await this.notifications.deliver(saved);
     return this.get(caller, id);
   }
 

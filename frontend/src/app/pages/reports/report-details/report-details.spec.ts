@@ -3,9 +3,11 @@ import { ActivatedRoute, convertToParamMap } from '@angular/router';
 import type { Me, ReportDetails as Details } from '@dormitory/shared';
 import { of } from 'rxjs';
 import { TestPage } from '../../../../testing/page';
+import { testMessage } from '../../../../testing/notifications';
 import { testReportDetails } from '../../../../testing/reports';
 import { testJanitor, testManager, testUser } from '../../../../testing/users';
 import type { CommentDialogData } from '../../../shared/comment-dialog/comment-dialog';
+import { NotificationsActions } from '../../../state/notifications/notifications.actions';
 import { ReportsActions } from '../../../state/reports/reports.actions';
 import { initialReportsState } from '../../../state/reports/reports.reducer';
 import { ReportDetails } from './report-details';
@@ -48,6 +50,14 @@ test('loads and shows the report with its history', async () => {
   expect(page.text).toContain('Report created');
   expect(page.text).not.toContain('Janitor');
   expect(page.controls).toEqual(['My reports', 'Edit', 'Cancel the report']);
+});
+
+test('loads the report again when a notification arrives', async () => {
+  const page = await open(testReportDetails);
+  page.actions.next(NotificationsActions.received({ message: testMessage }));
+
+  const load = ReportsActions.loadReport({ id: '20' });
+  expect(page.dispatch.mock.calls).toEqual([[load], [load]]);
 });
 
 test('only the actions from the server are offered', async () => {

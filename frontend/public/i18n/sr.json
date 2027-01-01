@@ -154,6 +154,24 @@
     "waitingText": "Prijave koje čekaju domara i odgovaraju vašim specijalizacijama. Najhitnije su prve.",
     "empty": "Nijedna prijava ne čeka na vas."
   },
+  "notifications": {
+    "title": "Obaveštenja",
+    "open": "{count, plural, =0 {Obaveštenja} one {Obaveštenja, # nepročitano} few {Obaveštenja, # nepročitana} other {Obaveštenja, # nepročitanih}}",
+    "markAll": "Označi sve kao pročitano",
+    "unread": "Novo",
+    "empty": "Nemate obaveštenja.",
+    "types": {
+      "report_created": "Nova prijava: „{title}“. Kategorija: {category}. Hitnost: {severity}.",
+      "report_status_changed": "Vaša prijava „{title}“ ima novi status: {status}.",
+      "report_severity_changed": "Promenjena je hitnost vaše prijave „{title}“: {from} → {to}.",
+      "report_category_changed": "Promenjena je kategorija vaše prijave „{title}“: {from} → {to}.",
+      "job_assigned": "Dodeljen vam je posao „{title}“.",
+      "job_taken_away": "Posao „{title}“ je dodeljen drugom domaru.",
+      "report_returned": "Prijava „{title}“ ponovo čeka, jer nijedan domar nije bio slobodan.",
+      "supplies_requested": "Zatražen je materijal za „{title}“.",
+      "supplies_updated": "Materijal za „{title}“: {status}"
+    }
+  },
   "login": {
     "title": "Prijava",
     "email": "Email",

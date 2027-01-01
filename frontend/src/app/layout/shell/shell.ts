@@ -11,6 +11,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { Store } from '@ngrx/store';
 import { SessionActions } from '../../core/session/session.actions';
 import { selectUser } from '../../core/session/session.selectors';
+import { selectUnread } from '../../state/notifications/notifications.selectors';
 import { menuFor } from '../menu';
 
 /** The frame around all pages for logged-in users. */
@@ -36,6 +37,8 @@ export class Shell {
     const user = this.user();
     return user ? menuFor(user.role) : [];
   });
+
+  protected readonly unread = this.store.selectSignal(selectUnread);
 
   /** The filters and the page number in the address do not matter. */
   protected readonly exactPath: IsActiveMatchOptions = {

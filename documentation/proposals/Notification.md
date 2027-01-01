@@ -33,6 +33,7 @@ Features only say what happened and who should know. Delivery is a separate part
 |---|---|
 | New maintenance report, or a changed category while it is `Waiting` | Janitors with the matching specialization, janitor supervisor |
 | Maintenance report status changed | Reporter |
+| Severity or category of a maintenance report changed by the janitor supervisor | Reporter |
 | Job assigned or reassigned | The new and the previous janitor |
 | Report returned to `Waiting` because no janitor was free | Janitor supervisor |
 | Supplies requested | Janitor supervisor |

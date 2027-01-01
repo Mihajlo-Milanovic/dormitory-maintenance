@@ -33,12 +33,9 @@ export class SessionService {
 
   /** Finds the user of a session. `renewed` means that the cookie has to be sent again. */
   async find(token: string): Promise<{ user: User; renewed: boolean } | undefined> {
-    const session = await this.prisma.session.findUnique({
-      where: { tokenHash: hashToken(token) },
-      include: { user: true },
-    });
     const now = this.clock.now();
-    if (!session || session.lastUsedAt <= this.oldest(now) || session.user.deactivatedAt) {
+    const session = await this.lookUp(token, now);
+    if (!session) {
       return undefined;
     }
 
@@ -52,6 +49,25 @@ export class SessionService {
       });
     }
     return { user: session.user, renewed };
+  }
+
+  /** Finds a session without renewing it, for a connection that cannot send the cookie again. */
+  async peek(token: string): Promise<{ id: string; userId: string } | undefined> {
+    const session = await this.lookUp(token, this.clock.now());
+    return session && { id: session.id, userId: session.userId };
+  }
+
+  /** The ids of those sessions that have not ended. */
+  async stillValid(ids: string[]): Promise<Set<string>> {
+    const sessions = await this.prisma.session.findMany({
+      where: {
+        id: { in: ids },
+        lastUsedAt: { gt: this.oldest(this.clock.now()) },
+        user: { deactivatedAt: null },
+      },
+      select: { id: true },
+    });
+    return new Set(sessions.map(({ id }) => id));
   }
 
   /** Ends one session. The other devices of the user stay logged in. */
@@ -73,6 +89,16 @@ export class SessionService {
 
   clearCookie(response: Response): void {
     response.clearCookie(SESSION_COOKIE, this.cookieOptions());
+  }
+
+  private async lookUp(token: string, now: Date) {
+    const session = await this.prisma.session.findUnique({
+      where: { tokenHash: hashToken(token) },
+      include: { user: true },
+    });
+    const ended =
+      !session || session.lastUsedAt <= this.oldest(now) || session.user.deactivatedAt !== null;
+    return ended ? undefined : session;
   }
 
   private cookieOptions(): CookieOptions {

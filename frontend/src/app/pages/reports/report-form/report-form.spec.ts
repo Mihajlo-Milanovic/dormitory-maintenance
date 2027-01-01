@@ -6,8 +6,10 @@ import { Actions } from '@ngrx/effects';
 import type { Action } from '@ngrx/store';
 import { Subject } from 'rxjs';
 import { TestPage } from '../../../../testing/page';
+import { testMessage } from '../../../../testing/notifications';
 import { testReportDetails } from '../../../../testing/reports';
 import { testUser } from '../../../../testing/users';
+import { NotificationsActions } from '../../../state/notifications/notifications.actions';
 import { ReportsActions } from '../../../state/reports/reports.actions';
 import { initialReportsState } from '../../../state/reports/reports.reducer';
 import { ReportForm } from './report-form';
@@ -105,4 +107,14 @@ test('says when the report does not exist', async () => {
   const { page } = await open(testReportDetails, { report: null, reportError });
 
   expect(page.text).toContain('This no longer exists or you do not have access to it.');
+});
+
+test('a notification does not load the report again, so nothing typed is lost', async () => {
+  const { page, actions, fill } = await open(testReportDetails);
+  await fill('Short title', 'Broken tap');
+  page.dispatch.mockClear();
+  actions.next(NotificationsActions.received({ message: testMessage }));
+  actions.next(NotificationsActions.reconnected());
+
+  expect(page.dispatch).not.toHaveBeenCalled();
 });

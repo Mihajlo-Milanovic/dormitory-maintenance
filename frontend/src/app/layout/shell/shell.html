@@ -1,7 +1,28 @@
 <header>
   <mat-toolbar>
     <a class="name" routerLink="/">{{ 'app.name' | transloco }}</a>
-    <button matButton type="button" (click)="logOut()">{{ 'menu.logOut' | transloco }}</button>
+    <div class="user">
+      <a
+        matIconButton
+        class="notifications"
+        routerLink="/notifications"
+        routerLinkActive="active"
+        ariaCurrentWhenActive="page"
+        [routerLinkActiveOptions]="anyPath"
+        [attr.aria-label]="'notifications.open' | transloco: { count: unread() }"
+      >
+        <!-- A bell. Drawn here, because one icon does not need a font. -->
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true">
+          <path
+            d="M12 2a1.5 1.5 0 0 0-1.5 1.5v.7A6 6 0 0 0 6 10v5l-2 2v1h16v-1l-2-2v-5a6 6 0 0 0-4.5-5.8v-.7A1.5 1.5 0 0 0 12 2Zm0 20a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2Z"
+          />
+        </svg>
+        @if (unread() > 0) {
+          <span class="count">{{ unread() > 99 ? '99+' : unread() }}</span>
+        }
+      </a>
+      <button matButton type="button" (click)="logOut()">{{ 'menu.logOut' | transloco }}</button>
+    </div>
   </mat-toolbar>
   <nav [attr.aria-label]="'menu.label' | transloco">
     @for (item of menu(); track item.path) {
