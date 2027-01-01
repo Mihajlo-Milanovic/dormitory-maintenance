@@ -125,6 +125,7 @@ model User {
   roomAssignments RoomAssignment[]
   notifications   Notification[]
 
+  jobs              Job[]
   reportedReports   MaintenanceReport[]
   reportEventsDone  MaintenanceReportEvent[] @relation("MaintenanceReportEventsDone")
   reportEventsAbout MaintenanceReportEvent[] @relation("MaintenanceReportEventsAbout")
@@ -177,11 +178,30 @@ model MaintenanceReport {
   updatedAt   DateTime                @updatedAt @db.Timestamptz(3)
 
   events MaintenanceReportEvent[]
+  jobs   Job[]
 
   @@index([reporterId, createdAt])
   @@index([status, createdAt])
   @@index([category, createdAt])
   @@index([createdAt])
+}
+
+// The work of one janitor on one report. The migration adds two rules that cannot be written here: a
+// report has at most one job without an end, and an estimate has both a number and a unit.
+model Job {
+  id                  String            @id @default(uuid()) @db.Uuid
+  maintenanceReportId String            @db.Uuid
+  maintenanceReport   MaintenanceReport @relation(fields: [maintenanceReportId], references: [id], onDelete: Cascade)
+  janitorId           String            @db.Uuid
+  janitor             User              @relation(fields: [janitorId], references: [id])
+  estimateValue       Int?
+  estimateUnit        EstimateUnit?
+  createdAt           DateTime          @db.Timestamptz(3) // accepted or assigned
+  startedAt           DateTime?         @db.Timestamptz(3) // the repair first started
+  endedAt             DateTime?         @db.Timestamptz(3) // finished or reassigned, null = current
+
+  @@index([janitorId, endedAt])
+  @@index([maintenanceReportId])
 }
 
 // One step in the history of a report. It has no text, because the page writes it in the language

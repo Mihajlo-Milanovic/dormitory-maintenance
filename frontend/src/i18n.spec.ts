@@ -94,6 +94,7 @@ test('every code and list from the server has a text', () => {
     ...SUPPLY_STATUSES.map((status) => `reports.supplyStatuses.${status}`),
     ...NOTIFICATION_TYPES.map((type) => `notifications.types.${type}`),
     ...ESTIMATE_UNITS.map((unit) => `estimates.${unit}`),
+    ...ESTIMATE_UNITS.map((unit) => `reports.estimateUnits.${unit}`),
   ];
 
   expect(keys.filter((key) => !(key in english))).toEqual([]);

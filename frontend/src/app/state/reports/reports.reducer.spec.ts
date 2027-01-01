@@ -54,4 +54,5 @@ test('a change replaces the open report, but not another one', () => {
 
   const failed = ReportsActions.changeFailed({ id: report.id, error, outdated: false });
   expect(reportsReducer(waiting, failed)).toEqual(open);
+  expect(reportsReducer(waiting, ReportsActions.jobTaken({ error }))).toEqual(open);
 });

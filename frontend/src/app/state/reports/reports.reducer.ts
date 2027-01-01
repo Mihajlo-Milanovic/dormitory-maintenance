@@ -69,6 +69,10 @@ export const reportsReducer = createReducer<ReportsState>(
     ReportsActions.cancel,
     ReportsActions.changeSeverity,
     ReportsActions.changeCategory,
+    ReportsActions.accept,
+    ReportsActions.start,
+    ReportsActions.finish,
+    ReportsActions.setEstimate,
     (state) => ({ ...state, changing: true }),
   ),
   on(ReportsActions.changed, (state, { report }) => ({
@@ -77,5 +81,8 @@ export const reportsReducer = createReducer<ReportsState>(
     report: state.report?.id === report.id ? report : state.report,
     changing: false,
   })),
-  on(ReportsActions.changeFailed, (state) => ({ ...state, changing: false })),
+  on(ReportsActions.changeFailed, ReportsActions.jobTaken, (state) => ({
+    ...state,
+    changing: false,
+  })),
 );

@@ -41,3 +41,12 @@ export const testReportDetails: ReportDetails = {
   events: [testEvent],
   actions: ['edit', 'cancel'],
 };
+
+/** As the janitor who is working on it sees it. */
+export const testJob: ReportDetails = {
+  ...testReportDetails,
+  status: 'in_progress',
+  janitor: { id: '5', firstName: 'Dragan', lastName: 'Domarić' },
+  estimate: { value: 3, unit: 'hours' },
+  actions: ['finish', 'estimate'],
+};

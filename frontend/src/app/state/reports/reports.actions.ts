@@ -3,9 +3,11 @@ import type {
   ChangeCategory,
   ChangeSeverity,
   CreateReport,
+  JobStep,
   ReportDetails,
   ReportList,
   ReportQuery,
+  SetEstimate,
   UpdateReport,
 } from '@dormitory/shared';
 import { createActionGroup, props } from '@ngrx/store';
@@ -33,8 +35,15 @@ export const ReportsActions = createActionGroup({
     Cancel: props<{ id: string } & CancelReport>(),
     'Change Severity': props<{ id: string } & ChangeSeverity>(),
     'Change Category': props<{ id: string } & ChangeCategory>(),
+    /** The work of a janitor. `Start` also continues a job. */
+    Accept: props<{ id: string } & JobStep>(),
+    Start: props<{ id: string } & JobStep>(),
+    Finish: props<{ id: string } & JobStep>(),
+    'Set Estimate': props<{ id: string } & SetEstimate>(),
     Changed: props<{ report: ReportDetails }>(),
     /** With `outdated`, the page shows an old state, so the report is loaded again. */
     'Change Failed': props<{ id: string; error: ErrorText; outdated: boolean }>(),
+    /** Another janitor was faster, so the waiting reports are opened. */
+    'Job Taken': props<{ error: ErrorText }>(),
   },
 });

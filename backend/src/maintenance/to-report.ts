@@ -1,12 +1,13 @@
 import type { Estimate, Report, ReportDetails, ReportEvent } from '@dormitory/shared';
-import type { EstimateUnit, Prisma, User } from '../generated/prisma/client.js';
-import { actionsFor } from './report-actions.js';
+import type { EstimateUnit, Prisma } from '../generated/prisma/client.js';
+import { actionsFor, type ActingUser } from './report-actions.js';
+import { jobOf, LAST_JOB } from './report-job.js';
 
 /** Only names. Everyone who can open a report sees them, so an email must never be added. */
 const NAME = { select: { firstName: true, lastName: true } } as const;
 
 /** Everything `toReport` needs. */
-export const REPORT = { reporter: NAME } satisfies Prisma.MaintenanceReportInclude;
+export const REPORT = { reporter: NAME, ...LAST_JOB } satisfies Prisma.MaintenanceReportInclude;
 
 /** Everything `toReportDetails` needs. */
 export const REPORT_DETAILS = {
@@ -23,6 +24,7 @@ type EventRow = DetailsRow['events'][number];
 
 export function toReport(report: ReportRow): Report {
   const { id, title, category, severity, status, location, createdAt, reporter } = report;
+  const job = jobOf(report);
   return {
     id,
     title,
@@ -32,16 +34,12 @@ export function toReport(report: ReportRow): Report {
     location,
     createdAt: createdAt.toISOString(),
     reporter,
-    // Jobs do not exist yet.
-    janitor: null,
-    estimate: null,
+    janitor: job && job.janitor,
+    estimate: job && toEstimate(job.estimateValue, job.estimateUnit),
   };
 }
 
-export function toReportDetails(
-  caller: Pick<User, 'id' | 'role'>,
-  report: DetailsRow,
-): ReportDetails {
+export function toReportDetails(caller: ActingUser, report: DetailsRow): ReportDetails {
   return {
     ...toReport(report),
     description: report.description,

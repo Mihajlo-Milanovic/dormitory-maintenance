@@ -117,6 +117,21 @@
     "cancelTitle": "Otkazati ovu prijavu?",
     "cancelText": "Niko neće raditi na njoj i ne može ponovo da se otvori.",
     "keep": "Zadrži prijavu",
+    "continue": "Nastavi",
+    "acceptTitle": "Prihvatiti ovaj posao?",
+    "acceptText": "Prijava postaje vaša i drugi domari više ne mogu da je prihvate.",
+    "startTitle": "Započeti popravku?",
+    "continueTitle": "Nastaviti popravku?",
+    "startText": "Ako radite na drugom poslu, on će biti pauziran.",
+    "finishTitle": "Završiti popravku?",
+    "finishText": "Završena prijava ne može ponovo da se otvori.",
+    "estimateValue": "Broj",
+    "estimateUnit": "Jedinica",
+    "estimateUnits": {
+      "minutes": "Minuti",
+      "hours": "Sati",
+      "days": "Dani"
+    },
     "history": "Istorija",
     "events": {
       "report_created": "Prijava je napravljena",
@@ -151,8 +166,25 @@
   },
   "jobs": {
     "title": "Poslovi",
-    "waitingText": "Prijave koje čekaju domara i odgovaraju vašim specijalizacijama. Najhitnije su prve.",
-    "empty": "Nijedna prijava ne čeka na vas."
+    "views": {
+      "current": "Trenutni",
+      "waiting": "Na čekanju",
+      "earlier": "Raniji"
+    },
+    "back": {
+      "current": "Trenutni poslovi",
+      "earlier": "Raniji poslovi"
+    },
+    "texts": {
+      "current": "Vaši nezavršeni poslovi. Aktivan posao je prvi.",
+      "waiting": "Prijave koje čekaju domara i odgovaraju vašim specijalizacijama. Najhitnije su prve.",
+      "earlier": "Poslovi koje ste završili ili koji su dodeljeni drugom domaru."
+    },
+    "empty": {
+      "current": "Nemate nezavršenih poslova.",
+      "waiting": "Nijedna prijava ne čeka na vas.",
+      "earlier": "Nemate ranijih poslova."
+    }
   },
   "notifications": {
     "title": "Obaveštenja",
@@ -342,6 +374,8 @@
     "STUDENT_DEACTIVATED": "Nalog ovog studenta je deaktiviran.",
     "REPORT_NOT_WAITING": "Prijava više nije na čekanju, pa ne možete da je menjate.",
     "REPORT_CHANGED": "Prijava je u međuvremenu promenjena, pa ovo više nije moguće.",
+    "REPORT_TAKEN": "Drugi domar je već preuzeo ovu prijavu.",
+    "ACTIVE_JOB_EXISTS": "Već imate aktivan posao. Završite ga pre nego što prihvatite drugi.",
     "TOO_MANY_ATTEMPTS": "Previše pokušaja. Pokušajte ponovo za {retryAfterSeconds, plural, one {# sekundu} few {# sekunde} other {# sekundi}}.",
     "TOO_MANY_REPORTS": "Poslali ste previše prijava u poslednja 24 sata. Pokušajte ponovo kasnije.",
     "INTERNAL_ERROR": "Došlo je do greške na serveru. Pokušajte ponovo kasnije.",

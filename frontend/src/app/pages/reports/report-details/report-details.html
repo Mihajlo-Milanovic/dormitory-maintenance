@@ -1,4 +1,6 @@
-<a matButton class="back" [routerLink]="back().path">{{ back().label | transloco }}</a>
+<a matButton class="back" [routerLink]="back().path" [queryParams]="back().params">{{
+  back().label | transloco
+}}</a>
 
 <div aria-live="polite">
   @if (error(); as error) {
@@ -49,6 +51,31 @@
 
   @if (report.actions.length > 0) {
     <div class="buttons">
+      @if (report.actions.includes('accept')) {
+        <button matButton="filled" type="button" [disabled]="changing()" (click)="accept(report)">
+          {{ 'reports.actions.accept' | transloco }}
+        </button>
+      }
+      @if (report.actions.includes('start')) {
+        <button matButton="filled" type="button" [disabled]="changing()" (click)="start(report)">
+          {{ startTexts(report).confirm | transloco }}
+        </button>
+      }
+      @if (report.actions.includes('finish')) {
+        <button matButton="filled" type="button" [disabled]="changing()" (click)="finish(report)">
+          {{ 'reports.actions.finish' | transloco }}
+        </button>
+      }
+      @if (report.actions.includes('estimate')) {
+        <button
+          matButton="outlined"
+          type="button"
+          [disabled]="changing()"
+          (click)="setEstimate(report)"
+        >
+          {{ 'reports.actions.estimate' | transloco }}
+        </button>
+      }
       @if (report.actions.includes('edit')) {
         <a matButton="filled" [routerLink]="['/reports', report.id, 'edit']">{{
           'reports.actions.edit' | transloco

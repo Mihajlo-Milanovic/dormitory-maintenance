@@ -5,6 +5,7 @@ import type {
   ReportDetails,
   ReportList,
   ReportQuery,
+  ReportView,
   Severity,
   UpdateReport,
 } from '@dormitory/shared';
@@ -21,10 +22,11 @@ import {
 import { PrismaService } from '../prisma/prisma.service.js';
 import { requireAction } from './report-actions.js';
 import { ReportHistory } from './report-history.js';
+import { LAST_JOB } from './report-job.js';
 import { lockReports } from './report-lock.js';
 import { aboutNewCategory, aboutNewReport, aboutNewSeverity } from './report-notices.js';
 import { REPORT, REPORT_DETAILS, toReport, toReportDetails } from './to-report.js';
-import { visibleTo, waitingFor } from './visible-reports.js';
+import { specializationsOf, visibleTo, waitingFor } from './visible-reports.js';
 
 const DAY = 24 * 60 * 60_000;
 const NEWEST_FIRST = [{ createdAt: 'desc' }, { id: 'desc' }] as const;
@@ -41,7 +43,11 @@ export class ReportsService {
   ) {}
 
   async list(caller: User, query: ReportQuery): Promise<ReportList> {
-    const { where, orderBy } = await this.view(caller, query);
+    const { view } = query;
+    if (view === 'earlier') {
+      return this.earlierJobs(caller, query);
+    }
+    const { where, orderBy } = await this.view(caller, view, query);
     const [reports, total] = await this.prisma.$transaction([
       this.prisma.maintenanceReport.findMany({
         where,
@@ -63,7 +69,8 @@ export class ReportsService {
     if (!report) {
       throw new AppError('NOT_FOUND');
     }
-    return toReportDetails(caller, report);
+    const specializations = await specializationsOf(this.prisma, caller);
+    return toReportDetails({ ...caller, specializations }, report);
   }
 
   async create(caller: User, data: CreateReport): Promise<ReportDetails> {
@@ -188,18 +195,51 @@ export class ReportsService {
       await lockReports(tx, [id]);
       const report = await tx.maintenanceReport.findFirst({
         where: { AND: [{ id }, await visibleTo(tx, caller)] },
+        include: LAST_JOB,
       });
       if (!report) {
         throw new AppError('NOT_FOUND');
       }
-      requireAction(caller, report, action);
+      const specializations = await specializationsOf(tx, caller);
+      requireAction({ ...caller, specializations }, report, action);
       return this.notifications.save(tx, await work(tx, report));
     });
     await this.notifications.deliver(saved);
     return this.get(caller, id);
   }
 
-  private async view(caller: User, { view, status, category, severity }: ReportQuery) {
+  /**
+   * Reports on which the janitor had a job and has none now. They are sorted by the time when that
+   * job ended, which is saved only on the job.
+   */
+  private async earlierJobs(caller: User, { page, pageSize }: ReportQuery): Promise<ReportList> {
+    requireRole(caller, 'janitor');
+    const janitorId = caller.id;
+    const without = { none: { janitorId, endedAt: null } };
+    const [ended, total] = await Promise.all([
+      this.prisma.job.groupBy({
+        by: ['maintenanceReportId'],
+        where: { janitorId, maintenanceReport: { jobs: without } },
+        orderBy: [{ _max: { endedAt: 'desc' } }, { maintenanceReportId: 'asc' }],
+        skip: (page - 1) * pageSize,
+        take: pageSize,
+      }),
+      this.prisma.maintenanceReport.count({ where: { jobs: { some: { janitorId }, ...without } } }),
+    ]);
+    const ids = ended.map(({ maintenanceReportId }) => maintenanceReportId);
+    const reports = await this.prisma.maintenanceReport.findMany({
+      where: { id: { in: ids } },
+      include: REPORT,
+    });
+    reports.sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id));
+    return { items: reports.map(toReport), total };
+  }
+
+  private async view(
+    caller: User,
+    view: Exclude<ReportView, 'earlier'>,
+    { status, category, severity }: ReportQuery,
+  ) {
     switch (view) {
       case 'own':
         return { where: { reporterId: caller.id }, orderBy: NEWEST_FIRST };
@@ -208,6 +248,13 @@ export class ReportsService {
         return {
           where: await waitingFor(this.prisma, caller),
           orderBy: [{ severity: 'desc' }, { createdAt: 'asc' }, { id: 'asc' }] as const,
+        };
+      case 'current':
+        requireRole(caller, 'janitor');
+        return {
+          where: { jobs: { some: { janitorId: caller.id, endedAt: null } } },
+          // The active job is first, because of the order of the statuses.
+          orderBy: [{ status: 'asc' }, { createdAt: 'asc' }, { id: 'asc' }] as const,
         };
       case 'all':
         requireRole(caller, 'janitor_supervisor');

@@ -2,10 +2,17 @@ import { REPORT_ACTIONS, REPORT_STATUSES } from '@dormitory/shared';
 import { expect, test } from 'vitest';
 import { actionsFor, requireAction } from './report-actions.js';
 
-const ana = { id: 'ana', role: 'student' } as const;
-const nada = { id: 'nada', role: 'janitor_supervisor' } as const;
-const dragan = { id: 'dragan', role: 'janitor' } as const;
-const report = (status: (typeof REPORT_STATUSES)[number]) => ({ reporterId: 'ana', status });
+const ana = { id: 'ana', role: 'student', specializations: [] } as const;
+const nada = { id: 'nada', role: 'janitor_supervisor', specializations: [] } as const;
+const dragan = { id: 'dragan', role: 'janitor', specializations: ['plumbing'] } as const;
+const mira = { id: 'mira', role: 'janitor', specializations: ['heating'] } as const;
+/** Dragan has the job or has finished it. */
+const report = (status: (typeof REPORT_STATUSES)[number]) => ({
+  reporterId: 'ana',
+  category: 'plumbing' as const,
+  status,
+  jobs: [{ janitorId: 'dragan' }],
+});
 
 test('the reporter can edit and cancel only a waiting report', () => {
   expect(actionsFor(ana, report('waiting'))).toEqual(['edit', 'cancel']);
@@ -36,14 +43,51 @@ test('a supervisor who is also the reporter can do both', () => {
 
 test('an action of someone else is forbidden in every status', () => {
   for (const status of REPORT_STATUSES) {
-    expect(actionsFor(dragan, report(status))).toEqual([]);
+    expect(actionsFor(mira, report(status))).toEqual([]);
     expect(() => requireAction(dragan, report(status), 'cancel')).toThrow('FORBIDDEN');
     expect(() => requireAction(ana, report(status), 'change_severity')).toThrow('FORBIDDEN');
   }
 });
 
+test('the janitor who has the job takes the steps that fit its status', () => {
+  const steps = Object.fromEntries(
+    REPORT_STATUSES.map((status) => [status, actionsFor(dragan, report(status))]),
+  );
+
+  expect(steps).toEqual({
+    waiting: ['accept'],
+    accepted: ['start', 'estimate'],
+    in_progress: ['finish', 'estimate'],
+    paused: ['start', 'estimate'],
+    waiting_for_supplies: ['start', 'estimate'],
+    finished: [],
+    cancelled: [],
+  });
+});
+
+test('a janitor who does not have the job is told that the report has changed', () => {
+  for (const status of REPORT_STATUSES) {
+    for (const action of ['start', 'finish', 'estimate'] as const) {
+      expect(() => requireAction(mira, report(status), action)).toThrow('REPORT_CHANGED');
+      expect(() => requireAction(ana, report(status), action)).toThrow('FORBIDDEN');
+    }
+  }
+});
+
+test('accepting too late says why', () => {
+  const late = { ...dragan, id: 'late' };
+
+  for (const status of ['accepted', 'in_progress', 'paused', 'finished'] as const) {
+    expect(() => requireAction(late, report(status), 'accept')).toThrow('REPORT_TAKEN');
+    // Nobody else has taken it.
+    expect(() => requireAction(dragan, report(status), 'accept')).toThrow('REPORT_CHANGED');
+  }
+  expect(() => requireAction(late, report('cancelled'), 'accept')).toThrow('REPORT_CHANGED');
+  expect(() => requireAction(mira, report('waiting'), 'accept')).toThrow('FORBIDDEN');
+});
+
 test('an action is allowed exactly when it is listed', () => {
-  for (const user of [ana, nada, dragan]) {
+  for (const user of [ana, nada, dragan, mira]) {
     for (const status of REPORT_STATUSES) {
       const allowed = REPORT_ACTIONS.filter((action) => {
         try {

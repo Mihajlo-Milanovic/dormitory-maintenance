@@ -1,3 +1,4 @@
+import type { ReportStatus } from '@dormitory/shared';
 import type { MaintenanceReport, Prisma } from '../../src/generated/prisma/client.js';
 import { PrismaService } from '../../src/prisma/prisma.service.js';
 import type { TestApp } from './app.js';
@@ -20,4 +21,27 @@ export async function createReport(
   return app.nest
     .get(PrismaService)
     .maintenanceReport.create({ data: { ...REPORT, reporterId, ...data } });
+}
+
+/** A report on which a janitor has a job, or had one if it is finished. Without a history. */
+export async function createJob(
+  app: TestApp,
+  reporterId: string,
+  janitorId: string,
+  status: Exclude<ReportStatus, 'waiting' | 'cancelled'>,
+  data: Partial<Prisma.MaintenanceReportUncheckedCreateInput> = {},
+): Promise<MaintenanceReport> {
+  const now = new Date();
+  return createReport(app, reporterId, {
+    status,
+    jobs: {
+      create: {
+        janitorId,
+        createdAt: now,
+        startedAt: status === 'accepted' ? null : now,
+        endedAt: status === 'finished' ? now : null,
+      },
+    },
+    ...data,
+  });
 }

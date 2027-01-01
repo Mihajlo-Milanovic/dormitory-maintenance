@@ -666,21 +666,23 @@ Notification { id, type, payload, readAt, createdAt }
 - `start` covers starting, continuing and switching. It writes `job_started` the first time and `job_resumed` later. The report that is paused by it gets `job_paused` with the reason `other_job`.
 - A janitor can accept a report they created themselves, if they have the specialization.
 - If the janitor's account was deactivated while the request waited for the lock, the answer is `NOT_LOGGED_IN`.
+- A janitor who accepts a report that they already have, for example in another window, gets `REPORT_CHANGED`, because nobody else has taken it.
 - `current` is ordered by status and then the oldest first, so the active job is at the top and paused ones follow.
 - `earlier` is read from `Job`. It shows each report once, only if the janitor has no unfinished job on it, and the last ended first.
 
 | File | Action | Content |
 |---|---|---|
-| `shared/src/jobs.ts` (t), `shared/src/reports.ts` (t), `shared/src/errors.ts`, `shared/src/index.ts`, `backend/src/common/app-error.ts` | New, Changed | Schemas, views and codes |
+| `shared/src/jobs.ts` (t), `shared/src/reports.ts` (t), `shared/src/errors.ts`, `shared/src/limits.ts`, `shared/src/index.ts`, `backend/src/common/app-error.ts` | New, Changed | Schemas, views and codes |
 | `backend/prisma/schema.prisma` | Changed | The new table |
 | `backend/prisma/migrations/` | New | The migration |
 | `backend/src/maintenance/jobs.controller.ts`, `jobs.service.ts` (t) | New | The endpoints above. Each locks the janitor first and then the reports |
+| `backend/src/maintenance/report-job.ts` (t) | New | Finds the job of whoever has the report or has finished it. The only place that says when a report belongs to nobody |
 | `backend/src/maintenance/visible-reports.ts` (t), `report-actions.ts` (t), `report-notices.ts` (t), `reports.service.ts` (t), `to-report.ts` (t), `maintenance.module.ts` | Changed | Reports the janitor has or had a job on, the new actions, notifications to the reporter, the janitor and estimate |
-| `backend/src/cli/seed.ts` | Changed | Gives the test janitor one active and one paused job |
+| `backend/src/cli/seed.ts`, `README.md` | Changed | Gives the test janitor one active and one paused job. The paused one is a new, seventh report |
 | `backend/test/jobs.api-spec.ts` | New | See [Test cases](#test-cases) |
-| `backend/test/support/app.ts`, `backend/test/support/reports.ts`, `frontend/e2e/support/data.ts`, `frontend/src/testing/reports.ts` | Changed | Requests with `PUT`, and reports with jobs in every status |
+| `backend/test/support/app.ts`, `backend/test/support/reports.ts`, `frontend/e2e/support/data.ts`, `frontend/e2e/support/pages.ts`, `frontend/src/testing/reports.ts`, `page.ts` | Changed | Requests with `PUT`, reports with jobs in every status, and steps used by several browser tests |
 | `frontend/src/app/state/reports/` (all files) | Changed | The new actions and lists |
-| `frontend/src/app/pages/jobs/job-list/` | Changed | Current and earlier jobs |
+| `frontend/src/app/pages/jobs/job-list/` | Changed | Current and earlier jobs. The page opens with the current ones |
 | `frontend/src/app/pages/reports/report-details/`, `estimate-dialog/` | Changed, New | Buttons for the janitor, and entering the estimate |
 | `frontend/public/i18n/en.json`, `frontend/public/i18n/sr.json` | Changed | Texts, with the plural forms for minutes, hours and days |
 | `frontend/e2e/maintenance-2-repair.spec.ts`, `maintenance-3-same-report.spec.ts`, `maintenance-4-edit-or-cancel.spec.ts`, `maintenance-10-offline.spec.ts` | New | Browser tests. Journeys 2 and 3 use two browsers at the same time |

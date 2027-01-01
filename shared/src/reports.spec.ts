@@ -73,6 +73,12 @@ test('a query names the view and can have several statuses', () => {
   });
 });
 
+test('a janitor has three views', () => {
+  for (const view of ['waiting', 'current', 'earlier']) {
+    expect(reportQuerySchema.parse({ view })).toMatchObject({ view });
+  }
+});
+
 test.each([
   [{}, 'view: REQUIRED'],
   [{ view: 'other' }, 'view: INVALID_VALUE'],

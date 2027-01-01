@@ -19,6 +19,8 @@ export const REPORT_TITLE_MAX_LENGTH = 100;
 export const REPORT_DESCRIPTION_MAX_LENGTH = 2000;
 export const REPORT_LOCATION_MAX_LENGTH = 200;
 export const COMMENT_MAX_LENGTH = 500;
+export const ESTIMATE_MIN = 1;
+export const ESTIMATE_MAX = 999;
 
 export const IMPORT_MAX_ROWS = 1000;
 export const IMPORT_MAX_BYTES = 1024 * 1024;

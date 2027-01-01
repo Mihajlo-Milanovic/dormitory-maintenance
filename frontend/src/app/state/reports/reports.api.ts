@@ -6,9 +6,11 @@ import {
   type ChangeCategory,
   type ChangeSeverity,
   type CreateReport,
+  type JobStep,
   type ReportDetails,
   type ReportList,
   type ReportQuery,
+  type SetEstimate,
   type UpdateReport,
 } from '@dormitory/shared';
 import type { Observable } from 'rxjs';
@@ -46,5 +48,21 @@ export class ReportsApi {
 
   changeCategory(id: string, body: ChangeCategory): Observable<ReportDetails> {
     return this.http.post<ReportDetails>(`/api/reports/${id}/category`, body);
+  }
+
+  accept(id: string, body: JobStep): Observable<ReportDetails> {
+    return this.http.post<ReportDetails>(`/api/reports/${id}/accept`, body);
+  }
+
+  start(id: string, body: JobStep): Observable<ReportDetails> {
+    return this.http.post<ReportDetails>(`/api/reports/${id}/start`, body);
+  }
+
+  finish(id: string, body: JobStep): Observable<ReportDetails> {
+    return this.http.post<ReportDetails>(`/api/reports/${id}/finish`, body);
+  }
+
+  setEstimate(id: string, body: SetEstimate): Observable<ReportDetails> {
+    return this.http.put<ReportDetails>(`/api/reports/${id}/estimate`, body);
   }
 }

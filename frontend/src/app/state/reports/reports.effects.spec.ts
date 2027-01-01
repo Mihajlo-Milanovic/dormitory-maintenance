@@ -86,6 +86,9 @@ test.each([
     ReportsActions.changeCategory({ id: '20', category: 'other', comment: null }),
     { category: 'other', comment: null },
   ],
+  ['accept', ReportsActions.accept({ id: '20', comment: null }), { comment: null }],
+  ['start', ReportsActions.start({ id: '20', comment: 'x' }), { comment: 'x' }],
+  ['finish', ReportsActions.finish({ id: '20', comment: 'x' }), { comment: 'x' }],
 ])('sends the change "%s"', (path, action, body) => {
   const sent = run(effects.change);
   actions.next(action);
@@ -94,6 +97,46 @@ test.each([
   expect(request.request.body).toEqual(body);
   request.flush(report);
   expect(sent).toEqual([ReportsActions.changed({ report })]);
+});
+
+test('sends the estimate', () => {
+  const sent = run(effects.change);
+  const estimate = { value: 2, unit: 'hours', comment: null } as const;
+  actions.next(ReportsActions.setEstimate({ id: '20', ...estimate }));
+
+  const request = http.expectOne({ url: '/api/reports/20/estimate', method: 'PUT' });
+  expect(request.request.body).toEqual(estimate);
+  request.flush(report);
+  expect(sent).toEqual([ReportsActions.changed({ report })]);
+});
+
+test('whoever accepts too late returns to the waiting reports', () => {
+  const sent = run(effects.change);
+  actions.next(ReportsActions.accept({ id: '20', comment: null }));
+  http.expectOne('/api/reports/20/accept').flush(...refusal('REPORT_TAKEN'));
+  const taken = ReportsActions.jobTaken({ error: text('REPORT_TAKEN') });
+  expect(sent).toEqual([taken]);
+
+  const loads = run(effects.reloadOutdated);
+  run(effects.leaveTaken);
+  run(effects.showResult);
+  actions.next(taken);
+  expect(navigate).toHaveBeenCalledExactlyOnceWith(['/jobs'], {
+    queryParams: { view: 'waiting' },
+    replaceUrl: true,
+  });
+  expect(open.mock.lastCall?.[0]).toBe('Another janitor has already taken this report.');
+  expect(loads).toEqual([]);
+});
+
+test('a janitor with an active job stays on the report', () => {
+  const sent = run(effects.change);
+  actions.next(ReportsActions.accept({ id: '20', comment: null }));
+  http.expectOne('/api/reports/20/accept').flush(...refusal('ACTIVE_JOB_EXISTS'));
+
+  expect(sent).toEqual([
+    ReportsActions.changeFailed({ id: '20', error: text('ACTIVE_JOB_EXISTS'), outdated: true }),
+  ]);
 });
 
 test('a refused change loads the report again', () => {

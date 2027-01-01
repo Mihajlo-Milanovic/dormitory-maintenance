@@ -16,7 +16,7 @@ import {
   tap,
   type Observable,
 } from 'rxjs';
-import { errorText, serverError } from '../../core/api-error';
+import { apiError, errorText, serverError } from '../../core/api-error';
 import { whileLoggedIn } from '../../core/session/while-logged-in';
 import { ReportsActions } from './reports.actions';
 import { ReportsApi } from './reports.api';
@@ -89,6 +89,10 @@ type Change = ReturnType<
   | typeof ReportsActions.cancel
   | typeof ReportsActions.changeSeverity
   | typeof ReportsActions.changeCategory
+  | typeof ReportsActions.accept
+  | typeof ReportsActions.start
+  | typeof ReportsActions.finish
+  | typeof ReportsActions.setEstimate
 >;
 
 function request(api: ReportsApi, action: Change): Observable<ReportDetails> {
@@ -100,23 +104,41 @@ function request(api: ReportsApi, action: Change): Observable<ReportDetails> {
       return api.changeSeverity(id, { severity: action.severity, comment });
     case ReportsActions.changeCategory.type:
       return api.changeCategory(id, { category: action.category, comment });
+    case ReportsActions.accept.type:
+      return api.accept(id, { comment });
+    case ReportsActions.start.type:
+      return api.start(id, { comment });
+    case ReportsActions.finish.type:
+      return api.finish(id, { comment });
+    case ReportsActions.setEstimate.type:
+      return api.setEstimate(id, { value: action.value, unit: action.unit, comment });
   }
 }
 
 export const change = createEffect(
   (actions = inject(Actions), api = inject(ReportsApi)) =>
     actions.pipe(
-      ofType(ReportsActions.cancel, ReportsActions.changeSeverity, ReportsActions.changeCategory),
+      ofType(
+        ReportsActions.cancel,
+        ReportsActions.changeSeverity,
+        ReportsActions.changeCategory,
+        ReportsActions.accept,
+        ReportsActions.start,
+        ReportsActions.finish,
+        ReportsActions.setEstimate,
+      ),
       exhaustMap((action) =>
         request(api, action).pipe(
           map((report) => ReportsActions.changed({ report })),
           catchError((error: unknown) =>
             of(
-              ReportsActions.changeFailed({
-                id: action.id,
-                error: errorText(error),
-                outdated: isOutdated(error),
-              }),
+              apiError(error)?.code === 'REPORT_TAKEN'
+                ? ReportsActions.jobTaken({ error: errorText(error) })
+                : ReportsActions.changeFailed({
+                    id: action.id,
+                    error: errorText(error),
+                    outdated: isOutdated(error),
+                  }),
             ),
           ),
           whileLoggedIn(actions),
@@ -135,6 +157,18 @@ export const reloadOutdated = createEffect(
       map(({ id }) => ReportsActions.loadReport({ id })),
     ),
   { functional: true },
+);
+
+/** The janitor can no longer open the report, so Back does not lead to it. */
+export const leaveTaken = createEffect(
+  (actions = inject(Actions), router = inject(Router)) =>
+    actions.pipe(
+      ofType(ReportsActions.jobTaken),
+      tap(() => {
+        void router.navigate(['/jobs'], { queryParams: { view: 'waiting' }, replaceUrl: true });
+      }),
+    ),
+  { functional: true, dispatch: false },
 );
 
 /** The form is left out of the history, so that Back does not open it again. */
@@ -162,7 +196,7 @@ export const showResult = createEffect(
         map(() => ({ key: 'reports.saved', params: {} })),
       ),
       actions.pipe(
-        ofType(ReportsActions.changeFailed, ReportsActions.editRefused),
+        ofType(ReportsActions.changeFailed, ReportsActions.editRefused, ReportsActions.jobTaken),
         map(({ error }) => error),
       ),
     ).pipe(
