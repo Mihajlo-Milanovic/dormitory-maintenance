@@ -168,7 +168,8 @@ export const changeCategorySchema = z.object({
 });
 export type ChangeCategory = z.infer<typeof changeCategorySchema>;
 
-export const REPORT_VIEWS = ['own', 'waiting', 'all'] as const;
+/** `current` and `earlier` are the jobs of a janitor. */
+export const REPORT_VIEWS = ['own', 'waiting', 'current', 'earlier', 'all'] as const;
 export type ReportView = (typeof REPORT_VIEWS)[number];
 
 /** The filters are used only by the view `all`. */
