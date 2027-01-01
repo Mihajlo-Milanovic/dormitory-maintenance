@@ -3,10 +3,14 @@ import { Injectable } from '@nestjs/common';
 import { Clock } from '../common/clock.js';
 import type { MaintenanceReport, Prisma } from '../generated/prisma/client.js';
 import { ReportHistory, type NewReportEvent } from './report-history.js';
+import { hasOpenRequest, type WithRequests } from './report-job.js';
 import { lockReports } from './report-lock.js';
 
 /** What the history says about a step, apart from the report, the person and the statuses. */
-type Step = Pick<NewReportEvent, 'eventType' | 'janitorId' | 'pauseReason' | 'comment'>;
+type Step = Pick<
+  NewReportEvent,
+  'eventType' | 'janitorId' | 'pauseReason' | 'supplyStatus' | 'comment'
+>;
 
 /**
  * The changes that a janitor, the supervisor and a deactivation have in common. All of them need
@@ -63,11 +67,14 @@ export class JobChanges {
     return after;
   }
 
-  /** Gives a report to a janitor. Whoever had it until now loses it. */
+  /**
+   * Gives a report to a janitor. Whoever had it until now loses it. If it still waits for supplies,
+   * the job is not active yet.
+   */
   async give(
     tx: Prisma.TransactionClient,
     actorId: string,
-    report: MaintenanceReport,
+    report: MaintenanceReport & WithRequests,
     janitorId: string,
     step: Omit<Step, 'janitorId'>,
   ): Promise<MaintenanceReport> {
@@ -75,7 +82,8 @@ export class JobChanges {
     await tx.job.create({
       data: { maintenanceReportId: report.id, janitorId, createdAt: this.clock.now() },
     });
-    return this.changeStatus(tx, actorId, report, 'accepted', { ...step, janitorId });
+    const status = hasOpenRequest(report) ? 'waiting_for_supplies' : 'accepted';
+    return this.changeStatus(tx, actorId, report, status, { ...step, janitorId });
   }
 
   /** Changes the current job of a report, if it has one. */

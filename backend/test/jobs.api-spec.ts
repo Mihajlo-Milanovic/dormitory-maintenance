@@ -67,6 +67,8 @@ const ACTIONS: Partial<Record<ReportAction, (caller: Caller, id: string) => Prom
   start: (caller, id) => send(caller, `${id}/start`),
   finish: (caller, id) => send(caller, `${id}/finish`),
   estimate: (caller, id) => estimate(caller, id, { value: 2, unit: 'hours' }),
+  request_supplies: (caller, id) =>
+    send(caller, `${id}/supply-requests`, { items: [{ name: 'Washer', quantity: 2 }] }),
 };
 
 const CHANGED = { http: 409, code: 'REPORT_CHANGED' };
@@ -92,7 +94,7 @@ test('a janitor does a repair from the beginning to the end', async () => {
   });
   expect(await send(dragan, `${id}/start`)).toMatchObject({
     status: 'in_progress',
-    actions: ['finish', 'estimate'],
+    actions: ['finish', 'estimate', 'request_supplies'],
   });
   const finished = await send(dragan, `${id}/finish`, { comment: ' New washer ' });
 

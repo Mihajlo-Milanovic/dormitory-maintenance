@@ -30,7 +30,13 @@ const service = new AssignmentsService(
 );
 
 const nada = { id: 'nada', role: 'janitor_supervisor' } as User;
-const tap = { id: 'tap', title: 'Tap', reporterId: 'ana', category: 'plumbing' };
+const tap = {
+  id: 'tap',
+  title: 'Tap',
+  reporterId: 'ana',
+  category: 'plumbing',
+  supplyRequests: [],
+};
 const drain = { ...tap, id: 'drain', title: 'Drain', status: 'in_progress' };
 const person = (id: string, lastName: string, statuses: string[] = []) => ({
   id,
@@ -107,6 +113,16 @@ test('the active job is paused without the comment', async () => {
     'paused',
     { eventType: 'job_paused', pauseReason: 'urgent_job' },
   ]);
+});
+
+test('nothing is paused while the assigned report waits for supplies', async () => {
+  lockWithActive.mockResolvedValue(drain);
+  const supplyRequests = [{ status: 'requested' }];
+  findReport.mockResolvedValue({ ...tap, status: 'waiting', jobs: [], supplyRequests });
+  await service.assign(nada, 'tap', request);
+
+  expect(give).toHaveBeenCalledOnce();
+  expect(changeStatus).not.toHaveBeenCalled();
 });
 
 test.each([

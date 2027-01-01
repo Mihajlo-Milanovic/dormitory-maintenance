@@ -1,4 +1,4 @@
-import type { ReportAction, ReportDetails, SetEstimate } from '@dormitory/shared';
+import type { ReportAction, ReportDetails, RequestSupplies, SetEstimate } from '@dormitory/shared';
 import { Injectable } from '@nestjs/common';
 import { AppError } from '../common/app-error.js';
 import { Clock } from '../common/clock.js';
@@ -12,14 +12,14 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import { JobChanges } from './job-changes.js';
 import { requireAction } from './report-actions.js';
 import { ReportHistory } from './report-history.js';
-import { jobOf, LAST_JOB } from './report-job.js';
-import { aboutNewStatus } from './report-notices.js';
+import { jobOf, WORK, type WithRequests } from './report-job.js';
+import { aboutNewStatus, aboutRequestedSupplies } from './report-notices.js';
 import { ReportsService } from './reports.service.js';
 import { specializationsOf, visibleTo } from './visible-reports.js';
 
 interface Step {
   tx: Prisma.TransactionClient;
-  report: MaintenanceReport;
+  report: MaintenanceReport & WithRequests;
   /** The caller's own job on the report. Null while they are accepting it. */
   job: Job | null;
   /** Another report on which the caller has an active job. */
@@ -112,6 +112,30 @@ export class JobsService {
     });
   }
 
+  /** The repair stops until the supplies arrive or are refused. */
+  requestSupplies(
+    caller: User,
+    id: string,
+    { items, note }: RequestSupplies,
+  ): Promise<ReportDetails> {
+    return this.step(caller, id, 'request_supplies', async ({ tx, report }) => {
+      await tx.supplyRequest.create({
+        data: {
+          maintenanceReportId: id,
+          janitorId: caller.id,
+          note,
+          createdAt: this.clock.now(),
+          items: { create: items },
+        },
+      });
+      const after = await this.changes.changeStatus(tx, caller.id, report, 'waiting_for_supplies', {
+        eventType: 'supply_requested',
+        supplyStatus: 'requested',
+      });
+      return aboutRequestedSupplies(tx, report, after, caller.id);
+    });
+  }
+
   /**
    * Locks the janitor and then the reports, checks that the janitor can do the action now, and
    * answers with the result. `work` returns the notifications about the change.
@@ -146,7 +170,7 @@ export class JobsService {
     const acceptable = { category: { in: specializations } };
     const report = await tx.maintenanceReport.findFirst({
       where: { AND: [{ id }, action === 'accept' ? { OR: [visible, acceptable] } : visible] },
-      include: LAST_JOB,
+      include: WORK,
     });
     if (!report) {
       throw new AppError('NOT_FOUND');

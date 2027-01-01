@@ -13,6 +13,7 @@ const findActive = vi.fn<() => unknown>();
 const updateReport = vi.fn();
 const createJob = vi.fn();
 const updateJob = vi.fn();
+const createRequest = vi.fn();
 const findUser = vi.fn();
 const lock = vi.fn();
 const record = vi.fn();
@@ -32,6 +33,7 @@ const tx = {
     update: updateReport,
   },
   job: { create: createJob, updateMany: updateJob },
+  supplyRequest: { create: createRequest },
 };
 const history = { record } as unknown as ReportHistory;
 const service = new JobsService(
@@ -44,7 +46,13 @@ const service = new JobsService(
 );
 
 const dragan = { id: 'dragan', role: 'janitor' } as User;
-const tap = { id: 'tap', title: 'Tap', reporterId: 'ana', category: 'plumbing' };
+const tap = {
+  id: 'tap',
+  title: 'Tap',
+  reporterId: 'ana',
+  category: 'plumbing',
+  supplyRequests: [],
+};
 const drain = { ...tap, id: 'drain', title: 'Drain', status: 'in_progress' };
 const job = { janitorId: 'dragan', startedAt: null, estimateValue: null, estimateUnit: null };
 const current = { where: { maintenanceReportId: 'tap', endedAt: null } };
@@ -179,4 +187,40 @@ test('a refused step saves nothing', async () => {
   expect(updateReport).not.toHaveBeenCalled();
   expect(updateJob).not.toHaveBeenCalled();
   expect(save).not.toHaveBeenCalled();
+});
+
+test('requested supplies stop the repair, and the supervisors are told', async () => {
+  has('in_progress');
+  const items = [{ name: 'Washer', quantity: 2, unit: null }];
+  await service.requestSupplies(dragan, 'tap', { items, note: 'Blue' });
+
+  expect(createRequest).toHaveBeenCalledExactlyOnceWith({
+    data: {
+      maintenanceReportId: 'tap',
+      janitorId: 'dragan',
+      note: 'Blue',
+      createdAt: now,
+      items: { create: items },
+    },
+  });
+  expect(record).toHaveBeenCalledExactlyOnceWith(
+    tx,
+    expect.objectContaining({
+      eventType: 'supply_requested',
+      toStatus: 'waiting_for_supplies',
+      supplyStatus: 'requested',
+    }),
+  );
+  expect(save.mock.lastCall?.[1]).toMatchObject([{ type: 'supplies_requested' }]);
+});
+
+test('a job on a report that waits for supplies is not active after accepting', async () => {
+  const supplyRequests = [{ status: 'ordered' }];
+  findReport.mockResolvedValue({ ...tap, status: 'waiting', jobs: [], supplyRequests });
+  await service.accept(dragan, 'tap', null);
+
+  expect(updateReport).toHaveBeenCalledExactlyOnceWith({
+    where: { id: 'tap' },
+    data: { status: 'waiting_for_supplies' },
+  });
 });

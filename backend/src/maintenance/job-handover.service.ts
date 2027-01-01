@@ -7,6 +7,7 @@ import {
 } from '../notifications/notifications.service.js';
 import { availableFor } from './available-janitors.js';
 import { JobChanges } from './job-changes.js';
+import { WORK } from './report-job.js';
 import { lockReports } from './report-lock.js';
 import { aboutGivenJob, aboutReturnedReport } from './report-notices.js';
 
@@ -40,6 +41,7 @@ export class JobHandoverService {
     );
     const reports = await tx.maintenanceReport.findMany({
       where: own,
+      include: WORK,
       orderBy: [{ severity: 'desc' }, { createdAt: 'asc' }, { id: 'asc' }],
     });
 

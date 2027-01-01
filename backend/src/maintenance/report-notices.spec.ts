@@ -2,7 +2,9 @@ import { beforeEach, expect, test, vi } from 'vitest';
 import type { MaintenanceReport, Prisma } from '../generated/prisma/client.js';
 import {
   aboutGivenJob,
+  aboutRequestedSupplies,
   aboutReturnedReport,
+  aboutSupplies,
   aboutNewCategory,
   aboutNewReport,
   aboutNewSeverity,
@@ -155,4 +157,32 @@ test('nobody hears about a value that stays the same', async () => {
   expect(await aboutNewSeverity(tx, report, renamed, 'ana')).toEqual([]);
   expect(await aboutNewStatus(tx, report, renamed, 'ana')).toEqual([]);
   expect(findMany).not.toHaveBeenCalled();
+});
+
+test('the supervisors hear about requested supplies, and the reporter about the status', async () => {
+  findMany.mockResolvedValueOnce(only('nada')).mockResolvedValueOnce(only('ana'));
+  const before: MaintenanceReport = { ...report, status: 'in_progress' };
+  const after: MaintenanceReport = { ...report, status: 'waiting_for_supplies' };
+
+  expect(await aboutRequestedSupplies(tx, before, after, 'dragan')).toMatchObject([
+    { type: 'supplies_requested', recipients: ['nada'] },
+    { type: 'report_status_changed', recipients: ['ana'] },
+  ]);
+});
+
+test('only whoever has the job now hears about ordered supplies', async () => {
+  const jobs = [{ janitorId: 'mira' }];
+  const news = { status: 'ordered', expectedAt: '2027-02-01' } as const;
+  findMany.mockResolvedValueOnce(only('mira'));
+  const waiting: MaintenanceReport = { ...report, status: 'waiting_for_supplies' };
+
+  expect(await aboutSupplies(tx, { ...waiting, jobs }, news, 'nada')).toEqual([
+    {
+      type: 'supplies_updated',
+      payload: { reportId: 'tap', title: 'Tap', ...news },
+      recipients: ['mira'],
+    },
+  ]);
+  // The report was returned, so the earlier janitor no longer has it.
+  expect(await aboutSupplies(tx, { ...report, jobs }, news, 'nada')).toEqual([]);
 });
