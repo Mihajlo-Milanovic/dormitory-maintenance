@@ -1,6 +1,11 @@
 import { beforeEach, expect, test, vi } from 'vitest';
 import type { MaintenanceReport, Prisma } from '../generated/prisma/client.js';
-import { aboutNewCategory, aboutNewReport, aboutNewSeverity } from './report-notices.js';
+import {
+  aboutNewCategory,
+  aboutNewReport,
+  aboutNewSeverity,
+  aboutNewStatus,
+} from './report-notices.js';
 
 const findMany = vi.fn();
 const tx = { user: { findMany } } as unknown as Prisma.TransactionClient;
@@ -57,6 +62,22 @@ test('the reporter hears what the severity was and what it is now', async () => 
   ]);
 });
 
+test('the reporter hears about a new status', async () => {
+  findMany.mockResolvedValue([{ id: 'ana' }]);
+
+  expect(await aboutNewStatus(tx, report, { ...report, status: 'accepted' }, 'dragan')).toEqual([
+    {
+      type: 'report_status_changed',
+      payload: { reportId: 'tap', title: 'Tap', status: 'accepted' },
+      recipients: ['ana'],
+    },
+  ]);
+  expect(findMany).toHaveBeenCalledExactlyOnceWith({
+    where: { AND: [{ id: 'ana' }, { deactivatedAt: null, id: { not: 'dragan' } }] },
+    select: { id: true },
+  });
+});
+
 test('a new category is a change for the reporter and a new report for others', async () => {
   findMany.mockResolvedValueOnce([{ id: 'ana' }]).mockResolvedValueOnce([{ id: 'dragan' }]);
 
@@ -87,5 +108,6 @@ test('nobody hears about a value that stays the same', async () => {
 
   expect(await aboutNewCategory(tx, report, renamed, 'ana')).toEqual([]);
   expect(await aboutNewSeverity(tx, report, renamed, 'ana')).toEqual([]);
+  expect(await aboutNewStatus(tx, report, renamed, 'ana')).toEqual([]);
   expect(findMany).not.toHaveBeenCalled();
 });

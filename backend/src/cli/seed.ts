@@ -1,4 +1,5 @@
 import { ROLES, type CreateReport, type Role } from '@dormitory/shared';
+import type { Prisma } from '../generated/prisma/client.js';
 import { PasswordService } from '../auth/password.service.js';
 import { readCommandConfig } from '../config/config.js';
 import { loadEnv } from '../config/load-env.js';
@@ -16,7 +17,10 @@ const NAMES: Readonly<Record<Role, readonly [firstName: string, lastName: string
   admin: ['Aca', 'Adminić'],
 };
 
-const REPORTS: readonly (CreateReport & { role: Role; hoursAgo: number })[] = [
+/** What the janitor has done with a report. */
+type Work = 'in_progress' | 'paused';
+
+const REPORTS: readonly (CreateReport & { role: Role; hoursAgo: number; work?: Work })[] = [
   {
     role: 'student',
     hoursAgo: 2,
@@ -47,6 +51,7 @@ const REPORTS: readonly (CreateReport & { role: Role; hoursAgo: number })[] = [
   {
     role: 'dorm_manager',
     hoursAgo: 5,
+    work: 'in_progress',
     category: 'heating',
     title: 'Cold radiators on the second floor',
     description: 'None of the radiators on the second floor are warm.',
@@ -71,10 +76,74 @@ const REPORTS: readonly (CreateReport & { role: Role; hoursAgo: number })[] = [
     location: 'Study room, third floor',
     severity: 'medium',
   },
+  {
+    role: 'porter',
+    hoursAgo: 30,
+    work: 'paused',
+    category: 'plumbing',
+    title: 'Clogged drain',
+    description: 'The water in the sink goes down very slowly.',
+    location: 'Ground floor, kitchen',
+    severity: 'medium',
+  },
 ];
 
 /** The email of the test account with this role. It is also in the README. */
 const emailOf = (role: Role) => `${role.replace('_', '-')}@dorm.test`;
+
+const ago = (hours: number) => new Date(Date.now() - hours * 60 * 60_000);
+
+interface WorkDone {
+  job: Prisma.JobUncheckedCreateWithoutMaintenanceReportInput;
+  events: Prisma.MaintenanceReportEventUncheckedCreateWithoutMaintenanceReportInput[];
+}
+
+/**
+ * The janitor accepted the first report and had started the repair, when the supervisor assigned
+ * them the other one, which is urgent.
+ */
+function workOn(work: Work, janitorId: string, supervisorId: string): WorkDone {
+  const assigned = { actorId: supervisorId, at: ago(4) };
+  const started = { fromStatus: 'accepted', toStatus: 'in_progress' } as const;
+  if (work === 'paused') {
+    return {
+      job: { janitorId, createdAt: ago(28), startedAt: ago(27) },
+      events: [
+        {
+          eventType: 'job_accepted',
+          actorId: janitorId,
+          janitorId,
+          fromStatus: 'waiting',
+          toStatus: 'accepted',
+          at: ago(28),
+        },
+        { eventType: 'job_started', actorId: janitorId, ...started, at: ago(27) },
+        {
+          eventType: 'job_paused',
+          ...assigned,
+          fromStatus: 'in_progress',
+          toStatus: 'paused',
+          pauseReason: 'urgent_job',
+        },
+      ],
+    };
+  }
+  const estimate = { estimateValue: 3, estimateUnit: 'hours' } as const;
+  return {
+    job: { janitorId, ...estimate, createdAt: ago(4), startedAt: ago(3) },
+    events: [
+      {
+        eventType: 'job_assigned',
+        ...assigned,
+        janitorId,
+        fromStatus: 'waiting',
+        toStatus: 'accepted',
+      },
+      { eventType: 'job_started', actorId: janitorId, ...started, at: ago(3) },
+      { eventType: 'time_estimate_updated', actorId: janitorId, ...estimate, at: ago(2.9) },
+    ],
+  };
+}
 
 loadEnv();
 
@@ -140,18 +209,26 @@ try {
   }
 
   if ((await prisma.maintenanceReport.count()) === 0) {
-    for (const { role, hoursAgo, ...report } of REPORTS) {
-      const { id: reporterId } = await prisma.user.findUniqueOrThrow({
-        where: { email: emailOf(role) },
-      });
-      const createdAt = new Date(Date.now() - hoursAgo * 60 * 60_000);
+    const idOf = async (role: Role) =>
+      (await prisma.user.findUniqueOrThrow({ where: { email: emailOf(role) } })).id;
+    const janitorId = await idOf('janitor');
+    const supervisorId = await idOf('janitor_supervisor');
+
+    for (const { role, hoursAgo, work, ...report } of REPORTS) {
+      const reporterId = await idOf(role);
+      const createdAt = ago(hoursAgo);
+      const done = work && workOn(work, janitorId, supervisorId);
       await prisma.maintenanceReport.create({
         data: {
           ...report,
           reporterId,
           createdAt,
+          ...(done && { status: work, jobs: { create: done.job } }),
           events: {
-            create: { actorId: reporterId, eventType: 'report_created', at: createdAt },
+            create: [
+              { actorId: reporterId, eventType: 'report_created', at: createdAt },
+              ...(done?.events ?? []),
+            ],
           },
         },
       });

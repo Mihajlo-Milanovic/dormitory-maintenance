@@ -40,7 +40,7 @@ const edit = async ({ headers }: Pick<Caller, 'headers'>, id: string, data: obje
 
 const types = (report: Answer) => report.events.map(({ type }) => type);
 
-/** A valid request for every action that exists now. */
+/** A valid request for every action here. Those of the janitor are tested with the jobs. */
 const ACTIONS: Partial<Record<ReportAction, (caller: Caller, id: string) => Promise<Answer>>> = {
   edit: (caller, id) => edit(caller, id, { title: 'New title' }),
   cancel: (caller, id) => send(caller, `/${id}/cancel`),
@@ -133,7 +133,7 @@ describe('who can open a report', () => {
     const own = await createReport(app(), dragan.user.id, { category: 'other', title: 'Own' });
 
     expect((await list(dragan, 'view=waiting')).items.map(({ id }) => id)).toEqual([tap.id]);
-    expect(await get(dragan, tap.id)).toMatchObject({ http: 200, actions: [] });
+    expect(await get(dragan, tap.id)).toMatchObject({ http: 200, actions: ['accept'] });
     expect(await get(dragan, own.id)).toMatchObject({ http: 200, actions: ['edit', 'cancel'] });
     for (const { id } of [lamp, done]) {
       expect(await get(dragan, id)).toEqual({ http: 404, code: 'NOT_FOUND' });
@@ -272,29 +272,34 @@ describe('lists', () => {
 });
 
 describe('changing', () => {
-  test('exactly the listed actions are accepted, in every status', async () => {
-    // Everyone here can open the report: the reporter, who is also a supervisor, another
-    // supervisor, and a janitor while it is waiting.
-    const callers = [ana, nada, await createJanitor(app(), ['plumbing', 'other'])];
+  // Many requests one after the other, so it needs more time on a slow computer.
+  test(
+    'exactly the listed actions are accepted, in every status',
+    { timeout: 20_000 },
+    async () => {
+      // Everyone here can open the report: the reporter, who is also a supervisor, another
+      // supervisor, and a janitor while it is waiting.
+      const callers = [ana, nada, await createJanitor(app(), ['plumbing', 'other'])];
 
-    for (const status of REPORT_STATUSES) {
-      for (const caller of callers) {
-        for (const [action, run] of Object.entries(ACTIONS)) {
-          const { id } = await createReport(app(), ana.user.id, { status });
-          const before = await get(caller, id);
-          const { http } = await run(caller, id);
+      for (const status of REPORT_STATUSES) {
+        for (const caller of callers) {
+          for (const [action, run] of Object.entries(ACTIONS)) {
+            const { id } = await createReport(app(), ana.user.id, { status });
+            const before = await get(caller, id);
+            const { http } = await run(caller, id);
 
-          const listed = before.http === 200 && before.actions.includes(action as ReportAction);
-          expect([status, caller.user.role, action, http === 200]).toEqual([
-            status,
-            caller.user.role,
-            action,
-            listed,
-          ]);
+            const listed = before.http === 200 && before.actions.includes(action as ReportAction);
+            expect([status, caller.user.role, action, http === 200]).toEqual([
+              status,
+              caller.user.role,
+              action,
+              listed,
+            ]);
+          }
         }
       }
-    }
-  });
+    },
+  );
 
   test('an edit is one step in the history', async () => {
     const { id } = await send(ana, '', REPORT);

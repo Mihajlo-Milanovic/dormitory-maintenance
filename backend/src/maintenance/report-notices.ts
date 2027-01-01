@@ -19,6 +19,26 @@ export async function aboutNewReport(
   return [created(report, recipients)];
 }
 
+/** The reporter follows the repair, so they are told about every new status. */
+export async function aboutNewStatus(
+  tx: Prisma.TransactionClient,
+  before: MaintenanceReport,
+  after: MaintenanceReport,
+  actorId: string,
+): Promise<NewNotification[]> {
+  if (after.status === before.status) {
+    return [];
+  }
+  const { id: reportId, title, status, reporterId } = after;
+  return [
+    {
+      type: 'report_status_changed',
+      payload: { reportId, title, status },
+      recipients: await findUsers(tx, actorId, { id: reporterId }),
+    },
+  ];
+}
+
 /** The reporter chose the severity, so they should know that someone else has changed it. */
 export async function aboutNewSeverity(
   tx: Prisma.TransactionClient,

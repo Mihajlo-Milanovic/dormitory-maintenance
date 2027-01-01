@@ -15,6 +15,18 @@ const report = {
   status: 'waiting' as const,
   createdAt: at,
   updatedAt: at,
+  jobs: [],
+};
+const job = {
+  id: 'job',
+  maintenanceReportId: 'tap',
+  janitorId: 'dragan',
+  janitor: { id: 'dragan', firstName: 'Dragan', lastName: 'Domarić' },
+  estimateValue: 3,
+  estimateUnit: 'hours' as const,
+  createdAt: at,
+  startedAt: null,
+  endedAt: null,
 };
 const event = {
   id: 'event',
@@ -54,8 +66,22 @@ test('a report in a list has no description and no ids of people', () => {
   });
 });
 
+test('the janitor and the estimate come from the job', () => {
+  const values = { janitor: job.janitor, estimate: { value: 3, unit: 'hours' } };
+
+  expect(toReport({ ...report, status: 'finished', jobs: [job] })).toMatchObject(values);
+  expect(
+    toReport({ ...report, status: 'paused', jobs: [{ ...job, estimateValue: null }] }),
+  ).toMatchObject({ janitor: job.janitor, estimate: null });
+  // It was returned, so the earlier janitor no longer has it.
+  expect(toReport({ ...report, jobs: [job] })).toMatchObject({ janitor: null, estimate: null });
+});
+
 test('the details depend on who is asking', () => {
-  const details = toReportDetails({ id: 'ana', role: 'student' }, { ...report, events: [event] });
+  const details = toReportDetails(
+    { id: 'ana', role: 'student', specializations: [] },
+    { ...report, events: [event] },
+  );
 
   expect(details).toMatchObject({ description: 'It leaks.', actions: ['edit', 'cancel'] });
   expect(details.events).toEqual([
@@ -79,7 +105,8 @@ test('the details depend on who is asking', () => {
     },
   ]);
   expect(
-    toReportDetails({ id: 'mira', role: 'janitor' }, { ...report, events: [] }).actions,
+    toReportDetails({ id: 'mira', role: 'janitor', specializations: [] }, { ...report, events: [] })
+      .actions,
   ).toEqual([]);
 });
 
@@ -90,6 +117,7 @@ test('an estimate is one value, and an expected day has no time', () => {
   ];
 
   expect(
-    toReportDetails({ id: 'ana', role: 'student' }, { ...report, events }).events,
+    toReportDetails({ id: 'ana', role: 'student', specializations: [] }, { ...report, events })
+      .events,
   ).toMatchObject([{ estimate: { value: 2, unit: 'days' } }, { expectedAt: '2027-01-05' }]);
 });

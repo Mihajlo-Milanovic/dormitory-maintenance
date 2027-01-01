@@ -39,6 +39,7 @@ export interface TestApp {
   /** Sends JSON as the pages of the application do. `headers` can add a cookie or replace Origin. */
   post(path: string, body?: unknown, headers?: Record<string, string>): Promise<Response>;
   patch(path: string, body?: unknown, headers?: Record<string, string>): Promise<Response>;
+  put(path: string, body?: unknown, headers?: Record<string, string>): Promise<Response>;
 }
 
 export async function startTestApp(settings: Record<string, string> = {}): Promise<TestApp> {
@@ -86,6 +87,7 @@ export async function startTestApp(settings: Record<string, string> = {}): Promi
     request,
     post: send('POST'),
     patch: send('PATCH'),
+    put: send('PUT'),
   };
 }
 

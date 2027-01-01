@@ -1,3 +1,4 @@
+import type { Category } from '@dormitory/shared';
 import type { Prisma, User } from '../generated/prisma/client.js';
 
 type Caller = Pick<User, 'id' | 'role'>;
@@ -14,7 +15,14 @@ export async function visibleTo(
     case 'janitor_supervisor':
       return {};
     case 'janitor':
-      return { OR: [{ reporterId: user.id }, await waitingFor(client, user)] };
+      return {
+        OR: [
+          { reporterId: user.id },
+          await waitingFor(client, user),
+          // Every job they have or had.
+          { jobs: { some: { janitorId: user.id } } },
+        ],
+      };
     default:
       return { reporterId: user.id };
   }
@@ -23,11 +31,22 @@ export async function visibleTo(
 /** The reports a janitor can accept, so only those that match their specializations. */
 export async function waitingFor(
   client: Prisma.TransactionClient,
-  janitor: Pick<User, 'id'>,
+  janitor: Caller,
 ): Promise<Prisma.MaintenanceReportWhereInput> {
-  const specializations = await client.janitorSpecialization.findMany({
-    where: { janitorId: janitor.id },
+  return { status: 'waiting', category: { in: await specializationsOf(client, janitor) } };
+}
+
+/** The kinds of repairs a janitor takes. Nobody else has any. */
+export async function specializationsOf(
+  client: Prisma.TransactionClient,
+  user: Caller,
+): Promise<Category[]> {
+  if (user.role !== 'janitor') {
+    return [];
+  }
+  const rows = await client.janitorSpecialization.findMany({
+    where: { janitorId: user.id },
     select: { category: true },
   });
-  return { status: 'waiting', category: { in: specializations.map(({ category }) => category) } };
+  return rows.map(({ category }) => category);
 }
