@@ -21,6 +21,10 @@ export const REPORT_LOCATION_MAX_LENGTH = 200;
 export const COMMENT_MAX_LENGTH = 500;
 export const ESTIMATE_MIN = 1;
 export const ESTIMATE_MAX = 999;
+export const SUPPLY_ITEMS_MAX = 20;
+export const SUPPLY_NAME_MAX_LENGTH = 100;
+export const SUPPLY_QUANTITY_MAX = 9999;
+export const SUPPLY_UNIT_MAX_LENGTH = 20;
 
 export const IMPORT_MAX_ROWS = 1000;
 export const IMPORT_MAX_BYTES = 1024 * 1024;

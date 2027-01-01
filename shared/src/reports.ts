@@ -6,7 +6,8 @@ import {
   REPORT_TITLE_MAX_LENGTH,
 } from './limits.js';
 import { pagingSchema, type Page } from './paging.js';
-import { z } from './validation.js';
+import type { SupplyRequest } from './supply-requests.js';
+import { requiredText, z } from './validation.js';
 
 /** From the lowest to the highest. The database keeps this order, so it can sort by it. */
 export const SEVERITIES = ['low', 'medium', 'high', 'critical'] as const;
@@ -123,19 +124,19 @@ export interface ReportDetails extends Report {
   description: string;
   /** The oldest first. */
   events: ReportEvent[];
+  /** The newest first. */
+  supplyRequests: SupplyRequest[];
   /** What the caller can do now. */
   actions: ReportAction[];
 }
 
 export type ReportList = Page<Report>;
 
-const text = (maxLength: number) => z.string().trim().min(1, 'REQUIRED').max(maxLength, 'TOO_LONG');
-
 export const createReportSchema = z.object({
   category: z.enum(CATEGORIES),
-  title: text(REPORT_TITLE_MAX_LENGTH),
-  description: text(REPORT_DESCRIPTION_MAX_LENGTH),
-  location: text(REPORT_LOCATION_MAX_LENGTH),
+  title: requiredText(REPORT_TITLE_MAX_LENGTH),
+  description: requiredText(REPORT_DESCRIPTION_MAX_LENGTH),
+  location: requiredText(REPORT_LOCATION_MAX_LENGTH),
   severity: z.enum(SEVERITIES),
 });
 export type CreateReport = z.infer<typeof createReportSchema>;
