@@ -22,6 +22,7 @@ import {
   selectReportError,
   selectReportView,
 } from '../../../state/reports/reports.selectors';
+import { AssignDialog } from '../assign-dialog/assign-dialog';
 import { EstimateDialog } from '../estimate-dialog/estimate-dialog';
 import { ReportHistory } from '../report-history/report-history';
 import { ReportStatus } from '../report-status/report-status';
@@ -127,6 +128,13 @@ export class ReportDetails {
     const answer = await firstValueFrom(EstimateDialog.open(this.dialog, estimate));
     if (answer) {
       this.store.dispatch(ReportsActions.setEstimate({ id, ...answer }));
+    }
+  }
+
+  protected async assign(report: Details): Promise<void> {
+    const answer = await firstValueFrom(AssignDialog.open(this.dialog, report));
+    if (answer) {
+      this.store.dispatch(ReportsActions.assign({ id: report.id, ...answer }));
     }
   }
 

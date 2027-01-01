@@ -50,10 +50,26 @@ test('deactivates only after confirmation', async () => {
   answerDialog(undefined);
   await page.click('Deactivate');
   expect(page.dispatch).toHaveBeenCalledTimes(1); // only loading
+  expect(openDialog.mock.lastCall?.[1]).toMatchObject({
+    data: { text: 'accounts.deactivateText' },
+  });
 
   answerDialog(true);
   await page.click('Deactivate');
   expect(page.dispatch).toHaveBeenLastCalledWith(AccountsActions.deactivate({ id: '10' }));
+});
+
+test('says before deactivating what happens with unfinished jobs', async () => {
+  const page = await open({ ...testAccount, unfinishedJobs: 3 });
+  expect(page.text).toMatch(/Unfinished jobs\s*3/);
+  answerDialog(undefined);
+  await page.click('Deactivate');
+  expect(openDialog.mock.lastCall?.[1]).toMatchObject({
+    data: {
+      text: 'accounts.deactivateWithJobsText',
+      params: { name: 'Dragan Domarić', count: 3 },
+    },
+  });
 });
 
 test('reactivates a deactivated account', async () => {

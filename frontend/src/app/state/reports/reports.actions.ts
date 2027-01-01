@@ -1,4 +1,6 @@
 import type {
+  AssignJob,
+  AvailableJanitor,
   CancelReport,
   ChangeCategory,
   ChangeSeverity,
@@ -40,9 +42,15 @@ export const ReportsActions = createActionGroup({
     Start: props<{ id: string } & JobStep>(),
     Finish: props<{ id: string } & JobStep>(),
     'Set Estimate': props<{ id: string } & SetEstimate>(),
+    /** Gives the job to a janitor, and takes it from whoever has it. */
+    Assign: props<{ id: string } & AssignJob>(),
     Changed: props<{ report: ReportDetails }>(),
     /** With `outdated`, the page shows an old state, so the report is loaded again. */
     'Change Failed': props<{ id: string; error: ErrorText; outdated: boolean }>(),
+    /** Who can get the job. Loaded when the dialog opens. */
+    'Load Janitors': props<{ id: string }>(),
+    'Janitors Loaded': props<{ janitors: AvailableJanitor[] }>(),
+    'Load Janitors Failed': props<{ id: string; error: ErrorText; outdated: boolean }>(),
     /** Another janitor was faster, so the waiting reports are opened. */
     'Job Taken': props<{ error: ErrorText }>(),
   },

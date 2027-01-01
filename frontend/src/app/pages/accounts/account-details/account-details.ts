@@ -47,12 +47,12 @@ export class AccountDetails {
     this.store.dispatch(AccountsActions.loadAccount({ id }));
   }
 
-  protected async deactivate({ id, firstName, lastName }: Account): Promise<void> {
+  protected async deactivate({ id, firstName, lastName, unfinishedJobs }: Account): Promise<void> {
     const confirmed = await firstValueFrom(
       ConfirmDialog.open(this.dialog, {
         title: 'accounts.deactivateTitle',
-        text: 'accounts.deactivateText',
-        params: { name: `${firstName} ${lastName}` },
+        text: unfinishedJobs ? 'accounts.deactivateWithJobsText' : 'accounts.deactivateText',
+        params: { name: `${firstName} ${lastName}`, count: unfinishedJobs },
         confirm: 'accounts.deactivate',
       }),
     );

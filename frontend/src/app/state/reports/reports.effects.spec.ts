@@ -6,7 +6,7 @@ import { Router } from '@angular/router';
 import { Actions } from '@ngrx/effects';
 import type { Action } from '@ngrx/store';
 import { Subject, type Observable } from 'rxjs';
-import { testReport, testReportDetails } from '../../../testing/reports';
+import { testAvailableJanitor, testReport, testReportDetails } from '../../../testing/reports';
 import { provideTestTranslations } from '../../../testing/translations';
 import { LanguageService } from '../../core/language.service';
 import { SessionActions } from '../../core/session/session.actions';
@@ -88,6 +88,11 @@ test.each([
   ],
   ['accept', ReportsActions.accept({ id: '20', comment: null }), { comment: null }],
   ['start', ReportsActions.start({ id: '20', comment: 'x' }), { comment: 'x' }],
+  [
+    'assign',
+    ReportsActions.assign({ id: '20', janitorId: '6', currentJanitorId: '5', comment: null }),
+    { janitorId: '6', currentJanitorId: '5', comment: null },
+  ],
   ['finish', ReportsActions.finish({ id: '20', comment: 'x' }), { comment: 'x' }],
 ])('sends the change "%s"', (path, action, body) => {
   const sent = run(effects.change);
@@ -97,6 +102,30 @@ test.each([
   expect(request.request.body).toEqual(body);
   request.flush(report);
   expect(sent).toEqual([ReportsActions.changed({ report })]);
+});
+
+test('loads who can get the job', () => {
+  const sent = run(effects.loadJanitors);
+  const janitors = [testAvailableJanitor];
+  actions.next(ReportsActions.loadJanitors({ id: '20' }));
+  http.expectOne('/api/reports/20/janitors').flush(janitors);
+  expect(sent).toEqual([ReportsActions.janitorsLoaded({ janitors })]);
+});
+
+test('a report that can no longer be given to anyone is loaded again', () => {
+  const sent = run(effects.loadJanitors);
+  actions.next(ReportsActions.loadJanitors({ id: '20' }));
+  http.expectOne('/api/reports/20/janitors').flush(...refusal('REPORT_CHANGED'));
+  const failed = ReportsActions.loadJanitorsFailed({
+    id: '20',
+    error: text('REPORT_CHANGED'),
+    outdated: true,
+  });
+  expect(sent).toEqual([failed]);
+
+  const loads = run(effects.reloadOutdated);
+  actions.next(failed);
+  expect(loads).toEqual([ReportsActions.loadReport({ id: '20' })]);
 });
 
 test('sends the estimate', () => {

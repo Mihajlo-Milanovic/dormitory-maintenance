@@ -40,6 +40,12 @@
         </dd>
       </div>
     }
+    @if (account.unfinishedJobs !== null) {
+      <div>
+        <dt>{{ 'accounts.unfinishedJobs' | transloco }}</dt>
+        <dd>{{ account.unfinishedJobs }}</dd>
+      </div>
+    }
     <div>
       <dt>{{ 'accounts.created' | transloco }}</dt>
       <dd>{{ account.createdAt | localDate: locale() }}</dd>

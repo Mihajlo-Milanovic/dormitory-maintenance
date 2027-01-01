@@ -1,4 +1,4 @@
-import type { ReportDetails, ReportList, ReportView } from '@dormitory/shared';
+import type { AvailableJanitor, ReportDetails, ReportList, ReportView } from '@dormitory/shared';
 import { createReducer, on } from '@ngrx/store';
 import type { ErrorText } from '../../core/api-error';
 import { ReportsActions } from './reports.actions';
@@ -15,6 +15,9 @@ export interface ReportsState {
   reportError: ErrorText | null;
   /** A change of the open report is being saved. */
   changing: boolean;
+  /** Who can get the job. Null while loading. */
+  janitors: AvailableJanitor[] | null;
+  janitorsError: ErrorText | null;
 }
 
 export const initialReportsState: ReportsState = {
@@ -26,6 +29,8 @@ export const initialReportsState: ReportsState = {
   reportLoading: false,
   reportError: null,
   changing: false,
+  janitors: null,
+  janitorsError: null,
 };
 
 export const reportsReducer = createReducer<ReportsState>(
@@ -73,6 +78,7 @@ export const reportsReducer = createReducer<ReportsState>(
     ReportsActions.start,
     ReportsActions.finish,
     ReportsActions.setEstimate,
+    ReportsActions.assign,
     (state) => ({ ...state, changing: true }),
   ),
   on(ReportsActions.changed, (state, { report }) => ({
@@ -85,4 +91,9 @@ export const reportsReducer = createReducer<ReportsState>(
     ...state,
     changing: false,
   })),
+
+  // Never an earlier list, because the janitors may have become busy in the meantime.
+  on(ReportsActions.loadJanitors, (state) => ({ ...state, janitors: null, janitorsError: null })),
+  on(ReportsActions.janitorsLoaded, (state, { janitors }) => ({ ...state, janitors })),
+  on(ReportsActions.loadJanitorsFailed, (state, { error }) => ({ ...state, janitorsError: error })),
 );

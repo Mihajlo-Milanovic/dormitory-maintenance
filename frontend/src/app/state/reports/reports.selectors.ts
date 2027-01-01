@@ -20,3 +20,9 @@ export const selectReportLoading = createSelector(
 );
 export const selectReportError = createSelector(selectReports, ({ reportError }) => reportError);
 export const selectReportChanging = createSelector(selectReports, ({ changing }) => changing);
+
+export const selectAvailableJanitors = createSelector(selectReports, ({ janitors }) => janitors);
+export const selectAvailableJanitorsError = createSelector(
+  selectReports,
+  ({ janitorsError }) => janitorsError,
+);
