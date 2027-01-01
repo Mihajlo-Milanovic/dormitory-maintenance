@@ -22,7 +22,7 @@ import {
 import { PrismaService } from '../prisma/prisma.service.js';
 import { requireAction } from './report-actions.js';
 import { ReportHistory } from './report-history.js';
-import { LAST_JOB } from './report-job.js';
+import { WORK } from './report-job.js';
 import { lockReports } from './report-lock.js';
 import { aboutNewCategory, aboutNewReport, aboutNewSeverity } from './report-notices.js';
 import { REPORT, REPORT_DETAILS, toReport, toReportDetails } from './to-report.js';
@@ -125,6 +125,11 @@ export class ReportsService {
   async cancel(caller: User, id: string, comment: string | null): Promise<ReportDetails> {
     return this.change(caller, id, 'cancel', async (tx, report) => {
       await tx.maintenanceReport.update({ where: { id }, data: { status: 'cancelled' } });
+      // Supplies that are already ordered are on their way, so the supervisor still decides.
+      await tx.supplyRequest.updateMany({
+        where: { maintenanceReportId: id, status: 'requested' },
+        data: { status: 'rejected' },
+      });
       await this.history.record(tx, {
         reportId: id,
         actorId: caller.id,
@@ -195,7 +200,7 @@ export class ReportsService {
       await lockReports(tx, [id]);
       const report = await tx.maintenanceReport.findFirst({
         where: { AND: [{ id }, await visibleTo(tx, caller)] },
-        include: LAST_JOB,
+        include: WORK,
       });
       if (!report) {
         throw new AppError('NOT_FOUND');

@@ -1,8 +1,10 @@
 import {
   jobStepSchema,
+  requestSuppliesSchema,
   setEstimateSchema,
   type JobStep,
   type ReportDetails,
+  type RequestSupplies,
   type SetEstimate,
 } from '@dormitory/shared';
 import { Body, Controller, HttpCode, Param, Post, Put } from '@nestjs/common';
@@ -46,6 +48,16 @@ export class JobsController {
     @Body({ schema: jobStepSchema }) { comment }: JobStep,
   ): Promise<ReportDetails> {
     return this.jobs.finish(caller, id, comment);
+  }
+
+  @Post(':id/supply-requests')
+  @HttpCode(200)
+  requestSupplies(
+    @CurrentUser() caller: User,
+    @Param('id', IdPipe) id: string,
+    @Body({ schema: requestSuppliesSchema }) data: RequestSupplies,
+  ): Promise<ReportDetails> {
+    return this.jobs.requestSupplies(caller, id, data);
   }
 
   @Put(':id/estimate')

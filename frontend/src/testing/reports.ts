@@ -1,4 +1,11 @@
-import type { AvailableJanitor, Report, ReportDetails, ReportEvent } from '@dormitory/shared';
+import type {
+  AvailableJanitor,
+  Report,
+  ReportDetails,
+  ReportEvent,
+  SupplyRequest,
+  SupplyRequestInList,
+} from '@dormitory/shared';
 
 const ana = { firstName: 'Ana', lastName: 'Ilić' };
 
@@ -42,11 +49,37 @@ export const testEvent: ReportEvent = {
   pauseReason: null,
 };
 
+export const testSupplyRequest: SupplyRequest = {
+  id: '50',
+  status: 'requested',
+  note: 'The blue one',
+  expectedAt: null,
+  rejectionReason: null,
+  createdAt: '2026-12-29T10:00:00.000Z',
+  janitor: { firstName: 'Dragan', lastName: 'Domarić' },
+  items: [
+    { name: 'Pipe', quantity: 1.5, unit: 'm' },
+    { name: 'Washer', quantity: 2, unit: null },
+  ],
+};
+
+export const testSupplyRequestInList: SupplyRequestInList = {
+  ...testSupplyRequest,
+  report: {
+    id: '20',
+    title: 'Leaking tap',
+    location: 'Room 204',
+    severity: 'medium',
+    status: 'waiting_for_supplies',
+  },
+};
+
 /** As its reporter sees it. */
 export const testReportDetails: ReportDetails = {
   ...testReport,
   description: 'The tap does not close.\nIt drips all night.',
   events: [testEvent],
+  supplyRequests: [],
   actions: ['edit', 'cancel'],
 };
 

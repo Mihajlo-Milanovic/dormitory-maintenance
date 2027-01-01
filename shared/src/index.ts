@@ -12,4 +12,5 @@ export * from './paging.js';
 export * from './reports.js';
 export * from './roles.js';
 export * from './rooms.js';
+export * from './supply-requests.js';
 export * from './validation.js';

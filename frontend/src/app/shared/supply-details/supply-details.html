@@ -1,0 +1,34 @@
+@let supplies = request();
+<span class="status" [class]="supplies.status">{{
+  'reports.supplyStatuses.' + supplies.status | transloco
+}}</span>
+@if (supplies.expectedAt && supplies.status === 'ordered') {
+  <strong>{{
+    'reports.expectedAt' | transloco: { date: supplies.expectedAt | localizedDate }
+  }}</strong>
+}
+<ul>
+  @for (item of supplies.items; track $index) {
+    <li>{{ item.name }}: {{ item.quantity }} {{ item.unit }}</li>
+  }
+</ul>
+@if (supplies.note; as note) {
+  <p>{{ 'supplies.noteText' | transloco: { note } }}</p>
+}
+@if (supplies.status === 'rejected') {
+  <p>
+    @if (supplies.rejectionReason; as reason) {
+      {{ 'supplies.reasonText' | transloco: { reason } }}
+    } @else {
+      {{ 'supplies.cancelledReason' | transloco }}
+    }
+  </p>
+}
+<small>{{
+  'supplies.requestedBy'
+    | transloco
+      : {
+          name: supplies.janitor.firstName + ' ' + supplies.janitor.lastName,
+          date: supplies.createdAt | localizedDate: 'dateTime',
+        }
+}}</small>

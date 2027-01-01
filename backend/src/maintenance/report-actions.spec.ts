@@ -1,4 +1,4 @@
-import { REPORT_ACTIONS, REPORT_STATUSES } from '@dormitory/shared';
+import { REPORT_ACTIONS, REPORT_STATUSES, type SupplyStatus } from '@dormitory/shared';
 import { expect, test } from 'vitest';
 import { actionsFor, requireAction } from './report-actions.js';
 
@@ -12,6 +12,7 @@ const report = (status: (typeof REPORT_STATUSES)[number]) => ({
   category: 'plumbing' as const,
   status,
   jobs: [{ janitorId: 'dragan' }],
+  supplyRequests: [],
 });
 
 test('the reporter can edit and cancel only a waiting report', () => {
@@ -62,7 +63,7 @@ test('the janitor who has the job takes the steps that fit its status', () => {
   expect(steps).toEqual({
     waiting: ['accept'],
     accepted: ['start', 'estimate'],
-    in_progress: ['finish', 'estimate'],
+    in_progress: ['finish', 'estimate', 'request_supplies'],
     paused: ['start', 'estimate'],
     waiting_for_supplies: ['start', 'estimate'],
     finished: [],
@@ -72,7 +73,7 @@ test('the janitor who has the job takes the steps that fit its status', () => {
 
 test('a janitor who does not have the job is told that the report has changed', () => {
   for (const status of REPORT_STATUSES) {
-    for (const action of ['start', 'finish', 'estimate'] as const) {
+    for (const action of ['start', 'finish', 'estimate', 'request_supplies'] as const) {
       expect(() => requireAction(mira, report(status), action)).toThrow('REPORT_CHANGED');
       expect(() => requireAction(ana, report(status), action)).toThrow('FORBIDDEN');
     }
@@ -104,5 +105,21 @@ test('an action is allowed exactly when it is listed', () => {
       });
       expect(allowed).toEqual(actionsFor(user, report(status)));
     }
+  }
+});
+
+test('the repair continues only after the supplies arrive or are refused', () => {
+  const waiting = (status: SupplyStatus) => ({
+    ...report('waiting_for_supplies'),
+    supplyRequests: [{ status }],
+  });
+
+  for (const status of ['requested', 'ordered'] as const) {
+    expect(actionsFor(dragan, waiting(status))).toEqual(['estimate']);
+    expect(() => requireAction(dragan, waiting(status), 'start')).toThrow('SUPPLIES_OPEN');
+    expect(() => requireAction(mira, waiting(status), 'start')).toThrow('REPORT_CHANGED');
+  }
+  for (const status of ['delivered', 'rejected'] as const) {
+    expect(actionsFor(dragan, waiting(status))).toEqual(['start', 'estimate']);
   }
 });

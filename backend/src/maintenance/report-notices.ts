@@ -1,6 +1,7 @@
-import type { Category } from '@dormitory/shared';
+import type { Category, SupplyStatus } from '@dormitory/shared';
 import type { MaintenanceReport, Prisma } from '../generated/prisma/client.js';
 import type { NewNotification } from '../notifications/notifications.service.js';
+import { jobOf } from './report-job.js';
 
 /*
  * The only place that decides who is notified about what happens to a report. Nobody is notified
@@ -79,6 +80,44 @@ export async function aboutReturnedReport(
       recipients: supervisors,
     },
     ...(await aboutNewStatus(tx, before, after, actorId, supervisors)),
+  ];
+}
+
+/** The supervisors order the supplies, and the reporter sees why the repair has stopped. */
+export async function aboutRequestedSupplies(
+  tx: Prisma.TransactionClient,
+  before: MaintenanceReport,
+  after: MaintenanceReport,
+  actorId: string,
+): Promise<NewNotification[]> {
+  const supervisors = await findUsers(tx, actorId, { role: 'janitor_supervisor' });
+  return [
+    {
+      type: 'supplies_requested',
+      payload: { reportId: after.id, title: after.title },
+      recipients: supervisors,
+    },
+    ...(await aboutNewStatus(tx, before, after, actorId, supervisors)),
+  ];
+}
+
+/** Only the janitor who has the job now, and not the one who asked. Maybe nobody has it. */
+export async function aboutSupplies(
+  tx: Prisma.TransactionClient,
+  report: MaintenanceReport & { jobs: readonly { janitorId: string }[] },
+  news: { status: SupplyStatus; expectedAt: string | null },
+  actorId: string,
+): Promise<NewNotification[]> {
+  const job = jobOf(report);
+  if (!job) {
+    return [];
+  }
+  return [
+    {
+      type: 'supplies_updated',
+      payload: { reportId: report.id, title: report.title, ...news },
+      recipients: await findUsers(tx, actorId, { id: job.janitorId }),
+    },
   ];
 }
 

@@ -8,13 +8,14 @@ import {
   type ReportStatus,
 } from '@dormitory/shared';
 import { AppError } from '../common/app-error.js';
-import type { Job, MaintenanceReport, User } from '../generated/prisma/client.js';
-import { jobOf } from './report-job.js';
+import type { Job, MaintenanceReport, SupplyRequest, User } from '../generated/prisma/client.js';
+import { hasOpenRequest, jobOf } from './report-job.js';
 
 /** `specializations` are empty for everyone who is not a janitor. */
 export type ActingUser = Pick<User, 'id' | 'role'> & { specializations: readonly Category[] };
 type ReportState = Pick<MaintenanceReport, 'reporterId' | 'category' | 'status'> & {
   jobs: readonly Pick<Job, 'janitorId'>[];
+  supplyRequests: readonly Pick<SupplyRequest, 'status'>[];
 };
 
 interface Rule {
@@ -22,6 +23,8 @@ interface Rule {
   when: readonly ReportStatus[];
   /** Only the janitor who has the job. Anyone else may have had it a moment ago. */
   ownJob?: true;
+  /** Not while the supplies have not arrived. */
+  needsSupplies?: true;
   /** The answer when the state of the report does not allow the action. */
   otherwise: (user: ActingUser, report: ReportState) => ErrorCode;
 }
@@ -41,8 +44,7 @@ const taken: Rule['otherwise'] = (user, report) =>
 
 const OPEN = REPORT_STATUSES.filter((status) => !CLOSED_STATUSES.includes(status));
 
-/** Actions that are not here yet are never allowed. */
-const RULES: Partial<Record<ReportAction, Rule>> = {
+const RULES: Record<ReportAction, Rule> = {
   edit: { who: isReporter, when: ['waiting'], otherwise: notWaiting },
   cancel: { who: isReporter, when: ['waiting'], otherwise: notWaiting },
   change_severity: { who: isSupervisor, when: OPEN, otherwise: changed },
@@ -52,11 +54,18 @@ const RULES: Partial<Record<ReportAction, Rule>> = {
     who: isJanitor,
     when: ['accepted', 'paused', 'waiting_for_supplies'],
     ownJob: true,
+    needsSupplies: true,
     otherwise: changed,
   },
   finish: { who: isJanitor, when: ['in_progress'], ownJob: true, otherwise: changed },
   estimate: { who: isJanitor, when: OPEN, ownJob: true, otherwise: changed },
   assign: { who: isSupervisor, when: OPEN, otherwise: changed },
+  request_supplies: {
+    who: isJanitor,
+    when: ['in_progress'],
+    ownJob: true,
+    otherwise: changed,
+  },
 };
 
 /** Why a user cannot do something with a report now, or undefined if they can. */
@@ -66,11 +75,14 @@ function refusal(
   action: ReportAction,
 ): ErrorCode | undefined {
   const rule = RULES[action];
-  if (!rule?.who(user, report)) {
+  if (!rule.who(user, report)) {
     return 'FORBIDDEN';
   }
   const possible = rule.when.includes(report.status) && (!rule.ownJob || hasJob(user, report));
-  return possible ? undefined : rule.otherwise(user, report);
+  if (!possible) {
+    return rule.otherwise(user, report);
+  }
+  return rule.needsSupplies && hasOpenRequest(report) ? 'SUPPLIES_OPEN' : undefined;
 }
 
 /** What a user can do with a report now. The page shows a button for each. */

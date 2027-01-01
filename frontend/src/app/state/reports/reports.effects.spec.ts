@@ -202,6 +202,24 @@ test('a report that can no longer be edited is opened instead of the form', () =
   expect(navigate).toHaveBeenCalledExactlyOnceWith(['/reports', '20'], { replaceUrl: true });
 });
 
+test('requested supplies lead back to the report, also when it is too late', () => {
+  const sent = run(effects.save);
+  const data = { items: [{ name: 'Washer', quantity: 2, unit: null }], note: null };
+  const request = ReportsActions.requestSupplies({ id: '20', data });
+  const url = '/api/reports/20/supply-requests';
+  actions.next(request);
+  const test = http.expectOne({ url, method: 'POST' });
+  expect(test.request.body).toEqual(data);
+  test.flush(report);
+
+  actions.next(request);
+  http.expectOne(url).flush(...refusal('REPORT_CHANGED'));
+  expect(sent).toEqual([
+    ReportsActions.saved({ report }),
+    ReportsActions.editRefused({ id: '20', error: text('REPORT_CHANGED') }),
+  ]);
+});
+
 test('other errors stay in the form', () => {
   const sent = run(effects.save);
   const { title, category, severity, location, description } = report;

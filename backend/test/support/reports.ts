@@ -1,5 +1,9 @@
 import type { ReportStatus } from '@dormitory/shared';
-import type { MaintenanceReport, Prisma } from '../../src/generated/prisma/client.js';
+import type {
+  MaintenanceReport,
+  Prisma,
+  SupplyRequest,
+} from '../../src/generated/prisma/client.js';
 import { PrismaService } from '../../src/prisma/prisma.service.js';
 import type { TestApp } from './app.js';
 
@@ -43,5 +47,23 @@ export async function createJob(
       },
     },
     ...data,
+  });
+}
+
+/** Supplies that a janitor asked for. Saved directly, without a history. */
+export async function createSupplyRequest(
+  app: TestApp,
+  reportId: string,
+  janitorId: string,
+  data: Partial<Prisma.SupplyRequestUncheckedCreateInput> = {},
+): Promise<SupplyRequest> {
+  return app.nest.get(PrismaService).supplyRequest.create({
+    data: {
+      maintenanceReportId: reportId,
+      janitorId,
+      createdAt: new Date(),
+      items: { create: { name: 'Washer', quantity: 2 } },
+      ...data,
+    },
   });
 }

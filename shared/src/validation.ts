@@ -15,6 +15,11 @@ export function toFieldErrorCode(message: string): FieldErrorCode {
   return FIELD_ERROR_CODES.find((code) => code === message) ?? 'INVALID_VALUE';
 }
 
+/** Spaces around the text do not count. */
+export function requiredText(maxLength: number) {
+  return z.string().trim().min(1, 'REQUIRED').max(maxLength, 'TOO_LONG');
+}
+
 /** An empty number field has the value null. */
 export function wholeNumber(min: number, max: number) {
   return z

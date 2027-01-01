@@ -1,0 +1,71 @@
+<h1>{{ 'supplies.requestTitle' | transloco }}</h1>
+
+<div aria-live="polite">
+  @if (loadError() ?? error(); as error) {
+    <p class="error-text">{{ error.key | transloco: error.params }}</p>
+  }
+</div>
+
+@if (report(); as report) {
+  <p>{{ report.title }}</p>
+  <p>{{ 'supplies.explanation' | transloco }}</p>
+
+  <form [formRoot]="form">
+    @for (item of form.items; track item) {
+      <fieldset>
+        <legend>{{ 'supplies.item' | transloco: { number: $index + 1 } }}</legend>
+        <mat-form-field class="name">
+          <mat-label>{{ 'supplies.name' | transloco }}</mat-label>
+          <input matInput autocomplete="off" [formField]="item.name" />
+          <mat-error>{{ fieldErrorKey(item.name()) | transloco }}</mat-error>
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>{{ 'supplies.quantity' | transloco }}</mat-label>
+          <input
+            matInput
+            type="number"
+            inputmode="decimal"
+            step="any"
+            [formField]="item.quantity"
+          />
+          <mat-error>{{ fieldErrorKey(item.quantity()) | transloco }}</mat-error>
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>{{ 'supplies.unit' | transloco }}</mat-label>
+          <input matInput autocomplete="off" [formField]="item.unit" />
+          <mat-hint>{{ 'supplies.unitHint' | transloco }}</mat-hint>
+          <mat-error>{{ fieldErrorKey(item.unit()) | transloco }}</mat-error>
+        </mat-form-field>
+        @if (form.items.length > 1) {
+          <button
+            matButton
+            type="button"
+            [attr.aria-label]="'supplies.removeItemLabel' | transloco: { number: $index + 1 }"
+            (click)="removeItem($index)"
+          >
+            {{ 'supplies.removeItem' | transloco }}
+          </button>
+        }
+      </fieldset>
+    }
+    @if (form.items.length < maxItems) {
+      <button matButton="outlined" class="add" type="button" (click)="addItem()">
+        {{ 'supplies.addItem' | transloco }}
+      </button>
+    }
+
+    <mat-form-field subscriptSizing="dynamic">
+      <mat-label>{{ 'supplies.note' | transloco }}</mat-label>
+      <textarea matInput rows="3" [formField]="form.note"></textarea>
+      <mat-hint>{{ 'comments.hint' | transloco }}</mat-hint>
+      <mat-error>{{ fieldErrorKey(form.note()) | transloco }}</mat-error>
+    </mat-form-field>
+
+    <div class="buttons">
+      <button matButton="filled" type="submit" [disabled]="form().submitting()">
+        {{ 'reports.send' | transloco }}
+      </button>
+      <a matButton [routerLink]="['/reports', id]">{{ 'common.cancel' | transloco }}</a>
+    </div>
+  </form>
+}

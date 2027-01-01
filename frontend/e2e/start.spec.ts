@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { createAccount } from './support/data';
+import { createAccount, createReport, createSupplyRequest } from './support/data';
 import { logIn } from './support/pages';
 
 async function expectToFit(page: Page): Promise<void> {
@@ -145,6 +145,10 @@ test('pages of reports fit the width of the screen', async ({ page }) => {
   await expect(page.getByLabel('Number')).toHaveValue('3');
   await expectToFit(page);
   await page.getByRole('dialog').getByRole('button', { name: 'Cancel' }).click();
+  await page.getByRole('link', { name: 'Request supplies' }).click();
+  await page.getByRole('button', { name: 'Add an item' }).click();
+  await expect(page.getByLabel('Name')).toHaveCount(2);
+  await expectToFit(page);
   await page.getByRole('button', { name: 'Log out' }).click();
   await expect(page).toHaveURL('/login');
 
@@ -155,6 +159,22 @@ test('pages of reports fit the width of the screen', async ({ page }) => {
   await expectToFit(page);
   await page.goto('/notifications');
   await expect(page.getByRole('heading', { name: 'Notifications' })).toBeVisible();
+  await expectToFit(page);
+
+  const janitor = await createAccount({ role: 'janitor' });
+  const report = await createReport(janitor, { janitor, status: 'waiting_for_supplies' });
+  const long = 'x'.repeat(100);
+  await createSupplyRequest(report, janitor, { item: long, note: long, expectedAt: '2030-02-01' });
+  await page.goto('/supply-requests');
+  const request = page.getByRole('article').filter({ hasText: report.title });
+  await expect(request.getByText('Expected on 1 Feb 2030')).toBeVisible();
+  await expectToFit(page);
+  await request.getByRole('button', { name: 'Change the date' }).click();
+  await expect(page.getByLabel('Expected date')).toHaveValue('2030-02-01');
+  await expectToFit(page);
+  await page.getByRole('dialog').getByRole('button', { name: 'Cancel' }).click();
+  await request.getByRole('link', { name: report.title }).click();
+  await expect(page.getByRole('heading', { name: 'Supplies' })).toBeVisible();
   await expectToFit(page);
 });
 

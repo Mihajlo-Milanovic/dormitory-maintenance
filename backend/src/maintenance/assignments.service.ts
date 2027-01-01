@@ -8,7 +8,7 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import { availableFor } from './available-janitors.js';
 import { JobChanges } from './job-changes.js';
 import { requireAction } from './report-actions.js';
-import { jobOf, LAST_JOB } from './report-job.js';
+import { hasOpenRequest, jobOf, WORK } from './report-job.js';
 import { aboutGivenJob, aboutNewStatus } from './report-notices.js';
 import { ReportsService } from './reports.service.js';
 import { visibleTo } from './visible-reports.js';
@@ -67,18 +67,20 @@ export class AssignmentsService {
         throw new AppError('JANITOR_NOT_AVAILABLE');
       }
 
+      // A job that waits for supplies is not active, so the janitor continues the other one.
       // The comment is only about the chosen report, so the other one gets an explanation.
-      const paused = active
-        ? await aboutNewStatus(
-            tx,
-            active,
-            await this.changes.changeStatus(tx, caller.id, active, 'paused', {
-              eventType: 'job_paused',
-              pauseReason: 'urgent_job',
-            }),
-            caller.id,
-          )
-        : [];
+      const paused =
+        active && !hasOpenRequest(report)
+          ? await aboutNewStatus(
+              tx,
+              active,
+              await this.changes.changeStatus(tx, caller.id, active, 'paused', {
+                eventType: 'job_paused',
+                pauseReason: 'urgent_job',
+              }),
+              caller.id,
+            )
+          : [];
       const after = await this.changes.give(tx, caller.id, report, janitorId, {
         eventType: previousId ? 'job_reassigned' : 'job_assigned',
         comment,
@@ -94,7 +96,7 @@ export class AssignmentsService {
   private async find(client: Prisma.TransactionClient, caller: User, id: string) {
     const report = await client.maintenanceReport.findFirst({
       where: { AND: [{ id }, await visibleTo(client, caller)] },
-      include: LAST_JOB,
+      include: WORK,
     });
     if (!report) {
       throw new AppError('NOT_FOUND');

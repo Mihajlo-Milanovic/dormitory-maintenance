@@ -84,19 +84,33 @@ export const loadJanitors = createEffect(
   { functional: true },
 );
 
+type Form = ReturnType<
+  | typeof ReportsActions.create
+  | typeof ReportsActions.update
+  | typeof ReportsActions.requestSupplies
+>;
+
+function saving(api: ReportsApi, action: Form): Observable<ReportDetails> {
+  switch (action.type) {
+    case ReportsActions.create.type:
+      return api.create(action.data);
+    case ReportsActions.update.type:
+      return api.update(action.id, action.data);
+    case ReportsActions.requestSupplies.type:
+      return api.requestSupplies(action.id, action.data);
+  }
+}
+
 export const save = createEffect(
   (actions = inject(Actions), api = inject(ReportsApi)) =>
     actions.pipe(
-      ofType(ReportsActions.create, ReportsActions.update),
+      ofType(ReportsActions.create, ReportsActions.update, ReportsActions.requestSupplies),
       exhaustMap((action) =>
-        (action.type === ReportsActions.create.type
-          ? api.create(action.data)
-          : api.update(action.id, action.data)
-        ).pipe(
+        saving(api, action).pipe(
           map((report) => ReportsActions.saved({ report })),
           catchError((error: unknown) =>
             of(
-              action.type === ReportsActions.update.type && isOutdated(error)
+              action.type !== ReportsActions.create.type && isOutdated(error)
                 ? ReportsActions.editRefused({ id: action.id, error: errorText(error) })
                 : ReportsActions.saveFailed({ error: serverError(error) }),
             ),

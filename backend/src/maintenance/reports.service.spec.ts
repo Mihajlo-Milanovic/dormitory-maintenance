@@ -15,6 +15,7 @@ const table = {
 };
 const findUser = vi.fn();
 const groupBy = vi.fn();
+const rejectOpen = vi.fn();
 const record = vi.fn();
 const save = vi.fn();
 const deliver = vi.fn();
@@ -28,6 +29,7 @@ const prisma = {
   janitorSpecialization: { findMany: vi.fn().mockResolvedValue([]) },
   maintenanceReport: table,
   job: { groupBy },
+  supplyRequest: { updateMany: rejectOpen },
 };
 const service = new ReportsService(
   prisma as unknown as PrismaService,
@@ -54,6 +56,7 @@ const report = {
   createdAt: now,
   events: [],
   jobs: [],
+  supplyRequests: [],
 };
 
 beforeEach(() => {

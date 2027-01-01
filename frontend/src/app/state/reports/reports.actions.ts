@@ -9,6 +9,7 @@ import type {
   ReportDetails,
   ReportList,
   ReportQuery,
+  RequestSupplies,
   SetEstimate,
   UpdateReport,
 } from '@dormitory/shared';
@@ -29,9 +30,10 @@ export const ReportsActions = createActionGroup({
     /** Sent by the form. `Saved` opens the details, and the form shows the errors. */
     Create: props<{ data: CreateReport }>(),
     Update: props<{ id: string; data: UpdateReport }>(),
+    'Request Supplies': props<{ id: string; data: RequestSupplies }>(),
     Saved: props<{ report: ReportDetails }>(),
     'Save Failed': props<{ error: ServerError }>(),
-    /** The report can no longer be edited, so its details are opened. */
+    /** The form no longer fits the state of the report, so its details are opened. */
     'Edit Refused': props<{ id: string; error: ErrorText }>(),
 
     Cancel: props<{ id: string } & CancelReport>(),

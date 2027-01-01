@@ -16,6 +16,7 @@ const report = {
   createdAt: at,
   updatedAt: at,
   jobs: [],
+  supplyRequests: [],
 };
 const job = {
   id: 'job',

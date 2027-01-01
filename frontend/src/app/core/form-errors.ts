@@ -29,13 +29,24 @@ export function formErrors<Model>(form: FieldTree<Model>, error: unknown): FormE
 
 /** The same for an error that was already read, for example in an NgRx effect. */
 export function showErrors<Model>(form: FieldTree<Model>, error: ServerError): FormErrors {
-  const tree = form as unknown as Readonly<Record<string, FieldTree<unknown> | undefined>>;
   const fields = error.fields.flatMap(({ field, code }) => {
-    const fieldTree = tree[field];
+    const fieldTree = findField(form, field);
     return fieldTree ? [{ kind: 'server', message: code, fieldTree }] : [];
   });
   const allShown = fields.length > 0 && fields.length === error.fields.length;
   return { fields, text: allShown ? undefined : error.text };
+}
+
+type Fields = Readonly<Record<string, FieldTree<unknown> | undefined>>;
+
+/** Also finds a field inside a list, such as `items.0.name`. */
+function findField<Model>(form: FieldTree<Model>, path: string): FieldTree<unknown> | undefined {
+  return path
+    .split('.')
+    .reduce<FieldTree<unknown> | undefined>(
+      (tree, name) => (tree as unknown as Fields | undefined)?.[name],
+      form as FieldTree<unknown>,
+    );
 }
 
 /** Moves to the first field with an error, so that it is seen on a phone and read aloud. */

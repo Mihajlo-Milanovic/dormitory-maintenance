@@ -2,6 +2,7 @@ import type { Estimate, Report, ReportDetails, ReportEvent } from '@dormitory/sh
 import type { EstimateUnit, Prisma } from '../generated/prisma/client.js';
 import { actionsFor, type ActingUser } from './report-actions.js';
 import { jobOf, LAST_JOB } from './report-job.js';
+import { SUPPLY_REQUEST, toDay, toSupplyRequest } from './to-supply-request.js';
 
 /** Only names. Everyone who can open a report sees them, so an email must never be added. */
 const NAME = { select: { firstName: true, lastName: true } } as const;
@@ -15,6 +16,10 @@ export const REPORT_DETAILS = {
   events: {
     include: { actor: NAME, janitor: NAME },
     orderBy: [{ at: 'asc' }, { id: 'asc' }],
+  },
+  supplyRequests: {
+    include: SUPPLY_REQUEST,
+    orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
   },
 } satisfies Prisma.MaintenanceReportInclude;
 
@@ -44,6 +49,7 @@ export function toReportDetails(caller: ActingUser, report: DetailsRow): ReportD
     ...toReport(report),
     description: report.description,
     events: report.events.map(toEvent),
+    supplyRequests: report.supplyRequests.map(toSupplyRequest),
     actions: actionsFor(caller, report),
   };
 }
@@ -66,8 +72,7 @@ function toEvent(event: EventRow): ReportEvent {
     janitor,
     estimate: toEstimate(event.estimateValue, event.estimateUnit),
     supplyStatus,
-    // The column has no time, so only the day is sent.
-    expectedAt: event.expectedAt?.toISOString().slice(0, 10) ?? null,
+    expectedAt: toDay(event.expectedAt),
     pauseReason,
   };
 }
