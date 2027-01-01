@@ -746,24 +746,29 @@ SupplyRequestInList = SupplyRequest + { report: { id, title, location, severity,
 - `order` and `reject` work on a request that is `Requested` or `Ordered`. Ordering an ordered one again changes the date, and the history shows the new one. The same date again changes nothing, writes no event and notifies nobody. `deliver` works only on an ordered one. Anything else is refused with `REPORT_CHANGED`.
 - `expectedAt` has the same form in all answers and notifications. The calendar starts with today, but the server accepts any day. `quantity` is sent as a number.
 - Ordering, delivering and rejecting lock the report first, and then read who has the job. The right janitor is therefore notified even if the job is reassigned at the same moment.
-- Accepting or handing over a report with an open request gives it the status `Waiting for supplies`.
+- Accepting, assigning or handing over a report with an open request gives it the status `Waiting for supplies`.
+- `JobsService` saves a new request, because asking for supplies is a step of the janitor like the others. `SupplyRequestsService` has only what the supervisor does.
+- The items of a request are sorted by name, because their order is not saved.
 - Cancelling a report rejects a request that is only `Requested`. No person wrote a reason, so `rejectionReason` stays null, and the page says that the report was cancelled. When the supervisor rejects a request, the server requires a reason.
 
 | File | Action | Content |
 |---|---|---|
-| `shared/src/supply-requests.ts` (t), `shared/src/reports.ts`, `shared/src/errors.ts`, `shared/src/index.ts`, `backend/src/common/app-error.ts` | New, Changed | Schemas, types and the code |
+| `shared/src/supply-requests.ts` (t), `shared/src/reports.ts`, `shared/src/errors.ts`, `shared/src/limits.ts`, `shared/src/validation.ts`, `shared/src/index.ts`, `backend/src/common/app-error.ts` | New, Changed | Schemas, types and the code |
 | `backend/prisma/schema.prisma` | Changed | The new tables |
 | `backend/prisma/migrations/` | New | The migration |
-| `backend/src/maintenance/supply-requests.controller.ts`, `supply-requests.service.ts` (t) | New | The endpoints above |
-| `backend/src/maintenance/jobs.service.ts` (t), `assignments.service.ts` (t), `job-handover.service.ts` (t), `reports.service.ts` (t), `report-actions.ts` (t), `report-notices.ts` (t), `to-report.ts` (t), `maintenance.module.ts` | Changed | The effect of an open request on the other steps |
+| `backend/src/maintenance/supply-requests.controller.ts`, `supply-requests.service.ts` (t) | New | The supervisor's endpoints |
+| `backend/src/maintenance/to-supply-request.ts` (t) | New | The answer, for both the list and the report |
+| `backend/src/maintenance/jobs.controller.ts`, `jobs.service.ts` (t) | Changed | Requesting supplies |
+| `backend/src/maintenance/report-job.ts` (t), `job-changes.ts`, `assignments.service.ts` (t), `job-handover.service.ts` (t), `reports.service.ts` (t), `report-actions.ts` (t), `report-notices.ts` (t), `to-report.ts` (t), `maintenance.module.ts` | Changed | The effect of an open request on the other steps |
 | `backend/test/supply-requests.api-spec.ts` | New | See [Test cases](#test-cases) |
 | `backend/test/support/reports.ts`, `frontend/e2e/support/data.ts`, `frontend/src/testing/reports.ts` | Changed | Supply requests |
 | `frontend/src/app/core/form-errors.ts` (t) | Changed | Finds fields inside a list, such as `items.0.name` |
 | `frontend/src/app/state/supply-requests/` | New | NgRx state of the supervisor's list, with the same six files as `state/reports/` |
 | `frontend/src/app/state/reports/` (all files) | Changed | Requesting supplies |
 | `frontend/src/app/pages/reports/supply-form/`, `report-supplies/`, `report-details/`, `reports.routes.ts` | New, Changed | The form, and the requests on a report |
+| `frontend/src/app/shared/supply-details/` | New | One request, as it is shown on a report and in the supervisor's list |
 | `frontend/src/app/pages/supply-requests/supply-requests.routes.ts`, `supply-list/`, `order-dialog/` | New | The supervisor's page. Rejecting uses `comment-dialog` with a required reason |
-| `frontend/src/app/app.routes.ts`, `frontend/src/app/layout/menu.ts`, `frontend/src/app/layout/shell/`, `frontend/public/i18n/en.json`, `frontend/public/i18n/sr.json`, `frontend/src/i18n.spec.ts` | Changed | The new page, menu and texts |
+| `frontend/src/app/app.routes.ts`, `frontend/src/app/layout/menu.ts`, `frontend/src/app/layout/shell/`, `frontend/public/i18n/en.json`, `frontend/public/i18n/sr.json` | Changed | The new page, menu and texts |
 | `frontend/e2e/maintenance-5-supplies.spec.ts`, `maintenance-7-reassign.spec.ts` | New | Browser tests |
 
 ### Pull request 6: Photos
