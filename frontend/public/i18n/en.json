@@ -117,6 +117,21 @@
     "cancelTitle": "Cancel this report?",
     "cancelText": "Nobody will work on it, and it cannot be opened again.",
     "keep": "Keep the report",
+    "continue": "Continue",
+    "acceptTitle": "Accept this job?",
+    "acceptText": "The report becomes yours, and other janitors can no longer accept it.",
+    "startTitle": "Start the repair?",
+    "continueTitle": "Continue the repair?",
+    "startText": "If you are working on another job, it will be paused.",
+    "finishTitle": "Finish the repair?",
+    "finishText": "A finished report cannot be opened again.",
+    "estimateValue": "Number",
+    "estimateUnit": "Unit",
+    "estimateUnits": {
+      "minutes": "Minutes",
+      "hours": "Hours",
+      "days": "Days"
+    },
     "history": "History",
     "events": {
       "report_created": "Report created",
@@ -151,8 +166,25 @@
   },
   "jobs": {
     "title": "Jobs",
-    "waitingText": "Reports that are waiting for a janitor and match your specializations. The most severe are first.",
-    "empty": "No reports are waiting for you."
+    "views": {
+      "current": "Current",
+      "waiting": "Waiting",
+      "earlier": "Earlier"
+    },
+    "back": {
+      "current": "Current jobs",
+      "earlier": "Earlier jobs"
+    },
+    "texts": {
+      "current": "Your unfinished jobs. The active one is first.",
+      "waiting": "Reports that are waiting for a janitor and match your specializations. The most severe are first.",
+      "earlier": "Jobs that you have finished or that were given to another janitor."
+    },
+    "empty": {
+      "current": "You have no unfinished jobs.",
+      "waiting": "No reports are waiting for you.",
+      "earlier": "You have no earlier jobs."
+    }
   },
   "notifications": {
     "title": "Notifications",
@@ -342,6 +374,8 @@
     "STUDENT_DEACTIVATED": "The account of this student is deactivated.",
     "REPORT_NOT_WAITING": "The report is no longer waiting, so you cannot change it.",
     "REPORT_CHANGED": "The report has changed in the meantime, so this is no longer possible.",
+    "REPORT_TAKEN": "Another janitor has already taken this report.",
+    "ACTIVE_JOB_EXISTS": "You already have an active job. Finish it before you accept another one.",
     "TOO_MANY_ATTEMPTS": "Too many attempts. Try again in {retryAfterSeconds, plural, one {# second} other {# seconds}}.",
     "TOO_MANY_REPORTS": "You have sent too many reports in the last 24 hours. Please try again later.",
     "INTERNAL_ERROR": "Something went wrong on the server. Please try again later.",

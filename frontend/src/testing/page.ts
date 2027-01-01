@@ -118,6 +118,11 @@ export class TestPage<Page> {
     );
   }
 
+  /** The addresses of all links. */
+  get addresses(): string[] {
+    return [...this.element.querySelectorAll('a')].map((link) => link.getAttribute('href') ?? '');
+  }
+
   get component(): Page {
     return this.fixture.componentInstance;
   }

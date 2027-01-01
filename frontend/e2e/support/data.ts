@@ -97,23 +97,34 @@ export async function createRoom(capacity: number): Promise<Room> {
   return room;
 }
 
-/** A waiting report with a title that no other test has. */
+/** A report with a title that no other test has. It is waiting, unless a janitor has it. */
 export async function createReport(
   reporter: Account,
-  { category = 'plumbing' }: { category?: Category } = {},
+  options: { category?: Category } & (
+    { janitor?: undefined } | { janitor: Account; status: 'accepted' | 'in_progress' | 'paused' }
+  ) = {},
 ): Promise<Report> {
+  const { category = 'plumbing', janitor } = options;
   const report: Report = { id: randomUUID(), title: `Report ${randomBytes(4).toString('hex')}` };
   await query(
     `INSERT INTO "MaintenanceReport" (id, "reporterId", category, title, description, location,
-                                      severity, "updatedAt")
-     VALUES ($1, $2, $3::"Category", $4, 'It is broken.', 'Second floor', 'medium', now())`,
-    [report.id, reporter.id, category, report.title],
+                                      severity, status, "updatedAt")
+     VALUES ($1, $2, $3::"Category", $4, 'It is broken.', 'Second floor', 'medium',
+             $5::"MaintenanceReportStatus", now())`,
+    [report.id, reporter.id, category, report.title, janitor ? options.status : 'waiting'],
   );
   await query(
     `INSERT INTO "MaintenanceReportEvent" (id, "maintenanceReportId", "actorId", "eventType", at)
      VALUES ($1, $2, $3, 'report_created', now())`,
     [randomUUID(), report.id, reporter.id],
   );
+  if (janitor) {
+    await query(
+      `INSERT INTO "Job" (id, "maintenanceReportId", "janitorId", "createdAt", "startedAt")
+       VALUES ($1, $2, $3, now(), CASE WHEN $4 <> 'accepted' THEN now() END)`,
+      [randomUUID(), report.id, janitor.id, options.status],
+    );
+  }
   return report;
 }
 

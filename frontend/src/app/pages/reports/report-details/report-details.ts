@@ -22,13 +22,18 @@ import {
   selectReportError,
   selectReportView,
 } from '../../../state/reports/reports.selectors';
+import { EstimateDialog } from '../estimate-dialog/estimate-dialog';
 import { ReportHistory } from '../report-history/report-history';
 import { ReportStatus } from '../report-status/report-status';
 
 /** Where each list is, and the key of its name. */
-const LISTS: Readonly<Record<ReportView, { path: string; label: string }>> = {
+const LISTS: Readonly<
+  Record<ReportView, { path: string; params?: { view: ReportView }; label: string }>
+> = {
   own: { path: '/reports', label: 'reports.own' },
-  waiting: { path: '/jobs', label: 'reports.waiting' },
+  current: { path: '/jobs', label: 'jobs.back.current' },
+  waiting: { path: '/jobs', params: { view: 'waiting' }, label: 'reports.waiting' },
+  earlier: { path: '/jobs', params: { view: 'earlier' }, label: 'jobs.back.earlier' },
   all: { path: '/reports/all', label: 'reports.all' },
 };
 
@@ -60,7 +65,7 @@ export class ReportDetails {
   /** The list from which the report was opened, or the main one of the role. */
   protected readonly back = computed(() => {
     const role = this.user()?.role;
-    const main = role === 'janitor' ? 'waiting' : role === 'janitor_supervisor' ? 'all' : 'own';
+    const main = role === 'janitor' ? 'current' : role === 'janitor_supervisor' ? 'all' : 'own';
     return LISTS[this.view() ?? main];
   });
 
@@ -71,6 +76,58 @@ export class ReportDetails {
     };
     load();
     reloadOnNews(load);
+  }
+
+  protected async accept({ id }: Details): Promise<void> {
+    const answer = await firstValueFrom(
+      CommentDialog.open(this.dialog, {
+        title: 'reports.acceptTitle',
+        text: 'reports.acceptText',
+        confirm: 'reports.actions.accept',
+      }),
+    );
+    if (answer) {
+      this.store.dispatch(ReportsActions.accept({ id, comment: answer.comment }));
+    }
+  }
+
+  /** One action for starting, continuing and switching. */
+  protected startTexts({ status }: Details): { title: string; confirm: string } {
+    return status === 'accepted'
+      ? { title: 'reports.startTitle', confirm: 'reports.actions.start' }
+      : { title: 'reports.continueTitle', confirm: 'reports.continue' };
+  }
+
+  protected async start(report: Details): Promise<void> {
+    const answer = await firstValueFrom(
+      CommentDialog.open(this.dialog, {
+        ...this.startTexts(report),
+        text: 'reports.startText',
+      }),
+    );
+    if (answer) {
+      this.store.dispatch(ReportsActions.start({ id: report.id, comment: answer.comment }));
+    }
+  }
+
+  protected async finish({ id }: Details): Promise<void> {
+    const answer = await firstValueFrom(
+      CommentDialog.open(this.dialog, {
+        title: 'reports.finishTitle',
+        text: 'reports.finishText',
+        confirm: 'reports.actions.finish',
+      }),
+    );
+    if (answer) {
+      this.store.dispatch(ReportsActions.finish({ id, comment: answer.comment }));
+    }
+  }
+
+  protected async setEstimate({ id, estimate }: Details): Promise<void> {
+    const answer = await firstValueFrom(EstimateDialog.open(this.dialog, estimate));
+    if (answer) {
+      this.store.dispatch(ReportsActions.setEstimate({ id, ...answer }));
+    }
   }
 
   protected async cancel({ id }: Details): Promise<void> {

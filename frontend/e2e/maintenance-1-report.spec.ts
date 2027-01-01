@@ -1,22 +1,7 @@
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import { randomBytes } from 'node:crypto';
 import { createAccount, query, type Account } from './support/data';
-import { logIn } from './support/pages';
-
-const notifications = (page: Page) => page.getByRole('link', { name: /^Notifications/ });
-
-/** Waits for the message with which the server confirms the live connection. */
-function liveConnection(page: Page): Promise<void> {
-  return new Promise((resolve) => {
-    page.on('websocket', (socket) => {
-      socket.on('framereceived', ({ payload }) => {
-        if (String(payload).startsWith('40')) {
-          resolve();
-        }
-      });
-    });
-  });
-}
+import { liveConnection, logIn, notifications, openAs } from './support/pages';
 
 /** A new student reports a problem with plumbing on another device. */
 async function sendReport(browser: Browser, title: string): Promise<void> {
@@ -49,18 +34,13 @@ test('a student reports a repair, and the right people are notified live', async
 
   // Each on their own device, with the application open.
   const open = async (account: Account, address: string) => {
-    const other = await browser.newPage();
-    await logIn(other, account.email);
-    await expect(other).toHaveURL('/');
-    const connected = liveConnection(other);
-    await other.goto(address);
-    await connected;
+    const other = await openAs(browser, account.email, address);
     await expect(notifications(other)).toHaveAccessibleName('Notifications');
     return other;
   };
   const supervisorPage = await open(supervisor, '/reports/all');
-  const plumberPage = await open(plumber, '/jobs');
-  const electricianPage = await open(electrician, '/jobs');
+  const plumberPage = await open(plumber, '/jobs?view=waiting');
+  const electricianPage = await open(electrician, '/jobs?view=waiting');
 
   await logIn(page, student.email);
   await expect(page).toHaveURL('/');
@@ -112,7 +92,7 @@ test('someone who was offline sees the notification later', async ({ page, brows
   const plumber = await createAccount({ role: 'janitor' });
   await logIn(page, plumber.email);
   await expect(page).toHaveURL('/');
-  await page.goto('/jobs');
+  await page.goto('/jobs?view=waiting');
   await expect(notifications(page)).toHaveAccessibleName('Notifications');
   await context.setOffline(true);
 

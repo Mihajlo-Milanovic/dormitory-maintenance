@@ -1,0 +1,16 @@
+mat-dialog-content {
+  display: grid;
+  gap: 12px;
+}
+
+.estimate {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding-top: 8px; // without this, the labels are cut off at the top
+}
+
+// The fields can be narrower than their usual width on a phone.
+mat-form-field {
+  min-width: 0;
+}

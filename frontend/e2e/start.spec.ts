@@ -132,9 +132,19 @@ test('pages of reports fit the width of the screen', async ({ page }) => {
 
   await logIn(page, 'janitor@dorm.test');
   await expect(page).toHaveURL('/');
-  await page.goto('/jobs');
+  await page.goto('/jobs?view=waiting');
   await expect(page.getByRole('link', { name: 'Leaking tap' })).toBeVisible();
   await expectToFit(page);
+  await page.goto('/jobs');
+  await expect(page.getByRole('link', { name: 'Clogged drain' })).toBeVisible();
+  await expectToFit(page);
+  await page.getByRole('link', { name: 'Cold radiators' }).click();
+  await expect(page.getByText('3 hours').first()).toBeVisible();
+  await expectToFit(page);
+  await page.getByRole('button', { name: 'Enter the estimated time' }).click();
+  await expect(page.getByLabel('Number')).toHaveValue('3');
+  await expectToFit(page);
+  await page.getByRole('dialog').getByRole('button', { name: 'Cancel' }).click();
   await page.getByRole('button', { name: 'Log out' }).click();
   await expect(page).toHaveURL('/login');
 

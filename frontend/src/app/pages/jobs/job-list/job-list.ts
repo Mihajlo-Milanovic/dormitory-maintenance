@@ -9,8 +9,16 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import { MatPaginatorModule } from '@angular/material/paginator';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { ActivatedRoute, Router } from '@angular/router';
-import { PAGE_SIZE, PAGE_SIZE_MAX, reportQuerySchema, type ReportQuery } from '@dormitory/shared';
+import { MatTabsModule } from '@angular/material/tabs';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import {
+  PAGE_SIZE,
+  PAGE_SIZE_MAX,
+  pagingSchema,
+  reportQuerySchema,
+  z,
+  type ReportQuery,
+} from '@dormitory/shared';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { Store } from '@ngrx/store';
 import { toParams } from '../../../core/to-params';
@@ -23,12 +31,26 @@ import {
 } from '../../../state/reports/reports.selectors';
 import { ReportCards } from '../../reports/report-cards/report-cards';
 
-const DEFAULTS = reportQuerySchema.parse({ view: 'waiting' });
+/** One tab for each. */
+const VIEWS = ['current', 'waiting', 'earlier'] as const;
 
-/** The reports a janitor can take. The page number is kept in the address. */
+const DEFAULTS = reportQuerySchema.parse({ view: 'current' });
+const addressSchema = pagingSchema.extend({ view: z.enum(VIEWS).default('current') });
+
+/**
+ * The jobs of a janitor, and the reports they can take. The tab and the page number are kept in
+ * the address.
+ */
 @Component({
   selector: 'app-job-list',
-  imports: [MatPaginatorModule, MatProgressBarModule, ReportCards, TranslocoPipe],
+  imports: [
+    MatPaginatorModule,
+    MatProgressBarModule,
+    MatTabsModule,
+    ReportCards,
+    RouterLink,
+    TranslocoPipe,
+  ],
   templateUrl: './job-list.html',
   styleUrl: './job-list.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -38,9 +60,10 @@ export class JobList {
   private readonly router = inject(Router);
   private readonly params = toSignal(inject(ActivatedRoute).queryParams, { requireSync: true });
 
-  protected readonly query = computed(() => {
+  protected readonly views = VIEWS;
+  protected readonly query = computed<ReportQuery>(() => {
     // Someone may have changed the address by hand.
-    const result = reportQuerySchema.safeParse({ ...this.params(), view: 'waiting' });
+    const result = addressSchema.safeParse(this.params());
     return result.success ? result.data : DEFAULTS;
   });
 
@@ -60,7 +83,11 @@ export class JobList {
   }
 
   protected change(change: Partial<ReportQuery>): void {
-    const queryParams = toParams({ ...this.query(), ...change }, DEFAULTS);
-    void this.router.navigate([], { queryParams, replaceUrl: true });
+    void this.router.navigate([], { queryParams: this.address(change), replaceUrl: true });
+  }
+
+  /** The current address with a change. */
+  protected address(change: Partial<ReportQuery>): Record<string, string> {
+    return toParams({ ...this.query(), ...change }, DEFAULTS);
   }
 }

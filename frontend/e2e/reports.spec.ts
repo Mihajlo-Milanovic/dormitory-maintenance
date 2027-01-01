@@ -92,6 +92,7 @@ test('the supervisor changes the category, and the right janitor sees the report
   await reporter.close();
 
   await menu(phone, 'Jobs').click();
+  await phone.getByRole('tab', { name: 'Waiting' }).click();
   await phone.getByRole('link', { name: report.title }).click();
   await expect(phone.getByText('It is a pipe.')).toBeVisible();
   await phone.close();

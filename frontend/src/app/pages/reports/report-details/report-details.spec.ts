@@ -4,7 +4,7 @@ import type { Me, ReportDetails as Details } from '@dormitory/shared';
 import { of } from 'rxjs';
 import { TestPage } from '../../../../testing/page';
 import { testMessage } from '../../../../testing/notifications';
-import { testReportDetails } from '../../../../testing/reports';
+import { testJob, testReportDetails } from '../../../../testing/reports';
 import { testJanitor, testManager, testUser } from '../../../../testing/users';
 import type { CommentDialogData } from '../../../shared/comment-dialog/comment-dialog';
 import { NotificationsActions } from '../../../state/notifications/notifications.actions';
@@ -90,6 +90,36 @@ test('is cancelled only after confirmation, with a comment', async () => {
   );
 });
 
+test.each([
+  ['Accept', { status: 'waiting', actions: ['accept'] }, ReportsActions.accept],
+  ['Start', { status: 'accepted', actions: ['start'] }, ReportsActions.start],
+  ['Continue', { status: 'paused', actions: ['start'] }, ReportsActions.start],
+  ['Finish', { status: 'in_progress', actions: ['finish'] }, ReportsActions.finish],
+] as const)('a janitor can choose "%s" and add a comment', async (label, state, action) => {
+  const page = await open({ ...testJob, ...state, actions: [...state.actions] }, testJanitor);
+  answerDialog(undefined);
+  await page.click(label);
+  expect(page.dispatch).toHaveBeenCalledTimes(1); // only loading
+
+  answerDialog({ choice: '', comment: 'Soon' });
+  await page.click(label);
+  expect(page.dispatch).toHaveBeenLastCalledWith(action({ id: '20', comment: 'Soon' }));
+});
+
+test('a janitor enters the estimated time', async () => {
+  const page = await open(testJob, testJanitor);
+  expect(page.controls).toEqual(['Current jobs', 'Finish', 'Enter the estimated time']);
+  const estimate = { value: 2, unit: 'days', comment: null } as const;
+  answerDialog(estimate);
+  await page.click('Enter the estimated time');
+
+  // The dialog starts with the earlier value.
+  expect(openDialog.mock.lastCall?.[1]).toMatchObject({ data: { value: 3, unit: 'hours' } });
+  expect(page.dispatch).toHaveBeenLastCalledWith(
+    ReportsActions.setEstimate({ id: '20', ...estimate }),
+  );
+});
+
 test('the supervisor changes the severity', async () => {
   const page = await open(forSupervisor, testManager);
   answerDialog({ choice: 'critical', comment: null });
@@ -117,7 +147,9 @@ test('the supervisor changes the category', async () => {
 
 test.each([
   [testUser, null, 'My reports'],
-  [testJanitor, null, 'Waiting reports'],
+  [testJanitor, null, 'Current jobs'],
+  [testJanitor, 'waiting', 'Waiting reports'],
+  [testJanitor, 'earlier', 'Earlier jobs'],
   [testManager, null, 'All reports'],
   [testManager, 'own', 'My reports'],
 ])('leads back to the right list', async (user, view, label) => {

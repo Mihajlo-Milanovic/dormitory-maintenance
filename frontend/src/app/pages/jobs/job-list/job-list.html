@@ -1,30 +1,45 @@
 <h1>{{ 'jobs.title' | transloco }}</h1>
-<p>{{ 'jobs.waitingText' | transloco }}</p>
 
-<div class="progress">
-  @if (loading()) {
-    <mat-progress-bar mode="indeterminate" [attr.aria-label]="'jobs.title' | transloco" />
+<nav mat-tab-nav-bar [tabPanel]="panel" [attr.aria-label]="'jobs.title' | transloco">
+  @for (view of views; track view) {
+    <a
+      mat-tab-link
+      [routerLink]="[]"
+      [queryParams]="address({ view, page: 1 })"
+      [active]="query().view === view"
+      >{{ 'jobs.views.' + view | transloco }}</a
+    >
   }
-</div>
+</nav>
 
-<div aria-live="polite">
-  @if (error(); as error) {
-    <p class="error-text">{{ error.key | transloco: error.params }}</p>
-  } @else if (list()?.total === 0) {
-    <p>{{ 'jobs.empty' | transloco }}</p>
-  }
-</div>
+<mat-tab-nav-panel #panel>
+  <p>{{ 'jobs.texts.' + query().view | transloco }}</p>
 
-@if (list(); as list) {
-  <app-report-cards [reports]="list.items" />
-  @if (list.total > 0) {
-    <mat-paginator
-      [length]="list.total"
-      [pageIndex]="query().page - 1"
-      [pageSize]="query().pageSize"
-      [pageSizeOptions]="pageSizes"
-      hidePageSize
-      (page)="change({ page: $event.pageIndex + 1 })"
-    />
+  <div class="progress">
+    @if (loading()) {
+      <mat-progress-bar mode="indeterminate" [attr.aria-label]="'jobs.title' | transloco" />
+    }
+  </div>
+
+  <div aria-live="polite">
+    @if (error(); as error) {
+      <p class="error-text">{{ error.key | transloco: error.params }}</p>
+    } @else if (list()?.total === 0) {
+      <p>{{ 'jobs.empty.' + query().view | transloco }}</p>
+    }
+  </div>
+
+  @if (list(); as list) {
+    <app-report-cards [reports]="list.items" />
+    @if (list.total > 0) {
+      <mat-paginator
+        [length]="list.total"
+        [pageIndex]="query().page - 1"
+        [pageSize]="query().pageSize"
+        [pageSizeOptions]="pageSizes"
+        hidePageSize
+        (page)="change({ page: $event.pageIndex + 1 })"
+      />
+    }
   }
-}
+</mat-tab-nav-panel>
