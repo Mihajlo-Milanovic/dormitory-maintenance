@@ -25,6 +25,8 @@ export interface Account {
   emailNotSent: boolean;
   /** Null for everyone who is not a janitor. */
   specializations: Category[] | null;
+  /** Null for everyone who is not a janitor. */
+  unfinishedJobs: number | null;
   /** Null for everyone who does not live in a room now. */
   room: { id: string; number: string } | null;
 }
